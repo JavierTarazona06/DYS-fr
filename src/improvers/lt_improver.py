@@ -23,7 +23,23 @@ _BLOCK_RULES = {
     # deliberately incomplete prompt to come back still incomplete, and this rule
     # silently completes it. See TODO-10.
     "DOUBLE_PUNCTUATION",
+    # Fires on "mes" followed by a noun phrase — "partir, mes la caissière" — where the
+    # writer meant "mais", but suggests ["mets", "met", "mais", "me"]: a verb first. Blocking
+    # it leaves the user's word. "mes je" -> "mais" is still fixed, by PRONSUJ_NONVERBE,
+    # whose first suggestion is right. See TODO-15.
+    "MAIS_MES",
 }
+
+#: Rules that turn "a" into the preposition "à".
+_A_ACCENT_RULES = {"A_ACCENT", "A_A_ACCENT", "A_A_ACCENT2"}
+
+#: Rules that correct the word after "a" into a past participle, which presupposes the
+#: "a" is the auxiliary *avoir*.
+_AVOIR_PARTICIPLE_RULES = {"AUX_AVOIR", "AUX_AVOIR_VCONJ", "R_VAVOIR_VINF"}
+
+#: Endings French does not pronounce. A number or gender fix that only adds or removes one of
+#: these keeps what the writer said aloud.
+_SILENT_ENDINGS = ("s", "x", "e", "es", "nt", "ent")
 
 def _debug_filter_enabled(environ=os.environ) -> bool:
     """Whether to trace every filtering decision. Opt-in, and it must stay that way.
@@ -197,6 +213,65 @@ def _refusal_reason(orig: str, repl: str) -> str | None:
     return None
 
 
+def _differs_only_in_silent_ending(a: str, b: str) -> bool:
+    a, b = normalise_for_comparison(a), normalise_for_comparison(b)
+    shorter, longer = sorted((a, b), key=len)
+    return longer.startswith(shorter) and longer[len(shorter):] in ("",) + _SILENT_ENDINGS
+
+
+def _keeps_what_was_pronounced(orig: str, repl: str) -> bool:
+    """True when every word of `repl` is the user's word, give or take a silent ending."""
+    original_words, replacement_words = orig.split(), repl.split()
+    return len(original_words) == len(replacement_words) and all(
+        _differs_only_in_silent_ending(a, b) for a, b in zip(original_words, replacement_words)
+    )
+
+
+def _rank_agreement_candidates(orig: str, candidates: list[str]) -> list[str]:
+    """Agreement fixes that only touch silent endings first; LanguageTool's order otherwise.
+
+    An agreement error has two repairs, and LanguageTool often ranks the wrong one first:
+
+        "mes habitude"  ->  ["mon habitude", "mes habitudes"]
+        "les chose"     ->  ["la chose", "les choses"]
+
+    The first changes a word the writer *pronounced* — "mes" and "mon" sound different — and
+    with it the number of things they wrote about. The second restores a silent plural mark,
+    the ending a dyslexic writer most often leaves out because nothing in the sound of the
+    word asks for it. Measured on the QA corpus, the determiner-changing repair was wrong
+    every time it was taken. See TODO-15.
+
+    When no candidate, or more than one, keeps the pronunciation, the ranking is left alone:
+    "premiers jour" -> ["premier jour", "premiers jours"] differs only in silent letters either
+    way, and the evidence for the right number lies outside the span.
+    """
+    kept = [c for c in candidates if _keeps_what_was_pronounced(orig, c)]
+    if len(kept) != 1:
+        return candidates
+    return kept + [c for c in candidates if c not in kept]
+
+
+def _drop_contradictory_edits(text: str, edits: list[tuple[int, int, str, str]]) -> list[tuple[int, int, str, str]]:
+    """Refuse turning "a" into "à" when the same pass reads that "a" as the auxiliary.
+
+    LanguageTool judges each match alone, so two can contradict each other. On
+    "Le magasin a change de propriétaire" it proposes both "a" -> "à" (A_ACCENT) and
+    "change" -> "changé" (AUX_AVOIR), which only makes sense if "a" is *avoir*. Applying both
+    gives "à changé". Where "à" is genuinely right — "à manger", "à côté", "à Paris" — no
+    participle rule fires on the next word, so this only removes the contradiction.
+    See TODO-15.
+    """
+    participle_starts = {offset for offset, _, _, rule in edits if rule in _AVOIR_PARTICIPLE_RULES}
+    kept = []
+    for offset, length, repl, rule in edits:
+        if rule in _A_ACCENT_RULES:
+            next_word = offset + length + (len(text[offset + length:]) - len(text[offset + length:].lstrip()))
+            if next_word in participle_starts:
+                continue
+        kept.append((offset, length, repl, rule))
+    return kept
+
+
 #: Refusals that mean "LanguageTool reached for a different kind of word", not "it does not
 #: know which word this is". Only these send the search on to the next suggestion.
 _WALK_PAST = {"elides_into_another_word", "introduces_proper_noun"}
@@ -304,6 +379,9 @@ class LTImprover(TextImprover):
 
                 orig = current[m.offset : m.offset + m.errorLength]
 
+                if _category_of(m) == "AGREEMENT":
+                    candidates = _rank_agreement_candidates(orig, candidates)
+
                 # Per-replacement guards are listed in _refusal_reason. The finished text is
                 # then judged as a whole by should_accept_correction below. Entity masking
                 # runs before correction and validates nothing.
@@ -314,13 +392,15 @@ class LTImprover(TextImprover):
                 if chosen is None:
                     continue
 
-                edits.append((m.offset, m.errorLength, chosen))
+                edits.append((m.offset, m.errorLength, chosen, getattr(m, "ruleId", "")))
                 _debug_apply(m, orig, chosen)
+
+            edits = _drop_contradictory_edits(current, edits)
 
             if not edits:
                 break
 
-            current = apply_edits(current, edits)
+            current = apply_edits(current, [edit[:3] for edit in edits])
 
         out = current
 

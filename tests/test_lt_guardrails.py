@@ -20,6 +20,9 @@ from src.improvers.lt_improver import (
     _does_not_elide_into_another_word,
     _does_not_insert_words,
     _does_not_introduce_proper_noun,
+    _drop_contradictory_edits,
+    _keeps_what_was_pronounced,
+    _rank_agreement_candidates,
     _stays_close_to_the_original,
     _safe_by_rule,
     _token_delta_ok,
@@ -41,9 +44,18 @@ class TestBlockedRules:
         # "l'indépendance des États-Unis est le .. de .." must come back incomplete (B1).
         assert _safe_by_rule(_Match("DOUBLE_PUNCTUATION")) is False
 
+    def test_the_mais_mes_rule_is_blocked(self):
+        # TODO-15: it offers "mets" for the user's "mes", swapping a determiner for a verb.
+        assert _safe_by_rule(_Match("MAIS_MES")) is False
+
     def test_ordinary_rules_pass(self):
         assert _safe_by_rule(_Match("FR_SPELLING_RULE")) is True
         assert _safe_by_rule(_Match("UPPERCASE_SENTENCE_START")) is True
+        # The other homophone rules earn their place: measured against the corpus's clean
+        # texts, blocking any of these made the output worse.
+        assert _safe_by_rule(_Match("A_INFINITIF")) is True
+        assert _safe_by_rule(_Match("A_ACCENT")) is True
+        assert _safe_by_rule(_Match("ON_ONT")) is True
 
     def test_a_match_without_a_rule_id_is_not_blocked(self):
         assert _safe_by_rule(_Match(None)) is True
@@ -228,6 +240,61 @@ class TestReplacementChoice:
 
     def test_no_candidates_means_no_replacement(self):
         assert _choose_replacement("mot", []) == (None, [])
+
+
+class TestAgreementRanking:
+    """TODO-15: an agreement fix must not change a word the writer pronounced.
+
+    The suggestion lists are LanguageTool 6.7's real output.
+    """
+
+    def test_prefers_restoring_a_silent_plural_mark(self):
+        assert _rank_agreement_candidates("mes habitude", ["mon habitude", "mes habitudes"]) == [
+            "mes habitudes", "mon habitude",
+        ]
+        assert _rank_agreement_candidates("les chose", ["la chose", "les choses"])[0] == "les choses"
+        assert _rank_agreement_candidates("Les enfant", ["L'enfant", "Les enfants"])[0] == "Les enfants"
+        assert _rank_agreement_candidates("Ces maison", ["Cette maison", "Ces maisons"])[0] == "Ces maisons"
+
+    def test_leaves_the_order_alone_when_every_candidate_sounds_the_same(self):
+        """"premiers jour" can be either number; the evidence is outside the span."""
+        candidates = ["premier jour", "premiers jours"]
+        assert _rank_agreement_candidates("premiers jour", candidates) == candidates
+        assert _rank_agreement_candidates("grandes maison", ["grande maison", "grandes maisons"]) == [
+            "grande maison", "grandes maisons",
+        ]
+
+    def test_leaves_the_order_alone_when_none_sounds_the_same(self):
+        candidates = ["Les chats", "Le chat", "La chatte"]
+        assert _rank_agreement_candidates("La chats", candidates) == candidates
+
+    def test_a_silent_ending_is_an_ending_not_a_different_word(self):
+        assert _keeps_what_was_pronounced("habitude", "habitudes") is True
+        assert _keeps_what_was_pronounced("arrivé", "arrivée") is True
+        assert _keeps_what_was_pronounced("chante", "chantent") is True
+        assert _keeps_what_was_pronounced("mes", "mon") is False
+        assert _keeps_what_was_pronounced("chat", "chatte") is False
+        assert _keeps_what_was_pronounced("les chose", "la chose") is False
+
+
+class TestContradictoryEdits:
+    """TODO-15: "a" cannot be the auxiliary and the preposition at once."""
+
+    def test_drops_the_accent_when_the_next_word_becomes_a_participle(self):
+        text = "Le magasin a change de propriétaire."
+        edits = [(11, 1, "à", "A_ACCENT"), (13, 6, "changé", "AUX_AVOIR")]
+        assert _drop_contradictory_edits(text, edits) == [(13, 6, "changé", "AUX_AVOIR")]
+
+    def test_keeps_the_accent_when_nothing_contradicts_it(self):
+        text = "Elle habite a Paris."
+        edits = [(12, 1, "à", "A_ACCENT")]
+        assert _drop_contradictory_edits(text, edits) == edits
+
+    def test_keeps_an_accent_fix_further_from_the_participle(self):
+        # The participle belongs to another verb; only the adjacent "a" is contradicted.
+        text = "Il est a la maison et il a mange."
+        edits = [(7, 1, "à", "A_A_ACCENT"), (26, 5, "mangé", "AUX_AVOIR_VCONJ")]
+        assert _drop_contradictory_edits(text, edits) == edits
 
 
 class TestExistingGuardsStillHold:

@@ -142,25 +142,6 @@ The inline comment says `# Limit to top 5 errors`; the expression is
 `max(5, len(matches) * 0.1)`, which exceeds 5 on any text with more than 50 matches.
 Affects rule D4. Contributing cause of TODO-1.
 
-### TODO-15 · Homophone "corrections" that change the grammatical role — **Medium**
-
-```
-IN : Elle voulait partir, mes la caissiere a fermer la caise.
-OUT: Elle voulait partir, mets la caissière à fermer la caisse.
-```
-
-Two LanguageTool rules each swap a homophone for another part of speech. `MAIS_MES` turns
-the conjunction the user meant ("mais") into the verb "mets"; `A_INFINITIF` turns the
-auxiliary "a" into the preposition "à", when the intended fix was "a fermé". Both results
-read as grammatical French and mean something the user did not write, which a dyslexic
-reader is the least equipped to notice.
-
-Rule C4 allows homophone swaps only when the grammatical role is unchanged; it has no
-implementation. A first step that needs no tagging: add the rules whose suggestions change
-the part of speech to `_BLOCK_RULES`, and measure H4 before and after.
-
-Affects rules C4 and A1.
-
 ### TODO-16 · A deliberate "`..`" blank capitalises the next word — **Low**
 
 `src/improvers/lt_improver.py:21` (`_BLOCK_RULES`)
@@ -728,3 +709,65 @@ accessibility control. `viewer` additionally drops "Clear cache", which in this 
 force the AI model to reload. The argv is now built by `_streamlit_argv` and pinned by
 `tests/test_launcher_streamlit_flags.py`, including loopback-only serving and no usage
 statistics. Not yet seen in a rebuilt installer.
+
+### TODO-15 · Homophone "corrections" that change the grammatical role — **Medium**
+
+```
+IN : Elle voulait partir, mes la caissiere a fermer la caise.
+OUT: Elle voulait partir, mets la caissière à fermer la caisse.
+```
+
+Two LanguageTool rules each swap a homophone for another part of speech. `MAIS_MES` turns
+the conjunction the user meant ("mais") into the verb "mets"; `A_INFINITIF` turns the
+auxiliary "a" into the preposition "à", when the intended fix was "a fermé". Both results
+read as grammatical French and mean something the user did not write, which a dyslexic
+reader is the least equipped to notice.
+
+Rule C4 allows homophone swaps only when the grammatical role is unchanged; it has no
+implementation.
+
+**Fixed 2026-09-18**, and not the way this entry proposed. Blocking "the rules whose
+suggestions change the part of speech" would have made the output worse: measured one rule at
+a time against the corpus's *clean* texts — the ground truth the QA corpus carries and that
+H4 cannot see — `A_INFINITIF`, `A_ACCENT`, `ON_ONT`, `SON_SONT`, `CONFUSION_EST_ET` and `OU`
+all earn their place. "Elle habite a Paris" -> "à Paris" and "C'est facile a faire" ->
+"à faire" are the same rules doing the right thing.
+
+What was actually wrong, and what changed:
+
+- **`MAIS_MES` is blocked.** Its suggestion list for the user's "mes" is
+  `["mets", "met", "mais", "me"]` — a verb first, and the word they meant third. The user now
+  keeps their own word. "mes je" -> "mais" is unaffected: a different rule fixes it, with the
+  right suggestion first.
+- **Agreement fixes now prefer the repair that only touches silent endings.** The harm was
+  not homophones at all but number: for "mes habitude" LanguageTool offers
+  `["mon habitude", "mes habitudes"]` and the engine took the first, turning several
+  habits into one. `_rank_agreement_candidates` prefers the candidate where every word is
+  still the user's, give or take a silent `s`, `x`, `e`, `es`, `nt` or `ent` — the endings a
+  dyslexic writer omits precisely because nothing in the sound of the word asks for them.
+  When no candidate or several qualify, LanguageTool's order stands.
+- **"a" is no longer made "à" when the same pass reads it as the auxiliary.** On
+  "Le magasin a change" two rules fire that contradict each other, and applying both gave
+  "à changé". Where "à" is genuinely right no participle rule fires on the next word, so
+  `_drop_contradictory_edits` only removes the contradiction. Same family as TODO-11:
+  LanguageTool judges each match alone.
+
+Measured over 105 texts — the corpus at three seeds, plus 15 sentences written for this —
+by counting words that differ from the clean text:
+
+| | Before | After |
+|---|---|---|
+| Words differing from the clean text | 161 | **133** |
+| Texts changed | — | 14, every one an improvement or a wash |
+| H4 (fixed corpus, light mode) | 87.1% | **88.2%** |
+
+"mon habitude" -> "mes habitudes", "la chose" -> "les choses", "de la rédaction" ->
+"des rédactions", "du vélo" -> "des vélos", "à changé" -> "a changé". H3 stays 0 and the
+adversarial checks pass. 8 tests added.
+
+Two limits worth knowing. "premiers jour" could be either number and every candidate sounds
+the same, so LanguageTool's order still decides it — wrongly, in the corpus. And "du lais"
+now becomes "du lai" rather than "des lais": both are wrong, and the one that keeps the
+user's determiner was chosen.
+
+Affects rules C4 and A1.

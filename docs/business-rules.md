@@ -85,7 +85,7 @@ refuses a filled-in number or date but not a filled-in word.
 | C1 | Allowed: orthography, accents, elisions, French punctuation and thin spaces before `; : ? !` | `docs/archive/Moteur DYS fr.md:9`, `README.md:10` | Partial | Delegated wholesale to LanguageTool. The `src/normalize/fr_normalize.py` promised at `docs/archive/Conception French Version.md:37` does not exist |
 | C2 | Soft segmentation: split an over-long sentence into **at most 2**, triggered at **30–35 words** | `docs/archive/Moteur DYS fr.md:12` | Not implemented | — |
 | C3 | Minimal S-V-O reordering when LT proposes it | `docs/archive/Moteur DYS fr.md:14`, `README.md:10` | Not implemented | Contradicted by the shipped prompt, which forbids reordering. See I-2 |
-| C4 | Frequent homophones (et/est, a/à, ou/où, ce/se, on/ont, son/sont, ces/ses, la/là) swappable only if the grammatical role is unchanged | `docs/archive/Moteur DYS fr.md:25` | Not implemented | — |
+| C4 | Frequent homophones (et/est, a/à, ou/où, ce/se, on/ont, son/sont, ces/ses, la/là) swappable only if the grammatical role is unchanged | `docs/archive/Moteur DYS fr.md:25` | Partial | No general check of a homophone's part of speech. The cases the QA corpus proved harmful are handled by name (TODO-15): `MAIS_MES` is blocked, and an "a" -> "à" fix is refused when the same pass corrects the next word into a participle of *avoir*. Measured one rule at a time, the other homophone rules make the output closer to the clean text and are left alone |
 | C5 | Typical letter inversions (oi↔io, eu↔ue) allowed if Hunspell/LT validates | `docs/archive/Moteur DYS fr.md:26` | Not implemented | Hunspell is not a dependency of this project. See I-4 |
 | C6 | Duplications and missing accents must always be corrected | `docs/archive/Moteur DYS fr.md:27` | Partial | Delegated to LT; no dedicated rule |
 | C7 | Neologisms and low-frequency terms blocked via a high-frequency FR whitelist | `docs/archive/Moteur DYS fr.md:21` | **Implemented differently** | `validate_no_neologisms` uses spaCy's `is_oov` rather than a frequency lexicon; it separates invented forms from real vocabulary, which is what the rule targets |
@@ -94,7 +94,7 @@ refuses a filled-in number or date but not a filled-in word.
 | C10 | Three-level intervention slider — **Fidèle** / **Équilibré** (default) / **Plus simple** (caps sentences at **25–28 words**) | `docs/archive/Moteur DYS fr.md:36-41` | Not implemented | No slider anywhere in `src/ui/`. The sidebar selects the engine, not an intervention level |
 | C11 | Optional user dictionary (TXT of allowed surnames, toponyms, school jargon) loaded from `resources/` | `docs/archive/Moteur DYS fr.md:46` | Not implemented | — |
 
-**Six of eleven have no implementation**, among them the intervention levels (C10) and
+**Five of eleven have no implementation**, among them the intervention levels (C10) and
 sentence splitting (C2), which is what readability (H6) is waiting for. C8, which used to be
 present and inert, was replaced by blocking harmful rules by id.
 
@@ -227,10 +227,10 @@ Of **71 documented rules**:
   (C7, C8, H1), and 2 superseded (A11, H2). The offline guarantees (F), the packaged Windows
   delivery, most of the no-additions layer (A), reading comfort (E2, E3, E5, E6),
   degradation (D1, D2), and the QA corpus with its adversarial checks (H).
-- **18 are partial** — approximated, or holding in one engine path but not the other.
+- **19 are partial** — approximated, or holding in one engine path but not the other.
 - **1 is prompt-only** — marker integrity (B2).
-- **18 are not implemented, not applied or not met** — the rest of the accessibility layer
-  (E1 fonts, E4 high contrast, E9 profiles), most of the edit scope (C2–C5, C10, C11),
+- **17 are not implemented, not applied or not met** — the rest of the accessibility layer
+  (E1 fonts, E4 high contrast, E9 profiles), most of the edit scope (C2, C3, C5, C10, C11),
   performance and resource settings (G), and readability (H6).
 - **2 are not software rules.**
 
@@ -238,7 +238,8 @@ Counts as of 2026-09-17. Section A went from six unimplemented rules to none whe
 guardrail layer landed on 2026-09-09, and three of the five advertised accessibility
 features now exist. The jump since then is partly new work — lost words (TODO-14) and
 hybrid degradation (TODO-6) — and partly bookkeeping: the QA rows still described the state
-before phases 1 and 2, and were only brought up to date on 2026-09-17 (DOC-3). Nothing is
+before phases 1 and 2, and were only brought up to date on 2026-09-17 (DOC-3). C4 became
+partial on 2026-09-18 (TODO-15). Nothing is
 "dead code" or "disabled" any more: the two entries that were (A11, C8) were resolved by
 removing the inert code and replacing it.
 
