@@ -8,14 +8,14 @@ __pycache__/
 
 # Distribution / packaging
 .Python
-build/
+/build/
 develop-eggs/
-dist/
+/dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -32,6 +32,8 @@ MANIFEST
 *.manifest
 *.spec
 !packaging/windows/*.spec
+!packaging/v2/**/*.spec
+!packaging/v2/**/*.manifest
 
 # Installer logs
 pip-log.txt
@@ -242,16 +244,11 @@ __marimo__/
 
 # Others
 *.pdf
+!docs/guide/*.pdf
 *.xlsx
 LanguageTool-6.7/
 .venv
-languagetool/
+/languagetool/
 .vscode/
-resources/
+/resources/
 .tmp_*.log
-build/staging/
-build/installer/
-
-# Local agent instruction files (not shared)
-AGENTS.md
-CLAUDE.md
