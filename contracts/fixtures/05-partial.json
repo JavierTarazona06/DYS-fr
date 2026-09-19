@@ -1,0 +1,106 @@
+{
+  "name": "partial",
+  "about": "The second paragraph could not be reviewed: partial, with one doubt that does not change the text.",
+  "request": {
+    "request_id": "r5",
+    "revision": 1,
+    "text": "La maire et venue hier.\n\nLe chien dor dans le jardin.",
+    "level": "equilibre"
+  },
+  "results": [
+    {
+      "request_id": "r5",
+      "revision": 1,
+      "stage": "base",
+      "status": "partial",
+      "original": "La maire et venue hier.\n\nLe chien dor dans le jardin.",
+      "applied": [
+        {
+          "id": "9:11:est",
+          "start": 9,
+          "end": 11,
+          "original": "et",
+          "replacement": "est",
+          "kind": "homofono",
+          "source": "lt:FAKE",
+          "confidence": 0.95,
+          "alternatives": [],
+          "reason": "homofono"
+        }
+      ],
+      "doubtful": [
+        {
+          "id": "3:8:mère",
+          "start": 3,
+          "end": 8,
+          "original": "maire",
+          "replacement": "mère",
+          "kind": "homofono",
+          "source": "lt:FAKE",
+          "confidence": 0.5,
+          "alternatives": [
+            "mère"
+          ],
+          "reason": "homofono"
+        }
+      ],
+      "refused": [],
+      "replaced_span": null,
+      "timings_ms": {
+        "engine": 120.0
+      }
+    }
+  ],
+  "wire_events": [
+    {
+      "type": "result",
+      "result": {
+        "request_id": "r5",
+        "revision": 1,
+        "stage": "base",
+        "status": "partial",
+        "original": "La maire et venue hier.\n\nLe chien dor dans le jardin.",
+        "applied": [
+          {
+            "id": "9:11:est",
+            "start": 9,
+            "end": 11,
+            "original": "et",
+            "replacement": "est",
+            "kind": "homofono",
+            "source": "lt:FAKE",
+            "confidence": 0.95,
+            "alternatives": [],
+            "reason": "homofono",
+            "explanation": ""
+          }
+        ],
+        "doubtful": [
+          {
+            "id": "3:8:mère",
+            "start": 3,
+            "end": 8,
+            "original": "maire",
+            "replacement": "mère",
+            "kind": "homofono",
+            "source": "lt:FAKE",
+            "confidence": 0.5,
+            "alternatives": [
+              "mère"
+            ],
+            "reason": "homofono",
+            "explanation": ""
+          }
+        ],
+        "refused_count": 0,
+        "replaced_span": null,
+        "timings_ms": {
+          "engine": 120.0
+        }
+      }
+    }
+  ],
+  "rendered": [
+    "La maire est venue hier.\n\nLe chien dor dans le jardin."
+  ]
+}

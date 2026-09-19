@@ -1,0 +1,104 @@
+{
+  "name": "simple",
+  "about": "Two safe edits in one sentence.",
+  "request": {
+    "request_id": "r1",
+    "revision": 1,
+    "text": "Je sui contant de te voir.",
+    "level": "equilibre"
+  },
+  "results": [
+    {
+      "request_id": "r1",
+      "revision": 1,
+      "stage": "base",
+      "status": "corrected",
+      "original": "Je sui contant de te voir.",
+      "applied": [
+        {
+          "id": "3:6:suis",
+          "start": 3,
+          "end": 6,
+          "original": "sui",
+          "replacement": "suis",
+          "kind": "ortografia",
+          "source": "lt:FR_SPELLING_RULE",
+          "confidence": 0.95,
+          "alternatives": [],
+          "reason": "ortografia"
+        },
+        {
+          "id": "7:14:content",
+          "start": 7,
+          "end": 14,
+          "original": "contant",
+          "replacement": "content",
+          "kind": "homofono",
+          "source": "lt:FAKE",
+          "confidence": 0.95,
+          "alternatives": [
+            "comptant"
+          ],
+          "reason": "homofono"
+        }
+      ],
+      "doubtful": [],
+      "refused": [],
+      "replaced_span": null,
+      "timings_ms": {
+        "engine": 120.0
+      }
+    }
+  ],
+  "wire_events": [
+    {
+      "type": "result",
+      "result": {
+        "request_id": "r1",
+        "revision": 1,
+        "stage": "base",
+        "status": "corrected",
+        "original": "Je sui contant de te voir.",
+        "applied": [
+          {
+            "id": "3:6:suis",
+            "start": 3,
+            "end": 6,
+            "original": "sui",
+            "replacement": "suis",
+            "kind": "ortografia",
+            "source": "lt:FR_SPELLING_RULE",
+            "confidence": 0.95,
+            "alternatives": [],
+            "reason": "ortografia",
+            "explanation": ""
+          },
+          {
+            "id": "7:14:content",
+            "start": 7,
+            "end": 14,
+            "original": "contant",
+            "replacement": "content",
+            "kind": "homofono",
+            "source": "lt:FAKE",
+            "confidence": 0.95,
+            "alternatives": [
+              "comptant"
+            ],
+            "reason": "homofono",
+            "explanation": ""
+          }
+        ],
+        "doubtful": [],
+        "refused_count": 0,
+        "replaced_span": null,
+        "timings_ms": {
+          "engine": 120.0
+        }
+      }
+    }
+  ],
+  "rendered": [
+    "Je suis content de te voir."
+  ]
+}

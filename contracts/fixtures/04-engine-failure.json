@@ -1,0 +1,55 @@
+{
+  "name": "engine-failure",
+  "about": "The engine is down: an error event, then a failed result with the text untouched.",
+  "request": {
+    "request_id": "r4",
+    "revision": 1,
+    "text": "Je sui contant.",
+    "level": "equilibre"
+  },
+  "results": [
+    {
+      "request_id": "r4",
+      "revision": 1,
+      "stage": "base",
+      "status": "failed",
+      "original": "Je sui contant.",
+      "applied": [],
+      "doubtful": [],
+      "refused": [],
+      "replaced_span": null,
+      "timings_ms": {
+        "engine": 120.0
+      }
+    }
+  ],
+  "wire_events": [
+    {
+      "type": "error",
+      "code": "engine_unavailable",
+      "request_id": "r4",
+      "revision": 1,
+      "message": "Le correcteur ne répond pas. Votre texte n’a pas été modifié."
+    },
+    {
+      "type": "result",
+      "result": {
+        "request_id": "r4",
+        "revision": 1,
+        "stage": "base",
+        "status": "failed",
+        "original": "Je sui contant.",
+        "applied": [],
+        "doubtful": [],
+        "refused_count": 0,
+        "replaced_span": null,
+        "timings_ms": {
+          "engine": 120.0
+        }
+      }
+    }
+  ],
+  "rendered": [
+    "Je sui contant."
+  ]
+}

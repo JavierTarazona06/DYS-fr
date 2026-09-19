@@ -1,0 +1,169 @@
+{
+  "name": "advanced-progressive",
+  "about": "The AI improves the second sentence later: its edits replace the base ones inside replaced_span.",
+  "request": {
+    "request_id": "r6",
+    "revision": 1,
+    "text": "Je mange une pome 🍎. Il fait bau dans le jardin.",
+    "level": "equilibre"
+  },
+  "results": [
+    {
+      "request_id": "r6",
+      "revision": 1,
+      "stage": "base",
+      "status": "corrected",
+      "original": "Je mange une pome 🍎. Il fait bau dans le jardin.",
+      "applied": [
+        {
+          "id": "13:17:pomme",
+          "start": 13,
+          "end": 17,
+          "original": "pome",
+          "replacement": "pomme",
+          "kind": "ortografia",
+          "source": "lt:FR_SPELLING_RULE",
+          "confidence": 0.95,
+          "alternatives": [],
+          "reason": "ortografia"
+        },
+        {
+          "id": "29:32:bal",
+          "start": 29,
+          "end": 32,
+          "original": "bau",
+          "replacement": "bal",
+          "kind": "ortografia",
+          "source": "lt:FR_SPELLING_RULE",
+          "confidence": 0.95,
+          "alternatives": [
+            "beau"
+          ],
+          "reason": "ortografia"
+        }
+      ],
+      "doubtful": [],
+      "refused": [],
+      "replaced_span": null,
+      "timings_ms": {
+        "engine": 120.0
+      }
+    },
+    {
+      "request_id": "r6",
+      "revision": 1,
+      "stage": "advanced",
+      "status": "corrected",
+      "original": "Je mange une pome 🍎. Il fait bau dans le jardin.",
+      "applied": [
+        {
+          "id": "29:32:beau",
+          "start": 29,
+          "end": 32,
+          "original": "bau",
+          "replacement": "beau",
+          "kind": "ortografia",
+          "source": "llm:FAKE",
+          "confidence": 0.9,
+          "alternatives": [],
+          "reason": "ortografia"
+        }
+      ],
+      "doubtful": [],
+      "refused": [],
+      "replaced_span": [
+        21,
+        48
+      ],
+      "timings_ms": {
+        "engine": 120.0
+      }
+    }
+  ],
+  "wire_events": [
+    {
+      "type": "result",
+      "result": {
+        "request_id": "r6",
+        "revision": 1,
+        "stage": "base",
+        "status": "corrected",
+        "original": "Je mange une pome 🍎. Il fait bau dans le jardin.",
+        "applied": [
+          {
+            "id": "13:17:pomme",
+            "start": 13,
+            "end": 17,
+            "original": "pome",
+            "replacement": "pomme",
+            "kind": "ortografia",
+            "source": "lt:FR_SPELLING_RULE",
+            "confidence": 0.95,
+            "alternatives": [],
+            "reason": "ortografia",
+            "explanation": ""
+          },
+          {
+            "id": "30:33:bal",
+            "start": 30,
+            "end": 33,
+            "original": "bau",
+            "replacement": "bal",
+            "kind": "ortografia",
+            "source": "lt:FR_SPELLING_RULE",
+            "confidence": 0.95,
+            "alternatives": [
+              "beau"
+            ],
+            "reason": "ortografia",
+            "explanation": ""
+          }
+        ],
+        "doubtful": [],
+        "refused_count": 0,
+        "replaced_span": null,
+        "timings_ms": {
+          "engine": 120.0
+        }
+      }
+    },
+    {
+      "type": "result",
+      "result": {
+        "request_id": "r6",
+        "revision": 1,
+        "stage": "advanced",
+        "status": "corrected",
+        "original": "Je mange une pome 🍎. Il fait bau dans le jardin.",
+        "applied": [
+          {
+            "id": "30:33:beau",
+            "start": 30,
+            "end": 33,
+            "original": "bau",
+            "replacement": "beau",
+            "kind": "ortografia",
+            "source": "llm:FAKE",
+            "confidence": 0.9,
+            "alternatives": [],
+            "reason": "ortografia",
+            "explanation": ""
+          }
+        ],
+        "doubtful": [],
+        "refused_count": 0,
+        "replaced_span": [
+          22,
+          49
+        ],
+        "timings_ms": {
+          "engine": 120.0
+        }
+      }
+    }
+  ],
+  "rendered": [
+    "Je mange une pomme 🍎. Il fait bal dans le jardin.",
+    "Je mange une pomme 🍎. Il fait beau dans le jardin."
+  ]
+}

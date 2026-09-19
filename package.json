@@ -1,0 +1,7 @@
+{
+  "name": "dysfr-ui",
+  "private": true,
+  "type": "module",
+  "description": "No dependencies: it only marks ui/ and its tests as ES modules.",
+  "scripts": { "test": "node --test \"tests/v2/**/*.test.js\"" }
+}

@@ -8,7 +8,7 @@ version = "2.0.0.dev0"
 description = "Correcteur de français hors ligne pour lecteurs dyslexiques"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-# El núcleo (src/dysfr/core) y los contratos solo usan la biblioteca estándar.
+# The core (src/dysfr/core) and the contracts only use the standard library.
 dependencies = []
 
 [project.optional-dependencies]
@@ -20,9 +20,10 @@ build = ["pyinstaller==6.18.0", "pyinstaller-hooks-contrib>=2025.8,<2026.0"]
 where = ["src"]
 include = ["dysfr*"]
 
-# Nadie instala el paquete en modo editable en el .venv compartido: cada worktree
-# importa su propio árbol gracias a esta ruta.
+# Nobody installs the package in editable mode in the shared .venv: each worktree
+# imports its own tree through this path.
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]
 testpaths = ["tests"]
+addopts = "--import-mode=importlib"  # the same file name may exist in several tests/v2 folders
 markers = ["lt: tests requiring LanguageTool server"]

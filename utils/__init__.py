@@ -1,1 +1,1 @@
-"""Hace de utils/ un paquete normal: con src/ en pythonpath, src/utils lo taparía."""
+"""A regular package: with src/ on the import path, src/utils would shadow this folder."""

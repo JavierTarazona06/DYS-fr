@@ -1,0 +1,91 @@
+{
+  "name": "gap",
+  "about": "The gap `..` is never filled: that edit is refused and only its count reaches the window.",
+  "request": {
+    "request_id": "r3",
+    "revision": 1,
+    "text": "Je vais au .. demin.",
+    "level": "equilibre"
+  },
+  "results": [
+    {
+      "request_id": "r3",
+      "revision": 1,
+      "stage": "base",
+      "status": "corrected",
+      "original": "Je vais au .. demin.",
+      "applied": [
+        {
+          "id": "14:19:demain",
+          "start": 14,
+          "end": 19,
+          "original": "demin",
+          "replacement": "demain",
+          "kind": "ortografia",
+          "source": "lt:FR_SPELLING_RULE",
+          "confidence": 0.95,
+          "alternatives": [],
+          "reason": "ortografia"
+        }
+      ],
+      "doubtful": [],
+      "refused": [
+        [
+          {
+            "id": "11:13:marché",
+            "start": 11,
+            "end": 13,
+            "original": "..",
+            "replacement": "marché",
+            "kind": "ortografia",
+            "source": "llm:FAKE",
+            "confidence": 0.7,
+            "alternatives": [],
+            "reason": ""
+          },
+          "gap"
+        ]
+      ],
+      "replaced_span": null,
+      "timings_ms": {
+        "engine": 120.0
+      }
+    }
+  ],
+  "wire_events": [
+    {
+      "type": "result",
+      "result": {
+        "request_id": "r3",
+        "revision": 1,
+        "stage": "base",
+        "status": "corrected",
+        "original": "Je vais au .. demin.",
+        "applied": [
+          {
+            "id": "14:19:demain",
+            "start": 14,
+            "end": 19,
+            "original": "demin",
+            "replacement": "demain",
+            "kind": "ortografia",
+            "source": "lt:FR_SPELLING_RULE",
+            "confidence": 0.95,
+            "alternatives": [],
+            "reason": "ortografia",
+            "explanation": ""
+          }
+        ],
+        "doubtful": [],
+        "refused_count": 1,
+        "replaced_span": null,
+        "timings_ms": {
+          "engine": 120.0
+        }
+      }
+    }
+  ],
+  "rendered": [
+    "Je vais au .. demain."
+  ]
+}

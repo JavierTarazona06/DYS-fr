@@ -1,0 +1,100 @@
+{
+  "name": "emoji-utf16",
+  "about": "Codepoints and UTF-16 disagree after the emoji; also CRLF, œ and French narrow spaces.",
+  "request": {
+    "request_id": "r2",
+    "revision": 1,
+    "text": "Salut 👋 je sui content\r\nMa sœur a 3 €, c'est tro !",
+    "level": "equilibre"
+  },
+  "results": [
+    {
+      "request_id": "r2",
+      "revision": 1,
+      "stage": "base",
+      "status": "corrected",
+      "original": "Salut 👋 je sui content\r\nMa sœur a 3 €, c'est tro !",
+      "applied": [
+        {
+          "id": "11:14:suis",
+          "start": 11,
+          "end": 14,
+          "original": "sui",
+          "replacement": "suis",
+          "kind": "ortografia",
+          "source": "lt:FR_SPELLING_RULE",
+          "confidence": 0.95,
+          "alternatives": [],
+          "reason": "ortografia"
+        },
+        {
+          "id": "45:48:trop",
+          "start": 45,
+          "end": 48,
+          "original": "tro",
+          "replacement": "trop",
+          "kind": "ortografia",
+          "source": "lt:FR_SPELLING_RULE",
+          "confidence": 0.95,
+          "alternatives": [],
+          "reason": "ortografia"
+        }
+      ],
+      "doubtful": [],
+      "refused": [],
+      "replaced_span": null,
+      "timings_ms": {
+        "engine": 120.0
+      }
+    }
+  ],
+  "wire_events": [
+    {
+      "type": "result",
+      "result": {
+        "request_id": "r2",
+        "revision": 1,
+        "stage": "base",
+        "status": "corrected",
+        "original": "Salut 👋 je sui content\r\nMa sœur a 3 €, c'est tro !",
+        "applied": [
+          {
+            "id": "12:15:suis",
+            "start": 12,
+            "end": 15,
+            "original": "sui",
+            "replacement": "suis",
+            "kind": "ortografia",
+            "source": "lt:FR_SPELLING_RULE",
+            "confidence": 0.95,
+            "alternatives": [],
+            "reason": "ortografia",
+            "explanation": ""
+          },
+          {
+            "id": "46:49:trop",
+            "start": 46,
+            "end": 49,
+            "original": "tro",
+            "replacement": "trop",
+            "kind": "ortografia",
+            "source": "lt:FR_SPELLING_RULE",
+            "confidence": 0.95,
+            "alternatives": [],
+            "reason": "ortografia",
+            "explanation": ""
+          }
+        ],
+        "doubtful": [],
+        "refused_count": 0,
+        "replaced_span": null,
+        "timings_ms": {
+          "engine": 120.0
+        }
+      }
+    }
+  ],
+  "rendered": [
+    "Salut 👋 je suis content\r\nMa sœur a 3 €, c'est trop !"
+  ]
+}
