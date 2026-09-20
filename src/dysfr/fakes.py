@@ -5,7 +5,7 @@ import re
 import time
 from typing import Iterable, Mapping, Sequence
 
-from dysfr.contracts import Edit, EngineError, Lexicon, Verdict
+from dysfr.contracts import Edit, EngineError, Lexicon, Proposer, Result, Verdict
 
 # Same table as ui/bridge.fake.js: misspelt word -> (replacement, kind, verdict, alternatives).
 FAKE_TABLE: Mapping[str, tuple[str, str, str, tuple[str, ...]]] = {
@@ -115,3 +115,44 @@ def fake_judge_all(text: str, edits: Sequence[Edit], protected: Sequence[tuple[i
 
 def fake_protected_spans(text: str) -> list[tuple[int, int]]:
     return [m.span() for m in re.finditer(r"https?://\S+|www\.\S+|\S+@\S+|\d+|\.{2,}|…|_{2,}", text)]
+
+
+class FakePipeline:
+    """Same shape as dysfr.core.pipeline.CorePipeline, over any pair of proposers."""
+
+    def __init__(self, first: Proposer | None = None, second: Proposer | None = None) -> None:
+        self.first, self.second, self.lexicon = first or FakeProposer(), second, FakeLexicon()
+
+    def _judge(self, text: str, edits: Sequence[Edit], dictionary: frozenset[str]) -> dict[str, tuple]:
+        edits = [e for e in edits if e.original not in dictionary]
+        groups: dict[str, list] = {"apply": [], "doubt": [], "refuse": []}
+        for e, v in zip(edits, fake_judge_all(text, edits, fake_protected_spans(text), self.lexicon)):
+            groups[v.action].append((e, v.reason) if v.action == "refuse" else e)
+        return {"applied": tuple(groups["apply"]), "doubtful": tuple(groups["doubt"]),
+                "refused": tuple(groups["refuse"])}
+
+    def base(self, request_id: str, revision: int, text: str, level: str = "equilibre",
+             dictionary: frozenset[str] = frozenset()) -> Result:
+        try:
+            found = self._judge(text, self.first.propose(text, fake_protected_spans(text)), dictionary)
+        except EngineError:
+            return Result(request_id, revision, "base", "failed", text)
+        status = "corrected" if found["applied"] or found["doubtful"] else "nothing_found"
+        return Result(request_id, revision, "base", status, text, **found)
+
+    def sentences(self, base: Result) -> list[tuple[int, int]]:
+        spans = [m.span() for m in re.finditer(r"[^.!?\s][^.!?\r\n]*[.!?]*", base.original)] if self.second else []
+        return [(s, t) for s, t in spans if any(s <= e.start and e.end <= t for e in base.applied + base.doubtful)]
+
+    def advanced(self, base: Result, span: tuple[int, int], level: str = "equilibre",
+                 dictionary: frozenset[str] = frozenset()) -> Result | None:
+        start, end = span
+        try:
+            edits = [e.shift(start) for e in self.second.propose(base.original[start:end], [])]
+        except EngineError:
+            return None
+        found = self._judge(base.original, edits, dictionary)
+        if not (found["applied"] or found["doubtful"]):
+            return None
+        return Result(base.request_id, base.revision, "advanced", "corrected", base.original,
+                      replaced_span=span, **found)

@@ -7,7 +7,7 @@ Positions are Unicode codepoints everywhere in Python. The wire format (`result_
 uses UTF-16 units, which is how JavaScript indexes strings; only the bridge calls it.
 
 Where the implementations live (`fakes.py` has a stand-in for each one):
-    dysfr.core         render, align, judge_all, protected_spans
+    dysfr.core         render, align, judge_all, protected_spans; pipeline.CorePipeline
     dysfr.engines.lt   Proposer over LanguageTool, and the production Lexicon
     dysfr.engines.llm  Proposer over llama-server
 """
@@ -115,6 +115,22 @@ Render = Callable[[str, Iterable[Edit]], str]
 Align = Callable[[str, str], "list[Edit]"]                       # only for the AI: LanguageTool gives positions
 JudgeAll = Callable[[str, Sequence[Edit], Sequence["tuple[int, int]"], Lexicon], "list[Verdict]"]  # one per edit, same order
 ProtectedSpans = Callable[[str], "list[tuple[int, int]]"]
+
+
+class Pipeline(Protocol):
+    """Proposers + judge + render, without threads or windows. The service in dysfr.app calls it
+    from a worker thread and checks for cancellation between calls."""
+
+    def base(self, request_id: str, revision: int, text: str, level: str = "equilibre",
+             dictionary: frozenset[str] = frozenset()) -> Result:
+        """First stage over the whole text. Never raises EngineError: it returns "failed" or "partial"."""
+
+    def sentences(self, base: Result) -> list[tuple[int, int]]:
+        """Spans worth sending to the AI, in reading order; empty without a second proposer."""
+
+    def advanced(self, base: Result, span: tuple[int, int], level: str = "equilibre",
+                 dictionary: frozenset[str] = frozenset()) -> Result | None:
+        """Second stage for one sentence; None if it brings nothing new or the AI failed."""
 
 
 def check_result(result: Result) -> None:

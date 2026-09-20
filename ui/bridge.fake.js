@@ -71,7 +71,7 @@ export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advance
     const base = findEdits(text, TABLE, "lt:FAKE");
     result("base", base.applied.length + base.doubtful.length ? "corrected" : "nothing_found", base);
     if (!advanced) return;
-    for (const sentence of text.matchAll(/[^.!?\r\n]+[.!?]*/g)) {
+    for (const sentence of text.matchAll(/[^.!?\s][^.!?\r\n]*[.!?]*/g)) {
       const span = [sentence.index, sentence.index + sentence[0].length];
       const touched = [...base.applied, ...base.doubtful].some((e) => e.start >= span[0] && e.end <= span[1]);
       if (!touched) continue;

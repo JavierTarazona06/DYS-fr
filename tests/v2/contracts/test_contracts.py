@@ -74,6 +74,19 @@ def test_fakes_follow_the_contract():
         fakes.FakeProposer(fail=True).propose(text, [])
 
 
+def test_fake_pipeline_reproduces_the_advanced_fixture():
+    doc = load(FIXTURES[5])
+    pipeline = fakes.FakePipeline(second=fakes.FakeProposer("llm:FAKE", fakes.FAKE_ADVANCED_TABLE))
+    base = pipeline.base("r6", 1, doc["request"]["text"])
+    steps = [base, *(pipeline.advanced(base, span) for span in pipeline.sentences(base))]
+    for result in steps:
+        c.check_result(result)
+    assert steps[-1].replaced_span == tuple(doc["results"][1]["replaced_span"])
+    assert [e.replacement for e in steps[-1].applied] == ["beau"]
+    assert pipeline.base("r", 1, "Je sui", dictionary=frozenset({"sui"})).status == "nothing_found"
+    assert fakes.FakePipeline(fakes.FakeProposer(fail=True)).base("r", 1, "Je sui").status == "failed"
+
+
 def test_settings_and_fake_table_are_the_same_in_javascript():
     source = (ROOT / "ui" / "contracts.js").read_text(encoding="utf-8")
     block = source[source.index("DEFAULT_SETTINGS = Object.freeze({"):]

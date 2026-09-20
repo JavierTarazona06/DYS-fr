@@ -26,4 +26,7 @@ include = ["dysfr*"]
 pythonpath = [".", "src"]
 testpaths = ["tests"]
 addopts = "--import-mode=importlib"  # the same file name may exist in several tests/v2 folders
-markers = ["lt: tests requiring LanguageTool server"]
+markers = [
+    "lt: tests requiring LanguageTool server",
+    "slow: left out of tools/gate_fast.py (own JVM, real window, packaging, models)",
+]
