@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DYS-fr</title>
+  <!-- Skeleton of B3: U1 replaces it with the real editor. -->
+  <style>
+    body { margin: 2rem auto; max-width: 70ch; padding: 0 1rem; background: #fbf5e6; color: #1f1a12; font: 20px/1.8 Verdana, sans-serif; }
+    textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .75rem; }
+    button { font: inherit; padding: .4rem 1.2rem; }
+    #result { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>DYS-fr</h1>
+    <label for="editor">Votre texte</label>
+    <textarea id="editor" rows="6" spellcheck="false" autofocus></textarea>
+    <p><button id="correct" type="button">Corriger</button></p>
+    <p id="state" role="status" aria-live="polite"></p>
+    <p id="result"></p>
+    <ul id="changes"></ul>
+  </main>
+  <script type="module">
+    import { connect } from "./bridge.js";
+    import { render } from "./contracts.js";
+
+    const $ = (id) => document.getElementById(id);
+    let revision = 0;
+    let text = "";
+    let edits = [];
+    const undone = new Set();
+
+    function draw() {
+      $("result").textContent = render(text, edits.filter((edit) => !undone.has(edit.id)));
+      $("changes").replaceChildren(...edits.map((edit) => {
+        const button = Object.assign(document.createElement("button"), { type: "button" });
+        button.textContent = undone.has(edit.id)
+          ? `${edit.original} : remettre « ${edit.replacement} »`
+          : `${edit.original} → ${edit.replacement} : annuler`;
+        button.addEventListener("click", () => {
+          if (!undone.delete(edit.id)) undone.add(edit.id);
+          draw();
+        });
+        const item = document.createElement("li");
+        item.append(button);
+        return item;
+      }));
+    }
+
+    const bridge = await connect();
+    bridge.onEvent((event) => {
+      if (event.type === "error") $("state").textContent = event.message;
+      if (event.type !== "result" || event.result.revision !== revision) return;
+      const { applied, original, replaced_span: span, status } = event.result;
+      text = original;
+      edits = span ? [...edits.filter((e) => e.end <= span[0] || e.start >= span[1]), ...applied] : applied;
+      if (status !== "failed") $("state").textContent = edits.length ? "Texte corrigé." : "Rien à corriger.";
+      draw();
+    });
+    $("editor").addEventListener("input", () => { revision += 1; });
+    $("correct").addEventListener("click", () => {
+      $("state").textContent = "Correction en cours…";
+      undone.clear();
+      bridge.correct({ request_id: `r${Date.now()}`, revision, text: $("editor").value, level: "equilibre" });
+    });
+    document.documentElement.dataset.ready = "true";
+  </script>
+</body>
+</html>
