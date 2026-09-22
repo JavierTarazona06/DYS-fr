@@ -1,0 +1,145 @@
+"""N3: overlaps, two rounds, levels, partial failures and the second stage."""
+
+import random
+
+import pytest
+
+from dysfr.contracts import Edit, EngineError, Verdict, check_result
+from dysfr.core import render
+from dysfr.core.pipeline import CorePipeline
+from dysfr.fakes import FAKE_ADVANCED_TABLE, FAKE_TABLE, FakeLexicon, FakeProposer, fake_judge_all
+
+
+def pipeline(first=None, second=None, judge=fake_judge_all):
+    return CorePipeline(first or FakeProposer(), FakeLexicon(), second, judge)
+
+
+class Script:
+    """Answers from a table text -> [(start, end, replacement, alternatives, confidence)], and notes what it was asked."""
+    name = "lt:SCRIPT"
+
+    def __init__(self, table, fail_on=None):
+        self.table, self.asked, self.fail_on = table, [], fail_on
+
+    def prepare(self): ...
+    def close(self): ...
+
+    def propose(self, passage, protected):
+        self.asked.append(passage)
+        if self.fail_on is not None and self.fail_on(passage):
+            raise EngineError("down")
+        return [Edit.make(passage, s, e, new, source=self.name, confidence=c, alternatives=alt)
+                for s, e, new, alt, c in self.table.get(passage, ())]
+
+
+def test_simple_text():
+    result = pipeline().base("r", 1, "Je sui contant, le maire vient demin.")
+    check_result(result)
+    assert result.status == "corrected" and set(result.timings_ms) == {"engine", "core"}
+    assert render(result.original, result.applied) == "Je suis content, le maire vient demain."
+    assert [e.original for e in result.doubtful] == ["maire"]
+
+
+def test_every_result_is_valid_on_random_texts():
+    r, words = random.Random(5), [*FAKE_TABLE, "je", "Paul", "12", "..", ".", "\n\n", "👋", ",", "https://a.fr"]
+    p = pipeline(second=FakeProposer("llm:FAKE", FAKE_ADVANCED_TABLE))
+    for _ in range(150):
+        text = " ".join(r.choice(words) for _ in range(r.randint(0, 40)))
+        base = p.base("r", 1, text, r.choice(["fidele", "equilibre"]), frozenset({"tro"}))
+        check_result(base)
+        assert not any(e.original == "tro" for e in base.applied + base.doubtful)
+        for span in p.sentences(base):
+            better = p.advanced(base, span)
+            if better is not None:
+                check_result(better)
+                assert better.replaced_span == span
+
+
+def test_overlapping_offers_keep_the_surest():
+    text = "les pome rouge"
+    first = Script({text: [(4, 8, "pommes", (), 0.9), (0, 8, "la pomme", (), 0.7)]})
+    result = pipeline(first).base("r", 1, text)
+    check_result(result)
+    assert [e.replacement for e in result.applied] == ["pommes"]
+
+
+def test_the_next_suggestion_is_tried_when_the_first_is_refused():
+    def judge(text, edits, protected, lexicon):
+        return [Verdict("refuse", "invented") if "'" in e.replacement else Verdict("apply", "unknown_word") for e in edits]
+    text = "Je viens depui hier"
+    result = pipeline(Script({text: [(9, 14, "d'appui", ("d'étui", "depuis", "dépit"), 0.9)]}), judge=judge).base("r", 1, text)
+    (edit,) = result.applied
+    assert (edit.replacement, edit.alternatives, edit.reason) == ("depuis", ("dépit",), "unknown_word")
+
+
+def test_a_second_round_sees_what_the_first_uncovered():
+    a, b = "les abre. Un chat dort.", "les arbre."
+    first = Script({a: [(4, 8, "arbre", (), 0.9)], b: [(4, 9, "arbres", (), 0.9)]})
+    result = pipeline(first).base("r", 1, a)
+    check_result(result)
+    assert first.asked == [a, b]                             # only the sentence that changed is asked again
+    assert [(e.original, e.replacement) for e in result.applied] == [("abre", "arbres")]
+
+
+def test_two_safe_steps_that_add_up_to_an_unsafe_one():
+    def judge(text, edits, protected, lexicon):
+        return [Verdict("doubt", "other_word") if e.original == "abre" and e.replacement == "arbres" else Verdict("apply", "unknown_word") for e in edits]
+    first = Script({"les abre": [(4, 8, "arbre", (), 0.9)], "les arbre": [(4, 9, "arbres", (), 0.9)]})
+    result = pipeline(first, judge=judge).base("r", 1, "les abre")
+    assert [e.replacement for e in result.applied] == ["arbre"]
+
+
+def test_a_failed_passage_does_not_drag_the_others():
+    long = "Je sui là. " * 200
+    text = long + "\n\nPANNE ici.\n\n" + long
+    result = pipeline(Script({}, fail_on=lambda t: "PANNE" in t)).base("r", 1, text)
+    assert result.status == "partial"
+    result = pipeline(FakeProposer(fail_on="PANNE")).base("r", 1, text)
+    check_result(result)
+    assert result.status == "partial" and len(result.applied) > 100
+    assert pipeline(FakeProposer(fail=True)).base("r", 1, "Je sui là").status == "failed"
+    assert pipeline(FakeProposer(fail=True)).base("r", 1, "").status == "nothing_found"
+
+
+def test_faithful_level_only_applies_unknown_words():
+    text = "Je sui contant avec ma pome"
+    table = {text: [(3, 6, "suis", (), 0.9), (20, 22, "la", (), 0.9), (23, 27, "pomme", (), 0.9)]}
+    result = pipeline(Script(table)).base("r", 1, text, "fidele")
+    check_result(result)
+    assert [e.original for e in result.applied] == ["sui", "pome"] and [e.original for e in result.doubtful] == ["ma"]
+
+
+def test_the_personal_dictionary_is_left_alone():
+    result = pipeline().base("r", 1, "La Pome est bon", dictionary=frozenset({"pome"}))
+    assert result.status == "nothing_found"
+
+
+def test_sentences_for_the_ai():
+    text = "Je mange une pomme. Il fait bau. Le zorglub dort. Je mange."
+    p = pipeline(second=FakeProposer("llm:FAKE"))
+    base = p.base("r", 1, text)
+    spans = [text[a:b] for a, b in p.sentences(base)]
+    assert spans[0] == "Il fait bau." and "Le zorglub dort." in spans and "Je mange." not in spans
+    assert pipeline().sentences(base) == []
+
+
+def test_the_ai_replaces_the_base_and_keeps_what_it_did_not_touch():
+    text = "Il fait bau dans le jardin. Je sui content"
+    p = pipeline(second=FakeProposer("llm:FAKE", {"bau": ("beau", "ortografia", "apply", ())}))
+    base = p.base("r", 1, text)
+    better = p.advanced(base, (0, 27))
+    check_result(better)
+    assert [(e.replacement, e.source) for e in better.applied] == [("beau", "llm:FAKE")]
+    assert p.advanced(base, (28, 42)) is None                # nothing new: the base stays
+
+
+def test_a_failure_of_the_ai_keeps_the_base():
+    p = pipeline(second=FakeProposer("llm:FAKE", fail=True))
+    assert p.advanced(p.base("r", 1, "Il fait bau."), (0, 12)) is None
+
+
+@pytest.mark.parametrize("text", ["", " \n", "👋", "...", "12/03 18h30"])
+def test_nothing_to_correct(text):
+    result = pipeline().base("r", 1, text)
+    check_result(result)
+    assert result.status == "nothing_found"
