@@ -1,0 +1,72 @@
+{"id": "r01", "text": "Jai oublier mon caier de fransais a la maison.", "reference": "J'ai oublié mon cahier de français à la maison.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r02", "text": "Le maitre a di quon devé aprendre la poési pour vandredi.", "reference": "Le maître a dit qu'on devait apprendre la poésie pour vendredi.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r03", "text": "Je conpren pas la consine de lexersice 4.", "reference": "Je comprends pas la consigne de l'exercice 4.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r04", "text": "On a u un controle de math est jai eu 11 sur 20.", "reference": "On a eu un contrôle de maths et j'ai eu 11 sur 20.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r05", "text": "Es que tu peu me prété tes note du cour distoire ?", "reference": "Est-ce que tu peux me prêter tes notes du cours d'histoire ?", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r06", "text": "Les élève doive rendre leur devoir avan lundi.", "reference": "Les élèves doivent rendre leurs devoirs avant lundi.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r07", "text": "Mon exposer parle des volcan qui son en Italie.", "reference": "Mon exposé parle des volcans qui sont en Italie.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r08", "text": "La professeure ma demander de lire a voi haute.", "reference": "La professeure m'a demandé de lire à voix haute.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r09", "text": "Jé finit mon dessin mais il est pas tré réussit.", "reference": "J'ai fini mon dessin mais il est pas très réussi.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r10", "text": "Nous alon a la pissine tout les jeudi matin.", "reference": "Nous allons à la piscine tous les jeudis matin.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r11", "text": "Il fau que je révise ma lesson sur la révolution.", "reference": "Il faut que je révise ma leçon sur la révolution.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r12", "text": "La cantine été fermé alor on a manger dehor.", "reference": "La cantine était fermée alors on a mangé dehors.", "tags": ["ecole"], "source": "P4, frases.py"}
+{"id": "r13", "text": "Coucou Inès, tu vien se soir ou pas ?", "reference": "Coucou Inès, tu viens ce soir ou pas ?", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r14", "text": "Jariverai un peu en retar, le bu et en panne.", "reference": "J'arriverai un peu en retard, le bus est en panne.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r15", "text": "Merci bocou pour ton cado, il est tro bo !", "reference": "Merci beaucoup pour ton cadeau, il est trop beau !", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r16", "text": "Tu peu achté du pin et du fromaje en rentran ?", "reference": "Tu peux acheter du pain et du fromage en rentrant ?", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r17", "text": "On se retrouv devan le sinéma a 20h30.", "reference": "On se retrouve devant le cinéma à 20h30.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r18", "text": "Désoler jai pas vu ton mésage hier soir.", "reference": "Désolé j'ai pas vu ton message hier soir.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r19", "text": "Ses pas grave, on ce vera la semène prochaine.", "reference": "C'est pas grave, on se verra la semaine prochaine.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r20", "text": "Mamie va mieu, elle sort de lopital demin.", "reference": "Mamie va mieux, elle sort de l'hôpital demain.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r21", "text": "Jé perdu mon télefone, écri moi par mail.", "reference": "J'ai perdu mon téléphone, écris-moi par mail.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r22", "text": "Papa di que tu doi rentré avan minui.", "reference": "Papa dit que tu dois rentrer avant minuit.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r23", "text": "Bone aniversaire Théo, profite bien de ta journé !", "reference": "Bon anniversaire Théo, profite bien de ta journée !", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r24", "text": "Je croi que jai laisé mes gan ché toi.", "reference": "Je crois que j'ai laissé mes gants chez toi.", "tags": ["message"], "source": "P4, frases.py"}
+{"id": "r25", "text": "Je vous écrit pour demandé un rendé vous avec le docteur Morel.", "reference": "Je vous écris pour demander un rendez-vous avec le docteur Morel.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r26", "text": "Veuiller trouvé si join mon CV et ma letre de motivation.", "reference": "Veuillez trouver ci-joint mon CV et ma lettre de motivation.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r27", "text": "La réunion et reporté a mardi 14 janvier a 9h.", "reference": "La réunion est reportée à mardi 14 janvier à 9h.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r28", "text": "Je naï pas ressu ma fiche de paye du moi de novenbre.", "reference": "Je n'ai pas reçu ma fiche de paye du mois de novembre.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r29", "text": "Le client a apeler se matin, il et pas contan du tou.", "reference": "Le client a appelé ce matin, il est pas content du tout.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r30", "text": "Pouvé vous me confirmé que vous avé bien ressu mon dosier ?", "reference": "Pouvez-vous me confirmer que vous avez bien reçu mon dossier ?", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r31", "text": "Jai travailler troi ans comme cuisinié dans un restoran.", "reference": "J'ai travaillé trois ans comme cuisinier dans un restaurant.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r32", "text": "Les cartons son trop lour, il fau etre deu pour les porté.", "reference": "Les cartons sont trop lourds, il faut être deux pour les porter.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r33", "text": "Je serai absan vandredi car mon fil est malade.", "reference": "Je serai absent vendredi car mon fils est malade.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r34", "text": "Il manque 35 € sur la facture que vous mavez envoyer.", "reference": "Il manque 35 € sur la facture que vous m'avez envoyée.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r35", "text": "Limprimante du deusième étaje ne marche plu.", "reference": "L'imprimante du deuxième étage ne marche plus.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r36", "text": "Merci de me répondre rapidemen, sest urjan.", "reference": "Merci de me répondre rapidement, c'est urgent.", "tags": ["travail"], "source": "P4, frases.py"}
+{"id": "r37", "text": "Un jour, un petit garson trouva une clé dan la foré.", "reference": "Un jour, un petit garçon trouva une clé dans la forêt.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r38", "text": "Il faisé noir et on entandé des brui bizare.", "reference": "Il faisait noir et on entendait des bruits bizarres.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r39", "text": "La sorciere vivé seule avec son cha noir.", "reference": "La sorcière vivait seule avec son chat noir.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r40", "text": "Les pirate on trouver le trésor caché sou le sable.", "reference": "Les pirates ont trouvé le trésor caché sous le sable.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r41", "text": "Quan jétais peti, javais peur du noire.", "reference": "Quand j'étais petit, j'avais peur du noir.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r42", "text": "On et partie en vacanse a la montagne avec mes cousin.", "reference": "On est partis en vacances à la montagne avec mes cousins.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r43", "text": "Le chien a couru aprè la voiture mé il la pas ratrapé.", "reference": "Le chien a couru après la voiture mais il l'a pas rattrapée.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r44", "text": "Ma petite seur a pleurer toute la nui.", "reference": "Ma petite sœur a pleuré toute la nuit.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r45", "text": "Il y avé telemen de monde quon pouvé pas entré.", "reference": "Il y avait tellement de monde qu'on pouvait pas entrer.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r46", "text": "Mon gran pére ma raconter son voiaje en Algérie.", "reference": "Mon grand-père m'a raconté son voyage en Algérie.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r47", "text": "Le gateau étais brulé mais on la manger quan même.", "reference": "Le gâteau était brûlé mais on l'a mangé quand même.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r48", "text": "Les oisau chante dé que le soleil ce léve.", "reference": "Les oiseaux chantent dès que le soleil se lève.", "tags": ["recit"], "source": "P4, frases.py"}
+{"id": "r49", "text": "Il faut prandre 2 comprimé matin est soir pendan 5 jour.", "reference": "Il faut prendre 2 comprimés matin et soir pendant 5 jours.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r50", "text": "Jai mal a la tete depui ière.", "reference": "J'ai mal à la tête depuis hier.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r51", "text": "Coupé les légume en petit morço et mété les dans leau.", "reference": "Coupez les légumes en petits morceaux et mettez-les dans l'eau.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r52", "text": "Le magazin et ouver de 9h a 19h sof le dimanche.", "reference": "Le magasin est ouvert de 9h à 19h sauf le dimanche.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r53", "text": "Tourné a goche aprè le feu, puis alé tou droit.", "reference": "Tournez à gauche après le feu, puis allez tout droit.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r54", "text": "Je cherche des chosure noir en taille 42.", "reference": "Je cherche des chaussures noires en taille 42.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r55", "text": "La machine a lavé fé un drole de brui.", "reference": "La machine à laver fait un drôle de bruit.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r56", "text": "Il ne fau jamais laisé les médicamen a coté des enfan.", "reference": "Il ne faut jamais laisser les médicaments à côté des enfants.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r57", "text": "Jai plu dargent sur ma carte, tu peu payer ?", "reference": "J'ai plus d'argent sur ma carte, tu peux payer ?", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r58", "text": "Le chofage est tombé en pane en plin iver.", "reference": "Le chauffage est tombé en panne en plein hiver.", "tags": ["vie"], "source": "P4, frases.py"}
+{"id": "r59", "text": "Je pence que les télefone devrai etre interdit en classe par ce que sa déconcentre les élève.", "reference": "Je pense que les téléphones devraient être interdits en classe parce que ça déconcentre les élèves.", "tags": ["long"], "source": "P4, frases.py"}
+{"id": "r60", "text": "Hier on est aller voir un film avec Sami et Clara, sété tro bien mé un peu lon.", "reference": "Hier on est allés voir un film avec Sami et Clara, c'était trop bien mais un peu long.", "tags": ["long"], "source": "P4, frases.py"}
+{"id": "r61", "text": "Mon voisin et trés jentil, il ma aidé a réparé mon vélo est il a rien voulu en échanje.", "reference": "Mon voisin est très gentil, il m'a aidé à réparer mon vélo et il a rien voulu en échange.", "tags": ["long"], "source": "P4, frases.py"}
+{"id": "r62", "text": "Je voudré minscrire au cour de guitare du mercredi mais je sé pas si il reste des plasse.", "reference": "Je voudrais m'inscrire au cours de guitare du mercredi mais je sais pas si il reste des places.", "tags": ["long"], "source": "P4, frases.py"}
+{"id": "r63", "text": "Quand le résultat es sorti, tou le monde a crier, même ma mére qui et toujour calme.", "reference": "Quand le résultat est sorti, tout le monde a crié, même ma mère qui est toujours calme.", "tags": ["long"], "source": "P4, frases.py"}
+{"id": "r64", "text": "Lannée derniere jai redoublé, mais sète année mes note son bocou meilleur.", "reference": "L'année dernière j'ai redoublé, mais cette année mes notes sont beaucoup meilleures.", "tags": ["long"], "source": "P4, frases.py"}
+{"id": "r65", "text": "Elle c'est levée a six heures ce matin.", "reference": "Elle s'est levée à six heures ce matin.", "tags": ["gram"], "source": "P4, frases.py"}
+{"id": "r66", "text": "Les voitures rouge sont garé devant l'école.", "reference": "Les voitures rouges sont garées devant l'école.", "tags": ["gram"], "source": "P4, frases.py"}
+{"id": "r67", "text": "Je sais pas ou il a mis ces clés.", "reference": "Je sais pas où il a mis ses clés.", "tags": ["gram"], "source": "P4, frases.py"}
+{"id": "r68", "text": "On n'a tous mangé la même chose.", "reference": "On a tous mangé la même chose.", "tags": ["gram"], "source": "P4, frases.py"}
+{"id": "r69", "text": "Ils ont manger tout les gâteaux.", "reference": "Ils ont mangé tous les gâteaux.", "tags": ["gram"], "source": "P4, frases.py"}
+{"id": "r70", "text": "Tu peut venir quand tu veut.", "reference": "Tu peux venir quand tu veux.", "tags": ["gram"], "source": "P4, frases.py"}
+{"id": "r71", "text": "C'est amis sont venus me voir.", "reference": "Ses amis sont venus me voir.", "tags": ["gram"], "source": "P4, frases.py"}
+{"id": "r72", "text": "Il à perdu son ballon et il pleur.", "reference": "Il a perdu son ballon et il pleure.", "tags": ["gram"], "source": "P4, frases.py"}

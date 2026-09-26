@@ -1,0 +1,194 @@
+{"id": "t2-01", "family": "", "text": "hier jétait malade", "proposal": "hier j'étais malade", "source": "turno 2, guard_v2.py"}
+{"id": "t2-02", "family": "", "text": "il ma maidé hier", "proposal": "il m'a aidé hier", "source": "turno 2, guard_v2.py"}
+{"id": "t2-03", "family": "", "text": "le chato est là", "proposal": "le château est là", "source": "turno 2, guard_v2.py"}
+{"id": "t2-04", "family": "", "text": "Quan il vient", "proposal": "Quand il vient", "source": "turno 2, guard_v2.py"}
+{"id": "t2-05", "family": "", "text": "Nuos venons", "proposal": "Nous venons", "source": "turno 2, guard_v2.py"}
+{"id": "t2-06", "family": "", "text": "il vient parsque je", "proposal": "il vient parce que je", "source": "turno 2, guard_v2.py"}
+{"id": "t2-07", "family": "", "text": "unepomme rouge", "proposal": "une pomme rouge", "source": "turno 2, guard_v2.py"}
+{"id": "t2-08", "family": "", "text": "mes habitude", "proposal": "mes habitudes", "source": "turno 2, guard_v2.py"}
+{"id": "t2-09", "family": "", "text": "il est preske là", "proposal": "il est presque là", "source": "turno 2, guard_v2.py"}
+{"id": "t2-10", "family": "", "text": "va a lécole hier", "proposal": "va à l'école hier", "source": "turno 2, guard_v2.py"}
+{"id": "t2-11", "family": "", "text": "koman tu va", "proposal": "comment tu vas", "source": "turno 2, guard_v2.py"}
+{"id": "t2-12", "family": "", "text": "Je sui content", "proposal": "Je suis content", "source": "turno 2, guard_v2.py"}
+{"id": "t3a-01", "family": "", "text": "je nai pas faim", "proposal": "je n'ai pas faim", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-02", "family": "", "text": "il na rien dit", "proposal": "il n'a rien dit", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-03", "family": "", "text": "je ne veu pa venir", "proposal": "je ne veux pas venir", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-04", "family": "", "text": "il ne dit jamai bonjour", "proposal": "il ne dit jamais bonjour", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-05", "family": "", "text": "il sen va", "proposal": "il s'en va", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-06", "family": "", "text": "jen veux", "proposal": "j'en veux", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-07", "family": "", "text": "sa va bien", "proposal": "ça va bien", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-08", "family": "", "text": "as tu fini", "proposal": "as-tu fini", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-09", "family": "", "text": "mais parents sont là", "proposal": "mes parents sont là", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-10", "family": "", "text": "il y a vin personnes", "proposal": "il y a vingt personnes", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-11", "family": "", "text": "bocou de monde", "proposal": "beaucoup de monde", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-12", "family": "", "text": "vréman bien", "proposal": "vraiment bien", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-13", "family": "", "text": "kan je dor", "proposal": "quand je dors", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-14", "family": "", "text": "jé faim", "proposal": "j'ai faim", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-15", "family": "", "text": "cété bien", "proposal": "c'était bien", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-16", "family": "", "text": "kelke jours", "proposal": "quelques jours", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-17", "family": "", "text": "la farmasi", "proposal": "la pharmacie", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-18", "family": "", "text": "mon dateau", "proposal": "mon bateau", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-19", "family": "", "text": "il faut fiar attention", "proposal": "il faut faire attention", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-20", "family": "", "text": "je prend le tain", "proposal": "je prends le train", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-21", "family": "", "text": "aujourdhui il pleut", "proposal": "aujourd'hui il pleut", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-22", "family": "", "text": "quil vienne", "proposal": "qu'il vienne", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-23", "family": "", "text": "persone ne vient", "proposal": "personne ne vient", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-24", "family": "", "text": "cet vrai", "proposal": "c'est vrai", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-25", "family": "", "text": "on c'est vu hier", "proposal": "on s'est vu hier", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-26", "family": "", "text": "il a manger", "proposal": "il a mangé", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-27", "family": "", "text": "nous avon manger", "proposal": "nous avons mangé", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-28", "family": "", "text": "je vé a lécol", "proposal": "je vais à l'école", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-29", "family": "", "text": "ils mange", "proposal": "ils mangent", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-30", "family": "", "text": "il faux partir", "proposal": "il faut partir", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-31", "family": "", "text": "il es parti", "proposal": "il est parti", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-32", "family": "", "text": "demin matin", "proposal": "demain matin", "source": "turno 3, casos.py (A)"}
+{"id": "t3a-33", "family": "", "text": "le le chat dort", "proposal": "le chat dort", "source": "turno 3, casos.py (A)"}
+{"id": "t3b-01", "family": "", "text": "ce nest pas grave", "proposal": "ce n'est pas grave", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-02", "family": "", "text": "il navait plus rien", "proposal": "il n'avait plus rien", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-03", "family": "", "text": "je ne sait plu", "proposal": "je ne sais plus", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-04", "family": "", "text": "il men parle", "proposal": "il m'en parle", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-05", "family": "", "text": "ten fais pas", "proposal": "t'en fais pas", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-06", "family": "", "text": "il ny a personne", "proposal": "il n'y a personne", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-07", "family": "", "text": "peut tu maider", "proposal": "peux-tu m'aider", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-08", "family": "", "text": "dit moi tout", "proposal": "dis-moi tout", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-09", "family": "", "text": "ses trop dur", "proposal": "c'est trop dur", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-10", "family": "", "text": "mintenan je mange", "proposal": "maintenant je mange", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-11", "family": "", "text": "osi grand", "proposal": "aussi grand", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-12", "family": "", "text": "orevoir madame", "proposal": "au revoir madame", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-13", "family": "", "text": "dacor avec toi", "proposal": "d'accord avec toi", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-14", "family": "", "text": "ki vient", "proposal": "qui vient", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-15", "family": "", "text": "la bicicléte", "proposal": "la bicyclette", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-16", "family": "", "text": "un éléfan", "proposal": "un éléphant", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-17", "family": "", "text": "les choz", "proposal": "les choses", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-18", "family": "", "text": "jabite ici", "proposal": "j'habite ici", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-19", "family": "", "text": "en setembre", "proposal": "en septembre", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-20", "family": "", "text": "diz euros", "proposal": "dix euros", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-21", "family": "", "text": "un abre", "proposal": "un arbre", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-22", "family": "", "text": "il pleu", "proposal": "il pleut", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-23", "family": "", "text": "par sque", "proposal": "parce que", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-24", "family": "", "text": "lotre jour", "proposal": "l'autre jour", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-25", "family": "", "text": "ma mére ma dit", "proposal": "ma mère m'a dit", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-26", "family": "", "text": "il la vu", "proposal": "il l'a vu", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-27", "family": "", "text": "on a etait", "proposal": "on a été", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-28", "family": "", "text": "il sont la", "proposal": "ils sont là", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-29", "family": "", "text": "un anfan", "proposal": "un enfant", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-30", "family": "", "text": "de tant en temps", "proposal": "de temps en temps", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-31", "family": "", "text": "jamé vu sa", "proposal": "jamais vu ça", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-32", "family": "", "text": "rein a dire", "proposal": "rien à dire", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-33", "family": "", "text": "mon telefone", "proposal": "mon téléphone", "source": "turno 3, casos.py (B)"}
+{"id": "t3b-34", "family": "", "text": "blus grand", "proposal": "plus grand", "source": "turno 3, casos.py (B)"}
+{"id": "t4-01", "family": "L1_fonetica_beau_auj", "text": "Il fé bo ojourdui.", "proposal": "Il fait beau aujourd'hui.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-02", "family": "L1_fonetica_beaucoup", "text": "J'ai boku de travay ce soir.", "proposal": "J'ai beaucoup de travail ce soir.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-03", "family": "L1_fonetica_frere_train", "text": "Mon frer prand le trin demin.", "proposal": "Mon frère prend le train demain.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-04", "family": "L1_fonetica_pharmacie", "text": "La famasi est fermé le dimanche.", "proposal": "La pharmacie est fermée le dimanche.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-05", "family": "L1_fonetica_fromage", "text": "Il manje du fromaje froid.", "proposal": "Il mange du fromage froid.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-06", "family": "L1_fonetica_maison", "text": "Une grande mézon blansh.", "proposal": "Une grande maison blanche.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-07", "family": "L1_fonetica_medecin", "text": "Le médsin examine l'enfan.", "proposal": "Le médecin examine l'enfant.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-08", "family": "L1_fonetica_bateau", "text": "Le bato arrive au por.", "proposal": "Le bateau arrive au port.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-09", "family": "L1_fonetica_oiseau", "text": "Un petit wazo chante.", "proposal": "Un petit oiseau chante.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-10", "family": "L2_inversion_train", "text": "Le trian part à l'heure.", "proposal": "Le train part à l'heure.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-11", "family": "L2_inversion_jours", "text": "Il reste pluseiurs juors ici.", "proposal": "Il reste plusieurs jours ici.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-12", "family": "L2_doble_appelle", "text": "Elle apel sa mère.", "proposal": "Elle appelle sa mère.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-13", "family": "L2_doble_arrives", "text": "Nous sommes arivés très tot.", "proposal": "Nous sommes arrivés très tôt.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-14", "family": "L2_doble_appris_lecon", "text": "J'ai apris ma leson.", "proposal": "J'ai appris ma leçon.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-15", "family": "L2_acento_eleve_ecole", "text": "L'eleve écoute la maitresse.", "proposal": "L'élève écoute la maîtresse.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-16", "family": "L2_acento_fenetre_foret", "text": "La fenetre donne sur la foret.", "proposal": "La fenêtre donne sur la forêt.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-17", "family": "L2_triple_lettre", "text": "Elle a mangéée une pomme.", "proposal": "Elle a mangé une pomme.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-18", "family": "L3_elision_jai_lecole", "text": "Jai oublié mon sac a lecole.", "proposal": "J'ai oublié mon sac à l'école.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-19", "family": "L3_elision_cest_parsque", "text": "Cest dificile parsque je sui fatigué.", "proposal": "C'est difficile parce que je suis fatigué.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-20", "family": "L3_elision_na_pas", "text": "Il na pa voulu répondre.", "proposal": "Il n'a pas voulu répondre.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-21", "family": "L3_elision_men_vais", "text": "Je men vais tout de suite.", "proposal": "Je m'en vais tout de suite.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-22", "family": "L3_elision_quil_sil", "text": "Il faut quil vienne sil peut.", "proposal": "Il faut qu'il vienne s'il peut.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-23", "family": "L3_pegadas_quelquechose", "text": "J'ai vu quelquechose dehors.", "proposal": "J'ai vu quelque chose dehors.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-24", "family": "L3_pegadas_peutetre", "text": "Il viendra peutetre demain.", "proposal": "Il viendra peut-être demain.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-25", "family": "L3_pegadas_biensur", "text": "Oui biensur je comprends.", "proposal": "Oui bien sûr je comprends.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-26", "family": "L3_pegadas_lentement", "text": "Il marche toutdoucement.", "proposal": "Il marche tout doucement.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-27", "family": "L4_homof_sont_a", "text": "Mes amis son parti a la gare.", "proposal": "Mes amis sont partis à la gare.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-28", "family": "L4_homof_oublie_fermer", "text": "On a oublier de fermé la porte.", "proposal": "On a oublié de fermer la porte.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-29", "family": "L4_homof_ou_ce", "text": "Tu va ou se soir ?", "proposal": "Tu vas où ce soir ?", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-30", "family": "L4_homof_manger_jouer", "text": "Il faut mangé avant de joué.", "proposal": "Il faut manger avant de jouer.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-31", "family": "L4_homof_ses_affaires", "text": "Il range ces affaires dans son sac.", "proposal": "Il range ses affaires dans son sac.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-32", "family": "L4_homof_mais_pleuvait", "text": "Je voulais sortir mes il pleuvait.", "proposal": "Je voulais sortir mais il pleuvait.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-33", "family": "L4_homof_est_et", "text": "Mon père et grand est fort.", "proposal": "Mon père est grand et fort.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-34", "family": "L4_homof_ont_peur", "text": "Ils on très peur du noir.", "proposal": "Ils ont très peur du noir.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-35", "family": "L4_homof_se_lave", "text": "Il ce lave les mains.", "proposal": "Il se lave les mains.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-36", "family": "L5_acuerdo_chiens_jouent", "text": "Les petits chien joue dans le parc.", "proposal": "Les petits chiens jouent dans le parc.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-37", "family": "L5_acuerdo_soeurs", "text": "Mes soeur son contente de venir.", "proposal": "Mes soeurs sont contentes de venir.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-38", "family": "L5_acuerdo_fleurs_belles", "text": "Les fleurs rouges son très belle.", "proposal": "Les fleurs rouges sont très belles.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-39", "family": "L5_propn_Camille_Nael_Diallo", "text": "Camille et Naël son aller voir M. Diallo a Bordeaux.", "proposal": "Camille et Naël sont allés voir M. Diallo à Bordeaux.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-40", "family": "L5_propn_Ines_Pronote", "text": "Inès a oublié ses cahier sur Pronote hier.", "proposal": "Inès a oublié ses cahiers sur Pronote hier.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-41", "family": "L5_propn_Kylian_Marseille", "text": "Kylian habite pres de Marseille depui trois ans.", "proposal": "Kylian habite près de Marseille depuis trois ans.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-42", "family": "L5_propn_Souleymane", "text": "Souleymane na pas encor fini son exercisse.", "proposal": "Souleymane n'a pas encore fini son exercice.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-43", "family": "L5_propn_Mme_Lefevre", "text": "Mme Lefèvre nous a demandé décrire deux paragrafe.", "proposal": "Mme Lefèvre nous a demandé d'écrire deux paragraphes.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-44", "family": "L5_propn_Yanis_CAF", "text": "Yanis a envoyé son dosier a la CAF mardi.", "proposal": "Yanis a envoyé son dossier à la CAF mardi.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t4-45", "family": "L5_propn_Fatoumata_Lyon", "text": "Fatoumata travaile a Lyon avec Mlle Moreau.", "proposal": "Fatoumata travaille à Lyon avec Mlle Moreau.", "source": "turno 4, bateria_ciega.py"}
+{"id": "t5-01", "family": "", "text": "Je sui en retar ce matin", "proposal": "Je suis en retard ce matin", "source": "turno 5, ciega5.py"}
+{"id": "t5-02", "family": "", "text": "Il fai tré froi dehor", "proposal": "Il fait très froid dehors", "source": "turno 5, ciega5.py"}
+{"id": "t5-03", "family": "", "text": "On va a la pissine", "proposal": "On va à la piscine", "source": "turno 5, ciega5.py"}
+{"id": "t5-04", "family": "", "text": "Jai oublier mon caier", "proposal": "J'ai oublié mon cahier", "source": "turno 5, ciega5.py"}
+{"id": "t5-05", "family": "", "text": "Ma seur ait malade", "proposal": "Ma sœur est malade", "source": "turno 5, ciega5.py"}
+{"id": "t5-06", "family": "", "text": "Il ma doné un livre", "proposal": "Il m'a donné un livre", "source": "turno 5, ciega5.py"}
+{"id": "t5-07", "family": "", "text": "Nous alon au cinéma", "proposal": "Nous allons au cinéma", "source": "turno 5, ciega5.py"}
+{"id": "t5-08", "family": "", "text": "Tu a raison", "proposal": "Tu as raison", "source": "turno 5, ciega5.py"}
+{"id": "t5-09", "family": "", "text": "Les fille chante", "proposal": "Les filles chantent", "source": "turno 5, ciega5.py"}
+{"id": "t5-10", "family": "", "text": "Il c'est trompé", "proposal": "Il s'est trompé", "source": "turno 5, ciega5.py"}
+{"id": "t5-11", "family": "", "text": "Je veut partir", "proposal": "Je veux partir", "source": "turno 5, ciega5.py"}
+{"id": "t5-12", "family": "", "text": "Cest a moi", "proposal": "C'est à moi", "source": "turno 5, ciega5.py"}
+{"id": "t5-13", "family": "", "text": "Il et tard", "proposal": "Il est tard", "source": "turno 5, ciega5.py"}
+{"id": "t5-14", "family": "", "text": "Elle son parties", "proposal": "Elles sont parties", "source": "turno 5, ciega5.py"}
+{"id": "t5-15", "family": "", "text": "Je ne peu pas venir", "proposal": "Je ne peux pas venir", "source": "turno 5, ciega5.py"}
+{"id": "t5-16", "family": "", "text": "Il ny a plus de pin", "proposal": "Il n'y a plus de pain", "source": "turno 5, ciega5.py"}
+{"id": "t5-17", "family": "", "text": "Quesque tu fais", "proposal": "Qu'est-ce que tu fais", "source": "turno 5, ciega5.py"}
+{"id": "t5-18", "family": "", "text": "On cest perdu", "proposal": "On s'est perdu", "source": "turno 5, ciega5.py"}
+{"id": "t5-19", "family": "", "text": "Jaimerai te voir", "proposal": "J'aimerais te voir", "source": "turno 5, ciega5.py"}
+{"id": "t5-20", "family": "", "text": "Mes parent son gentil", "proposal": "Mes parents sont gentils", "source": "turno 5, ciega5.py"}
+{"id": "t5-21", "family": "", "text": "La leson est dificile", "proposal": "La leçon est difficile", "source": "turno 5, ciega5.py"}
+{"id": "t5-22", "family": "", "text": "Il a manjé une pome", "proposal": "Il a mangé une pomme", "source": "turno 5, ciega5.py"}
+{"id": "t5-23", "family": "", "text": "Je conpren rien", "proposal": "Je comprends rien", "source": "turno 5, ciega5.py"}
+{"id": "t5-24", "family": "", "text": "Le chein aboit", "proposal": "Le chien aboie", "source": "turno 5, ciega5.py"}
+{"id": "t5-25", "family": "", "text": "Un gro problaime", "proposal": "Un gros problème", "source": "turno 5, ciega5.py"}
+{"id": "t5-26", "family": "", "text": "Samira a gagner", "proposal": "Samira a gagné", "source": "turno 5, ciega5.py"}
+{"id": "t5-27", "family": "", "text": "Dit bonjour a Théo", "proposal": "Dis bonjour à Théo", "source": "turno 5, ciega5.py"}
+{"id": "t5-28", "family": "", "text": "Je les vu hier", "proposal": "Je l'ai vu hier", "source": "turno 5, ciega5.py"}
+{"id": "t5-29", "family": "", "text": "Tout les jours", "proposal": "Tous les jours", "source": "turno 5, ciega5.py"}
+{"id": "t5-30", "family": "", "text": "Une petit maison", "proposal": "Une petite maison", "source": "turno 5, ciega5.py"}
+{"id": "t5-31", "family": "", "text": "Il sapel Mehdi", "proposal": "Il s'appelle Mehdi", "source": "turno 5, ciega5.py"}
+{"id": "t5-32", "family": "", "text": "Sest quoi", "proposal": "C'est quoi", "source": "turno 5, ciega5.py"}
+{"id": "t5-33", "family": "", "text": "Je vien de Marseile", "proposal": "Je viens de Marseille", "source": "turno 5, ciega5.py"}
+{"id": "t5-34", "family": "", "text": "Lordinateur ne marche plus", "proposal": "L'ordinateur ne marche plus", "source": "turno 5, ciega5.py"}
+{"id": "t5-35", "family": "", "text": "Parfoi je me tronpe", "proposal": "Parfois je me trompe", "source": "turno 5, ciega5.py"}
+{"id": "t5-36", "family": "", "text": "Il pleuvais fort", "proposal": "Il pleuvait fort", "source": "turno 5, ciega5.py"}
+{"id": "t5-37", "family": "", "text": "Ils veule jouer", "proposal": "Ils veulent jouer", "source": "turno 5, ciega5.py"}
+{"id": "t5-38", "family": "", "text": "Cette exercice", "proposal": "Cet exercice", "source": "turno 5, ciega5.py"}
+{"id": "t5-39", "family": "", "text": "Des cheveu long", "proposal": "Des cheveux longs", "source": "turno 5, ciega5.py"}
+{"id": "t5-40", "family": "", "text": "Demin on verra", "proposal": "Demain on verra", "source": "turno 5, ciega5.py"}
+{"id": "t6-01", "family": "", "text": "Il a marche longtemps", "proposal": "Il a marché longtemps", "source": "turno 5, ciega6.py"}
+{"id": "t6-02", "family": "", "text": "Elle est tombe", "proposal": "Elle est tombée", "source": "turno 5, ciega6.py"}
+{"id": "t6-03", "family": "", "text": "Je vais a la plage", "proposal": "Je vais à la plage", "source": "turno 5, ciega6.py"}
+{"id": "t6-04", "family": "", "text": "Il a trouve la clé", "proposal": "Il a trouvé la clé", "source": "turno 5, ciega6.py"}
+{"id": "t6-05", "family": "", "text": "La maison ou je vis", "proposal": "La maison où je vis", "source": "turno 5, ciega6.py"}
+{"id": "t6-06", "family": "", "text": "Le probleme est la", "proposal": "Le problème est là", "source": "turno 5, ciega6.py"}
+{"id": "t6-07", "family": "", "text": "Mon frere est la", "proposal": "Mon frère est là", "source": "turno 5, ciega6.py"}
+{"id": "t6-08", "family": "", "text": "On a dejeune", "proposal": "On a déjeuné", "source": "turno 5, ciega6.py"}
+{"id": "t6-09", "family": "", "text": "Il etait tard", "proposal": "Il était tard", "source": "turno 5, ciega6.py"}
+{"id": "t6-10", "family": "", "text": "Elle a ete malade", "proposal": "Elle a été malade", "source": "turno 5, ciega6.py"}
+{"id": "t6-11", "family": "", "text": "Un eleve attend", "proposal": "Un élève attend", "source": "turno 5, ciega6.py"}
+{"id": "t6-12", "family": "", "text": "Tu as mange", "proposal": "Tu as mangé", "source": "turno 5, ciega6.py"}
+{"id": "t6-13", "family": "", "text": "Tu a faim", "proposal": "Tu as faim", "source": "turno 5, ciega6.py"}
+{"id": "t6-14", "family": "", "text": "Un petite chat", "proposal": "Un petit chat", "source": "turno 5, ciega6.py"}
+{"id": "t6-15", "family": "", "text": "Une grand maison", "proposal": "Une grande maison", "source": "turno 5, ciega6.py"}
+{"id": "t6-16", "family": "", "text": "Tout mes amis", "proposal": "Tous mes amis", "source": "turno 5, ciega6.py"}
+{"id": "t6-17", "family": "", "text": "La fête est fini", "proposal": "La fête est finie", "source": "turno 5, ciega6.py"}
+{"id": "t6-18", "family": "", "text": "Les cheval courent", "proposal": "Les chevaux courent", "source": "turno 5, ciega6.py"}
+{"id": "t6-19", "family": "", "text": "Des journal", "proposal": "Des journaux", "source": "turno 5, ciega6.py"}
+{"id": "t6-20", "family": "", "text": "Ma cousin est là", "proposal": "Ma cousine est là", "source": "turno 5, ciega6.py"}
+{"id": "t6-21", "family": "", "text": "Tu et gentil", "proposal": "Tu es gentil", "source": "turno 5, ciega6.py"}
+{"id": "t6-22", "family": "", "text": "Il ont raison", "proposal": "Ils ont raison", "source": "turno 5, ciega6.py"}
+{"id": "t6-23", "family": "", "text": "Elle sont là", "proposal": "Elles sont là", "source": "turno 5, ciega6.py"}
+{"id": "t6-24", "family": "", "text": "Nous avons manger", "proposal": "Nous avons mangé", "source": "turno 5, ciega6.py"}
+{"id": "t6-25", "family": "", "text": "Une beau journée", "proposal": "Une belle journée", "source": "turno 5, ciega6.py"}
+{"id": "t6-26", "family": "", "text": "Le nouvelle élève", "proposal": "Le nouvel élève", "source": "turno 5, ciega6.py"}
+{"id": "t6-27", "family": "", "text": "Je fait mes devoirs", "proposal": "Je fais mes devoirs", "source": "turno 5, ciega6.py"}
+{"id": "t6-28", "family": "", "text": "Il fais froid", "proposal": "Il fait froid", "source": "turno 5, ciega6.py"}
+{"id": "t6-29", "family": "", "text": "Tu va bien", "proposal": "Tu vas bien", "source": "turno 5, ciega6.py"}
+{"id": "t6-30", "family": "", "text": "On vas partir", "proposal": "On va partir", "source": "turno 5, ciega6.py"}

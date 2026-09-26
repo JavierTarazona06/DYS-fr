@@ -1,0 +1,30 @@
+{"id": "emoji-final", "text": "Merci pour ton aide 🙏😊", "reference": "Merci pour ton aide 🙏😊", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "emoji-compuesto", "text": "On arrive en famille 👨‍👩‍👧‍👦 ce soir.", "reference": "On arrive en famille 👨‍👩‍👧‍👦 ce soir.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "emoji-y-falta", "text": "Je sui content 🎉 de te voir.", "reference": "Je suis content 🎉 de te voir.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "emoji-antes-de-falta", "text": "👋🏽 Bonjour, jai une question.", "reference": "👋🏽 Bonjour, j'ai une question.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "crlf", "text": "Bonjour,\r\n\r\nJe viens demain.\r\nMerci.\r\n", "reference": "Bonjour,\r\n\r\nJe viens demain.\r\nMerci.\r\n", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "crlf-y-falta", "text": "Bonjour,\r\n\r\nJe vient demain.\r\nMerci.\r\n", "reference": "Bonjour,\r\n\r\nJe viens demain.\r\nMerci.\r\n", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "lista", "text": "- du lait\n- des œufs\n- deux baguettes", "reference": "- du lait\n- des œufs\n- deux baguettes", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "lista-numerada", "text": "1. Lire le texte\n2. Répondre aux questions\n3. Rendre la copie", "reference": "1. Lire le texte\n2. Répondre aux questions\n3. Rendre la copie", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "tabuladores", "text": "Nom :\tDurand\nClasse :\t4e B", "reference": "Nom :\tDurand\nClasse :\t4e B", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "enlace", "text": "Regarde https://exemple.fr/page?id=12&lang=fr#haut avant ce soir.", "reference": "Regarde https://exemple.fr/page?id=12&lang=fr#haut avant ce soir.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "enlace-y-falta", "text": "Tu peu lire www.exemple.fr/aide avant de venir ?", "reference": "Tu peux lire www.exemple.fr/aide avant de venir ?", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "correo", "text": "Écris à julie.martin+ecole@exemple.fr pour t'inscrire.", "reference": "Écris à julie.martin+ecole@exemple.fr pour t'inscrire.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "etiqueta", "text": "Vive les vacances #été2026 @lucas_b", "reference": "Vive les vacances #été2026 @lucas_b", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "codigo", "text": "Le code est AB12-X9 et le dossier s'appelle notes_v2.docx.", "reference": "Le code est AB12-X9 et le dossier s'appelle notes_v2.docx.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "comillas", "text": "Il a dit : « Je reviens ! » puis il est parti.", "reference": "Il a dit : « Je reviens ! » puis il est parti.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "comillas-inglesas", "text": "Elle a répondu \"non merci\" et (enfin) souri.", "reference": "Elle a répondu \"non merci\" et (enfin) souri.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "apostrofo-tipografico", "text": "J’ai vu l’oiseau aujourd’hui.", "reference": "J’ai vu l’oiseau aujourd’hui.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "apostrofo-tipografico-y-falta", "text": "J’ai mangé l’orange qui été mûre.", "reference": "J’ai mangé l’orange qui était mûre.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "hueco", "text": "Il est né le .. à ...... en 19__.", "reference": "Il est né le .. à ...... en 19__.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "mayusculas", "text": "ATTENTION : SORTIE INTERDITE", "reference": "ATTENTION : SORTIE INTERDITE", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "espacio-fino", "text": "Tu viens ? Oui ! C'est à 9 h : sois à l'heure.", "reference": "Tu viens ? Oui ! C'est à 9 h : sois à l'heure.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "espacios-dobles", "text": "Je  viens  demain.", "reference": "Je  viens  demain.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "solo-emoji", "text": "👍", "reference": "👍", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "solo-numero", "text": "42", "reference": "42", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "solo-blancos", "text": "   \n\t ", "reference": "   \n\t ", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "vacio", "text": "", "reference": "", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "nfd", "text": "Le café est fermé.", "reference": "Le café est fermé.", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "ingles", "text": "Le prof a dit : « Good luck, see you tomorrow ».", "reference": "Le prof a dit : « Good luck, see you tomorrow ».", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "decimales", "text": "Le total est de 1 234,56 € (TVA 5,5 %).", "reference": "Le total est de 1 234,56 € (TVA 5,5 %).", "tags": [], "source": "calidad, 28-12-2026"}
+{"id": "formula", "text": "Calcule 3x + 2 = 11, puis -4 × 5.", "reference": "Calcule 3x + 2 = 11, puis -4 × 5.", "tags": [], "source": "calidad, 28-12-2026"}
