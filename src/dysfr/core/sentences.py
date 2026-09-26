@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
-from .text import is_word, sentence_starts, tokenize
+from .text import Token, is_word, sentence_starts, tokenize
 
 Span = tuple[int, int]
 
@@ -13,6 +13,7 @@ Span = tuple[int, int]
 PASSAGE_CHARS = 1500
 #: Writing without full stops is common here: a longer «sentence» would not fit the model, nor finish soon.
 SENTENCE_WORDS = 45
+_MARKS = {"«", "“", "‘", '"', "(", "[", "—", "–", "-", "¿", "¡"}
 
 
 def sentences(text: str) -> list[Span]:
@@ -25,14 +26,24 @@ def sentences(text: str) -> list[Span]:
         if not is_word(token.text):
             continue
         if starts[i] and seen and (tokens[i - 1].text.isspace() or token.text[0].isalpha()):    # not inside «3.5»
-            first = i                                       # opening marks go with the sentence they open
-            while first and not tokens[first - 1].text.isspace() and not tokens[first - 1].text[0].isalnum() and tokens[first - 1].text not in ".!?…":
-                first -= 1
-            cuts.append(tokens[first].start)
+            cuts.append(tokens[_opening(tokens, i)].start)
         seen = True
     edges = [0, *cuts, len(text)]
     spans = [_trim(text, a, b) for a, b in zip(edges, edges[1:])]
     return [piece for span in spans if span[0] < span[1] for piece in _shorten(text, span)]
+
+
+def _opening(tokens: list[Token], i: int) -> int:
+    """Opening marks go with the sentence they open, also the ones written with a space after: « Viens ! »"""
+    first = i
+    while first:
+        back = first - 1
+        if back and tokens[back].text.isspace() and tokens[back].text in {" ", "\u00a0", "\u202f"}:
+            back -= 1
+        if tokens[back].text not in _MARKS or back == first - 2 and tokens[back].text not in "«":
+            break
+        first = back
+    return first
 
 
 def _trim(text: str, start: int, end: int) -> Span:
