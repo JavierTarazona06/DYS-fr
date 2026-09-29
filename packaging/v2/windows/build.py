@@ -1,13 +1,17 @@
 """Builds DYS-fr 2 for Windows.
 
-    python packaging/v2/windows/build.py freeze      dist/v2/DYS-fr/ and its manifest
+    build.py freeze              dist/v2/DYS-fr/ and its manifest
+    build.py installer --test    dist/v2/DYS-fr-prueba-<version>-Setup.exe, a separate product for tests
+    build.py installer           dist/v2/DYS-fr-<version>-Setup.exe
 
-Use a Python that has pywebview and PyInstaller. Nothing is installed or downloaded.
+`freeze` needs a Python that has pywebview and PyInstaller. Nothing is installed or downloaded:
+if build/v2/vendor/MicrosoftEdgeWebview2Setup.exe exists, it travels inside the installer.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -20,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BUILD, DIST = ROOT / "build" / "v2", ROOT / "dist" / "v2"
 BUNDLE = DIST / "DYS-fr"
-MANIFEST = "build-manifest.json"
+MANIFEST, FILE_LIST = "build-manifest.json", "installed-files.txt"
 
 # None of these may travel with the product: their names are looked up in modules and in files.
 FORBIDDEN = ("streamlit", "pyarrow", "pandas", "numpy", "spacy", "thinc", "llama_cpp", "ollama",
@@ -89,10 +93,48 @@ def freeze() -> None:
     print(f"{BUNDLE}: {manifest['bytes'] / 2**20:.1f} MiB in {manifest['seconds']} s")
 
 
+def iscc() -> Path:
+    for base in ("LOCALAPPDATA", "ProgramFiles(x86)", "ProgramFiles"):
+        folder = Path(os.environ.get(base, "")) / ("Programs" if base == "LOCALAPPDATA" else "")
+        if (folder / "Inno Setup 6" / "ISCC.exe").is_file():
+            return folder / "Inno Setup 6" / "ISCC.exe"
+    sys.exit("Inno Setup 6.3 or newer is needed.")
+
+
+def write_file_list(bundle: Path) -> None:
+    """The next version deletes these files, and only these, before copying its own."""
+    names = sorted(p.relative_to(bundle).as_posix().replace("/", "\\") for p in bundle.rglob("*") if p.is_file())
+    names = [n for n in names if n != FILE_LIST] + [FILE_LIST]
+    strange = [n for n in names if not n.isascii()]
+    if strange:
+        sys.exit(f"Inno Setup reads this list as ANSI, rename: {strange}")
+    (bundle / FILE_LIST).write_text("\n".join(names) + "\n", encoding="ascii", newline="\r\n")
+
+
+def installer(test: bool = False) -> None:
+    if not (BUNDLE / "DYS-fr.exe").is_file():
+        sys.exit("Run `build.py freeze` first.")
+    began = time.perf_counter()
+    write_file_list(BUNDLE)
+    name = f"DYS-fr-{'prueba-' if test else ''}{version()}-Setup"
+    defines = {"AppVersion": version(), "NumericVersion": numeric(version()), "BundleDir": BUNDLE,
+               "OutputDir": DIST, "OutputName": name}
+    if test:
+        defines["TestBuild"] = "1"
+    vendor = BUILD / "vendor" / "MicrosoftEdgeWebview2Setup.exe"
+    if vendor.is_file():
+        defines["WebView2Setup"] = vendor
+    subprocess.run([str(iscc()), "/Q", *(f"/D{k}={v}" for k, v in defines.items()), str(HERE / "installer.iss")], check=True)
+    setup = DIST / f"{name}.exe"
+    print(f"{setup}: {setup.stat().st_size / 2**20:.1f} MiB in {time.perf_counter() - began:.0f} s")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=("freeze",))
-    globals()[parser.parse_args().step]()
+    parser.add_argument("step", choices=("freeze", "installer"))
+    parser.add_argument("--test", action="store_true", help="a separate product, safe to install and remove")
+    options = parser.parse_args()
+    installer(options.test) if options.step == "installer" else freeze()
 
 
 if __name__ == "__main__":
