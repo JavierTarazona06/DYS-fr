@@ -221,7 +221,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Data: String;
 begin
-  { Installed for the whole computer, {localappdata} is the administrator's, not the user's. }
+  { Installed for the whole computer, this folder would be the administrator's, not the user's. }
   if (CurUninstallStep <> usPostUninstall) or IsAdminInstallMode() then
     Exit;
   Data := ExpandConstant('{localappdata}\{#DataFolder}\');
