@@ -58,11 +58,20 @@ def uninstall() -> float:
 
 
 def main() -> None:
+    try:
+        check()
+    finally:
+        # A failed check must not leave the test build installed.
+        if (APP / "unins000.exe").is_file():
+            uninstall()
+
+
+def check() -> None:
     setup = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else build.DIST / f"DYS-fr-prueba-{build.version()}-Setup.exe"
     if "prueba" not in setup.name:
         sys.exit("Only test builds: `build.py installer --test`.")
     if key_exists(winreg.HKEY_CURRENT_USER, TEST_KEY):
-        sys.exit("A test build is already installed: remove it first.")
+        sys.exit("A test build is already installed somewhere else: remove it first.")
     old_folder = Path(os.environ["ProgramFiles"]) / "DYS-fr"
     old_data = Path(os.environ["LOCALAPPDATA"]) / "DYS-fr"
     others = lambda: (key_exists(winreg.HKEY_LOCAL_MACHINE, OLD_KEY), snapshot(old_folder), snapshot(old_data))
