@@ -1,0 +1,50 @@
+// The settings on this side: they act at once and are saved a moment later, so a slider never waits for Python.
+import { DEFAULT_SETTINGS } from "./contracts.js";
+
+/** @typedef {import("./contracts.js").Settings} Settings */
+
+/**
+ * @param {Promise<import("./contracts.js").Bridge>} ready
+ * @param {number} [delayMs] quiet time before saving
+ */
+export function createSettings(ready, delayMs = 400) {
+  let value = { ...DEFAULT_SETTINGS };
+  let unsaved = {};
+  let timer;
+  const listeners = new Set();
+  const changed = () => listeners.forEach((callback) => callback(value));
+
+  async function save() {
+    const patch = unsaved;
+    unsaved = {};
+    try {
+      await (await ready).settings_set(patch);
+    } catch {
+      unsaved = { ...patch, ...unsaved };    // goes again with the next change
+    }
+  }
+
+  const loaded = ready.then((bridge) => bridge.settings_get()).then((saved) => {
+    value = { ...value, ...saved, ...unsaved };    // what the person already changed wins
+    changed();
+  }).catch(() => {});
+
+  return {
+    loaded,
+    get value() { return value; },
+    /** @param {(settings: Settings) => void} callback called now and after each change */
+    subscribe(callback) {
+      listeners.add(callback);
+      callback(value);
+      return () => listeners.delete(callback);
+    },
+    /** @param {Partial<Settings>} patch */
+    update(patch) {
+      value = { ...value, ...patch };
+      unsaved = { ...unsaved, ...patch };
+      changed();
+      clearTimeout(timer);
+      timer = setTimeout(save, delayMs);
+    },
+  };
+}

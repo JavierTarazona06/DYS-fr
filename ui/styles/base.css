@@ -1,0 +1,50 @@
+/* Layout and controls. Every colour and text measure is a variable: comfort.css gives them per theme. */
+:root {
+  --paper: #fbf5e6; --field: #fffdf6; --ink: #2a2318; --soft: #5f5340; --line: #8a7a5c;
+  --accent: #1f4e79; --on-accent: #ffffff; --focus: #1f4e79; --change: #1b6e4b; --doubt: #96450c;
+  --font: Verdana, "Segoe UI", sans-serif;
+  --size: 20px; --leading: 1.8; --letters: 0.03em; --words: 0.12em;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font); font-size: 17px; line-height: 1.5; letter-spacing: 0.01em;
+}
+h1 { margin: 0; font-size: 1.35rem; }
+h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .9rem 0; }
+main {
+  flex: 1; display: grid; gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem); align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+}
+.panel { min-width: 0; display: flex; flex-direction: column; }
+
+/* What people read and write: their own measures, and never a line longer than 70 characters. */
+#editor, #result {
+  width: 100%; max-width: calc(70ch + 2.4rem); min-height: 15rem; margin: 0; padding: 1rem 1.2rem;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink);
+  font-family: var(--font); font-size: var(--size); line-height: var(--leading);
+  letter-spacing: var(--letters); word-spacing: var(--words); text-align: left; hyphens: none;
+}
+#editor { height: calc(100vh - 17rem); resize: vertical; }
+#editor::placeholder { color: var(--soft); opacity: 1; }
+#result { border-style: solid; border-color: transparent; border-left-color: var(--change); border-radius: 0 10px 10px 0; white-space: pre-wrap; overflow-wrap: break-word; user-select: text; }
+#result.empty { color: var(--soft); border-left-color: var(--line); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: .9rem; }
+button {
+  min-height: 44px; padding: .45rem 1.1rem; border: 2px solid var(--accent); border-radius: 8px;
+  background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer;
+}
+button.main { min-height: 52px; padding: .55rem 1.9rem; background: var(--accent); color: var(--on-accent); font-size: 1.1rem; }
+button:disabled { border-color: var(--line); background: transparent; color: var(--soft); cursor: default; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.hint { color: var(--soft); }
+kbd { padding: .05rem .4rem; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+#status {
+  position: sticky; bottom: 0; margin: 1rem calc(-1 * clamp(1rem, 3vw, 2.5rem)) 0; min-height: 3rem;
+  padding: .7rem clamp(1rem, 3vw, 2.5rem); border-top: 2px solid var(--line); background: var(--paper);
+}

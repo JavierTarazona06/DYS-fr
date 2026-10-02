@@ -3,69 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval'">
   <title>DYS-fr</title>
-  <!-- Skeleton of B3: U1 replaces it with the real editor. -->
-  <style>
-    body { margin: 2rem auto; max-width: 70ch; padding: 0 1rem; background: #fbf5e6; color: #1f1a12; font: 20px/1.8 Verdana, sans-serif; }
-    textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .75rem; }
-    button { font: inherit; padding: .4rem 1.2rem; }
-    #result { white-space: pre-wrap; }
-  </style>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/changes.css">
+  <link rel="stylesheet" href="./styles/comfort.css">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <main>
+  <header class="top">
     <h1>DYS-fr</h1>
-    <label for="editor">Votre texte</label>
-    <textarea id="editor" rows="6" spellcheck="false" autofocus></textarea>
-    <p><button id="correct" type="button">Corriger</button></p>
-    <p id="state" role="status" aria-live="polite"></p>
-    <p id="result"></p>
-    <ul id="changes"></ul>
+    <div id="toolbar"></div>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="editor-title">
+      <h2 id="editor-title"><label for="editor">Votre texte</label></h2>
+      <textarea id="editor" spellcheck="false" autocomplete="off" autofocus aria-describedby="editor-hint"
+        placeholder="Écrivez ou collez votre texte ici, sans penser aux fautes."></textarea>
+      <div class="actions">
+        <button id="correct" class="main" type="button">Corriger</button>
+        <span id="editor-hint" class="hint">ou <kbd>Ctrl</kbd> + <kbd>Entrée</kbd></span>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="result-title">
+      <h2 id="result-title">Texte corrigé</h2>
+      <div id="result" class="empty">Votre texte corrigé apparaîtra ici.</div>
+      <div class="actions">
+        <button id="copy" class="main" type="button" disabled>Copier</button>
+        <div id="result-actions"></div>
+      </div>
+      <div id="changes"></div>
+    </section>
   </main>
-  <script type="module">
-    import { connect } from "./bridge.js";
-    import { render } from "./contracts.js";
-
-    const $ = (id) => document.getElementById(id);
-    let revision = 0;
-    let text = "";
-    let edits = [];
-    const undone = new Set();
-
-    function draw() {
-      $("result").textContent = render(text, edits.filter((edit) => !undone.has(edit.id)));
-      $("changes").replaceChildren(...edits.map((edit) => {
-        const button = Object.assign(document.createElement("button"), { type: "button" });
-        button.textContent = undone.has(edit.id)
-          ? `${edit.original} : remettre « ${edit.replacement} »`
-          : `${edit.original} → ${edit.replacement} : annuler`;
-        button.addEventListener("click", () => {
-          if (!undone.delete(edit.id)) undone.add(edit.id);
-          draw();
-        });
-        const item = document.createElement("li");
-        item.append(button);
-        return item;
-      }));
-    }
-
-    const bridge = await connect();
-    bridge.onEvent((event) => {
-      if (event.type === "error") $("state").textContent = event.message;
-      if (event.type !== "result" || event.result.revision !== revision) return;
-      const { applied, original, replaced_span: span, status } = event.result;
-      text = original;
-      edits = span ? [...edits.filter((e) => e.end <= span[0] || e.start >= span[1]), ...applied] : applied;
-      if (status !== "failed") $("state").textContent = edits.length ? "Texte corrigé." : "Rien à corriger.";
-      draw();
-    });
-    $("editor").addEventListener("input", () => { revision += 1; });
-    $("correct").addEventListener("click", () => {
-      $("state").textContent = "Correction en cours…";
-      undone.clear();
-      bridge.correct({ request_id: `r${Date.now()}`, revision, text: $("editor").value, level: "equilibre" });
-    });
-    document.documentElement.dataset.ready = "true";
-  </script>
+  <p id="status" role="status"></p>
 </body>
 </html>
