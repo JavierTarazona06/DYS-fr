@@ -23,6 +23,8 @@ PLACE = build.BUILD / "Installation d'Éléonore"      # accents, a space and an
 APP = PLACE / "DYS-fr"
 TEST_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{B7C1D8E2-52B4-4B0B-9C0E-6B2F1D3A7E11}_is1"
 OLD_KEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{8EFBD1E9-CC98-4D95-8C98-D0C7F0A0E6E8}_is1"
+# The data folder of a test build. Never the user's: see DataFolder in installer.iss.
+DATA = Path(os.environ["LOCALAPPDATA"]) / "DYS-fr prueba"
 QUIET = ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
 
 
@@ -45,15 +47,17 @@ def install(setup: Path) -> float:
     text = log.read_text(encoding="utf-8", errors="replace")
     assert "User privileges: None" in text or "Administrative install mode: No" in text, "it was not a per-user install"
     assert "WebView2: present" in text
+    assert ("Version 0.1 found" in text) == key_exists(winreg.HKEY_LOCAL_MACHINE, OLD_KEY), "0.1 was not detected"
     return round(time.perf_counter() - began, 1)
 
 
-def uninstall() -> float:
+def uninstall(*options: str) -> float:
     began = time.perf_counter()
-    subprocess.run([str(APP / "unins000.exe"), *QUIET], check=True, timeout=300)
-    # The uninstaller copies itself to %TEMP% and ends there.
-    smoke.wait_for(lambda: not (APP / "unins000.exe").exists() and not key_exists(winreg.HKEY_CURRENT_USER, TEST_KEY),
-                   60, "the uninstaller did not finish")
+    subprocess.run([str(APP / "unins000.exe"), *QUIET, *options], check=True, timeout=300)
+    # The uninstaller copies itself to %TEMP% and ends there, after removing the program.
+    working = lambda: any(name.lower().startswith(("_unins", "_iu")) for _, name in smoke.processes().values())
+    smoke.wait_for(lambda: not (APP / "unins000.exe").exists() and not key_exists(winreg.HKEY_CURRENT_USER, TEST_KEY)
+                   and not working(), 60, "the uninstaller did not finish")
     return round(time.perf_counter() - began, 1)
 
 
@@ -78,6 +82,7 @@ def check() -> None:
     before = others()
 
     shutil.rmtree(PLACE, ignore_errors=True)
+    shutil.rmtree(DATA, ignore_errors=True)
     (APP / "_internal").mkdir(parents=True)
     # Somebody else's files, in the folder the user chose.
     witnesses = {APP / "mémoire de stage.docx": "à moi", APP / "_internal" / "notes.txt": "aussi"}
@@ -102,10 +107,18 @@ def check() -> None:
     assert (PLACE / "setup.log").is_file(), "the upgrade followed a path outside its folder"
     assert kept(), "the upgrade touched somebody else's files"
 
+    for name in ("models/big.gguf", "settings.json", "logs/app.log", "webview/cache"):
+        (DATA / name).parent.mkdir(parents=True, exist_ok=True)
+        (DATA / name).write_text("x")
     report["uninstall_s"] = uninstall()
+    data = {p.relative_to(DATA).as_posix() for p in DATA.rglob("*") if p.is_file()}
+    assert data == {"models/big.gguf", "settings.json"}, f"wrong data kept: {data}"
     left = {p for p in APP.rglob("*") if p.is_file()}
     assert left == set(witnesses) and kept(), f"left after removing it: {left ^ set(witnesses)}"
-    assert others() == before, "the installed 0.1 or its data changed"
+    install(setup)
+    uninstall("/PURGEDATA")
+    assert not DATA.exists(), "/PURGEDATA left data behind"
+    assert kept() and others() == before, "somebody else's files, the installed 0.1 or its data changed"
     shutil.rmtree(PLACE)
     print(json.dumps(report))
 
