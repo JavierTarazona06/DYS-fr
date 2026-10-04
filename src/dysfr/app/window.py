@@ -5,8 +5,21 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import MutableMapping
 
 from dysfr.app.build import build
+
+# WebView2 is a whole Edge: left alone, it calls Microsoft a few seconds after opening. Without name
+# resolution it cannot reach anything, whatever a future version of Edge decides to do.
+OFFLINE = ("--disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync "
+           '--no-first-run --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"')
+ARGUMENTS = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"
+
+
+def stay_offline(environment: MutableMapping[str, str] = os.environ) -> None:
+    """Call it before the window exists. Keeps the arguments that were already there, such as a debugging port."""
+    if OFFLINE not in environment.get(ARGUMENTS, ""):
+        environment[ARGUMENTS] = f"{environment.get(ARGUMENTS, '')} {OFFLINE}".strip()
 
 
 def ui_folder() -> Path:
@@ -16,6 +29,7 @@ def ui_folder() -> Path:
 
 
 def main() -> int:
+    stay_offline()
     import webview                      # only here: headless mode and the tests do not need it
 
     window = None
