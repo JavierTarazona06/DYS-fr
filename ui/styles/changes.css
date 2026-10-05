@@ -1,1 +1,42 @@
-/* U2 */
+/* The shape of the line says what each word is; the colour only helps. */
+.mark {
+  cursor: pointer; border-radius: 3px; padding: 0 .08em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  text-decoration: underline 3px var(--change); text-underline-offset: .28em; text-decoration-skip-ink: none;
+}
+.mark.doubt { text-decoration: underline dashed 3px var(--doubt); }
+.mark.doubt::after { content: "?"; margin-left: .1em; color: var(--doubt); font-weight: 700; }
+.mark.kept { text-decoration: underline dotted 2px var(--line); }
+.mark:hover { background: color-mix(in srgb, var(--change) 14%, transparent); }
+.mark.doubt:hover { background: color-mix(in srgb, var(--doubt) 14%, transparent); }
+del { color: var(--soft); text-decoration: line-through 2px; user-select: none; }
+ins { text-decoration: none; }
+.mark del { display: inline-block; }
+
+.words { display: flex; flex-wrap: wrap; gap: .6rem; }
+.words button { font-family: var(--font); font-size: 1.05rem; letter-spacing: var(--letters); }
+.words .own { font-weight: 400; }
+.words [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.words [aria-pressed="true"]::before { content: "✓ "; }
+button.quiet { border-color: transparent; padding-inline: .6rem; font-weight: 400; text-decoration: underline; text-underline-offset: .2em; }
+
+#card {
+  position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); padding: 1.1rem 1.2rem;
+  border: 2px solid var(--accent); border-radius: 12px; background: var(--field); color: var(--ink);
+  box-shadow: 0 8px 28px rgb(0 0 0 / .22);
+}
+#card h3 { margin: 0 0 .4rem; font-family: var(--font); font-size: 1.3rem; letter-spacing: var(--letters); }
+#card p { margin: 0 0 .7rem; }
+#card .more { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: .8rem; }
+
+.tray { max-width: calc(70ch + 2.4rem); margin-top: 1.6rem; }
+.tray h3 { margin: 0; font-size: 1.05rem; }
+.tray p { margin: .25rem 0 0; }
+.tray ul { margin: .9rem 0 0; padding: 0; list-style: none; }
+.tray li { padding: .9rem 0 .9rem 1rem; border-left: 4px dashed var(--doubt); }
+.tray li + li { margin-top: 1rem; }
+.tray .context { margin: 0; font-family: var(--font); letter-spacing: var(--letters); word-spacing: var(--words); }
+.tray strong { text-decoration: underline dashed 2px var(--doubt); text-underline-offset: .25em; }
+.tray .words { margin-top: .6rem; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin-top: 1rem; }
+.check input { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--accent); }
+#changes-hint { margin: -.25rem 0 .5rem; }
