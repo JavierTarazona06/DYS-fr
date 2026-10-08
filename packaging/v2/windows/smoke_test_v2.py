@@ -148,7 +148,8 @@ def clean_environment(folder: Path) -> dict[str, str]:
     """No Python, no Java and a throwaway profile: nothing of this machine may help or be touched."""
     windows = os.environ["SystemRoot"]
     keep = {k: v for k, v in os.environ.items() if not k.upper().startswith(("PYTHON", "JAVA", "DYSFR"))}
-    return {**keep, "PATH": f"{windows}\\System32;{windows}", "LOCALAPPDATA": str(folder), "APPDATA": str(folder)}
+    return {**keep, "PATH": f"{windows}\\System32;{windows}", "LOCALAPPDATA": str(folder), "APPDATA": str(folder),
+            "DYSFR_INSTANCE": f"DYS-fr-smoke-{os.getpid()}"}       # not the window the user may have open
 
 
 def headless(exe: Path, env: dict[str, str]) -> dict[str, object]:
