@@ -1,18 +1,121 @@
-"""The real window. Slow: it needs a desktop and a Python with pywebview."""
+"""The window host. The tour is slow: it needs a desktop and a Python with pywebview."""
 import json
 import os
 import subprocess
+import threading
+import uuid
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+
+from dysfr.app import paths, window
 
 PYTHON = Path(os.environ.get("DYSFR_WEBVIEW_PYTHON", "Z:/Proyectos/Data/DYS-fr-pilots/P1/.venv/Scripts/python.exe"))
 
 
+class FakeWindow:
+    def __init__(self, error: Exception | None = None) -> None:
+        self.scripts, self.error = [], error
+        self.native = SimpleNamespace(Handle=SimpleNamespace(ToInt32=lambda: 77))
+
+    def run_js(self, script: str) -> None:
+        if self.error:
+            raise self.error
+        self.scripts.append(script)
+
+
+@pytest.fixture
+def host(monkeypatch):
+    fronted = []
+    monkeypatch.setattr(window, "bring_to_front", fronted.append)
+    host = window.Host()
+    host.window, host.fronted = FakeWindow(), fronted
+    return host
+
+
+def test_events_travel_as_ascii_literals(host):
+    host.emit({"type": "error", "message": "</script> « é » 👋 \u2028"})
+    script = host.window.scripts[0]
+    assert script.isascii()
+    assert json.loads(script[script.index("(") + 1:-1])["message"] == "</script> « é » 👋 \u2028"
+
+
+def test_an_event_that_fails_never_leaves_the_text_in_the_log(host, caplog):
+    host.window.error = RuntimeError("closed")
+    host.emit({"type": "result", "result": {"original": "mon secret"}})
+    assert "result event" in caplog.text and "mon secret" not in caplog.text
+
+
+def test_nothing_is_sent_once_the_window_is_closing(host, caplog):
+    host.closing()
+    host.window.error = RuntimeError("closed")
+    host.emit({"type": "status"})
+    assert not caplog.records
+
+
+def test_a_second_start_waits_for_the_window(host):
+    host.focus()
+    host.focus()
+    assert host.fronted == []
+    host.shown()
+    assert host.fronted == [77]
+    host.focus()
+    assert host.fronted == [77, 77]
+
+
+def test_two_threads_asking_at_once_do_not_lose_the_request(host):
+    threads = [threading.Thread(target=call) for call in (host.focus, host.shown)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert host.fronted == [77]
+
+
+@pytest.mark.parametrize("screen, size", [((1920, 1080), (1100, 760)), ((1093, 614), (1053, 524)), ((400, 300), (480, 480))])
+def test_the_window_fits_in_the_screen(screen, size):
+    assert window.fit(window.SIZE, screen) == size
+
+
+class Items(list):
+    Count = property(len)
+    RemoveAt = list.pop
+
+
+@pytest.mark.parametrize("names, left", [
+    (["undo", "cut", "copy", "paste", "selectAll", "reload", "print", "inspectElement"], ["undo", "cut", "copy", "paste", "selectAll"]),
+    (["back", "reload", "saveAs"], []),
+])
+def test_right_click_only_offers_what_serves_to_write(names, left):
+    args = SimpleNamespace(MenuItems=Items(SimpleNamespace(Name=n) for n in names), Handled=False)
+    window.only_editing(None, args)
+    assert [i.Name for i in args.MenuItems] == left
+    assert args.Handled is (not left)
+
+
+def test_only_the_packaged_program_writes_in_the_real_data_folder(monkeypatch, tmp_path):
+    monkeypatch.delenv("DYSFR_DATA", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    assert paths.data_folder().parts[-3:] == ("build", "v2", "data")
+    monkeypatch.setattr(paths.sys, "frozen", True, raising=False)
+    assert paths.data_folder() == tmp_path / "DYS-fr"
+    monkeypatch.setenv("DYSFR_DATA", str(tmp_path / "é"))
+    assert paths.data_folder() == tmp_path / "é"
+
+
 @pytest.mark.slow
 @pytest.mark.skipif(not PYTHON.is_file(), reason="no Python with pywebview")
-def test_the_real_window_corrects_undoes_and_closes():
+def test_the_real_window_corrects_undoes_cancels_comes_back_and_closes(tmp_path):
+    data = tmp_path / "données é"
     done = subprocess.run([str(PYTHON), "-X", "utf8", str(Path(__file__).with_name("window_tour.py"))],
-                          capture_output=True, text=True, encoding="utf-8", timeout=90)
+                          capture_output=True, text=True, encoding="utf-8", timeout=90,
+                          env={**os.environ, "DYSFR_DATA": str(data), "DYSFR_INSTANCE": f"DYS-fr-test-{uuid.uuid4().hex}"})
     seen = json.loads(done.stdout.strip().splitlines()[-1])
-    assert seen.get("after_undo") == "👋 Je sui content. Il fait beau.", (seen, done.stderr[-2000:])
+    assert "error" not in seen, (seen, done.stderr[-2000:])
+    assert seen["corrected"] == "👋 Je suis content. 👋👋 Il fait beau."
+    assert seen["after_undo"] == "👋 Je sui content. 👋👋 Il fait beau."
+    text, status = seen["after_cancel"]
+    assert text == seen["after_undo"] and "a changé" in status
+    assert seen["second"] == 0 and seen["restored"]
+    assert seen["closed_s"] < 3
+    written = [f for f in data.rglob("*") if f.is_file()]
+    assert written and not [f for f in written if b"contant" in (body := f.read_bytes()) or "contant".encode("utf-16-le") in body]

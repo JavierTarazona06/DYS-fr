@@ -1,19 +1,31 @@
-"""The real window: pywebview over WebView2. V1 hardens it with what the P1 pilot measured."""
+"""The real window: pywebview over WebView2, with what pilot P1 measured (docs/adr/ADR-001-P1.md)."""
 from __future__ import annotations
 
 import json
+import logging
 import os
+import shutil
 import sys
+import threading
 from pathlib import Path
-from typing import MutableMapping
+from typing import Any, MutableMapping
 
 from dysfr.app.build import build
+from dysfr.app.paths import data_folder
+from dysfr.platform.instance import SingleInstance, bring_to_front
 
+log = logging.getLogger(__name__)
+TITLE = "DYS-fr"
+SIZE = (1100, 760)
 # WebView2 is a whole Edge: left alone, it calls Microsoft a few seconds after opening. Without name
 # resolution it cannot reach anything, whatever a future version of Edge decides to do.
 OFFLINE = ("--disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync "
            '--no-first-run --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"')
 ARGUMENTS = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"
+# Right click: only what serves to write. "Reload" would lose the text.
+MENU = frozenset({"undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll"})
+NO_WEBVIEW2 = ("Il manque un composant de Windows : « WebView2 ».\n\n"
+               "Installez « Microsoft Edge WebView2 Runtime », puis ouvrez DYS-fr de nouveau.")
 
 
 def stay_offline(environment: MutableMapping[str, str] = os.environ) -> None:
@@ -28,21 +40,126 @@ def ui_folder() -> Path:
     return Path(bundled) / "ui" if bundled else Path(__file__).resolve().parents[3] / "ui"
 
 
-def main() -> int:
+def fit(size: tuple[int, int], screen: tuple[int, int]) -> tuple[int, int]:
+    """Small laptops with 125 % or 150 % scaling are narrower than our favourite size."""
+    return min(size[0], max(480, screen[0] - 40)), min(size[1], max(480, screen[1] - 90))
+
+
+def only_editing(_sender: Any, args: Any) -> None:
+    """Handler of ContextMenuRequested."""
+    items = args.MenuItems
+    for index in reversed(range(items.Count)):
+        if items[index].Name not in MENU:
+            items.RemoveAt(index)
+    if not items.Count:
+        args.Handled = True
+
+
+class Host:
+    """The window as the other threads see it: they may call it before it exists and after it is gone."""
+
+    def __init__(self) -> None:
+        self.window: Any = None
+        self._handle, self._wanted, self._open, self._lock = 0, False, True, threading.Lock()
+
+    def emit(self, event: dict) -> None:
+        if not self._open:
+            return
+        try:                            # ASCII JSON is also a safe JavaScript literal, whatever the text holds
+            self.window.run_js(f"window.__dysfr_dispatch?.({json.dumps(event)})")
+        except Exception:
+            if self._open:              # never the event in the log: it holds the text
+                log.exception("a %s event did not reach the window", event.get("type"))
+
+    def focus(self) -> None:
+        """Somebody opened DYS-fr again."""
+        with self._lock:
+            handle, self._wanted = self._handle, not self._handle
+        if handle:
+            bring_to_front(handle)
+
+    def shown(self) -> None:
+        with self._lock:
+            self._handle = self.window.native.Handle.ToInt32()
+            wanted = self._wanted
+        if wanted:
+            bring_to_front(self._handle)
+
+    def closing(self) -> None:
+        self._open = False
+
+
+def _load_dotnet() -> None:
+    try:
+        import clr
+        for name in ("System.Windows.Forms", "System.Collections", "System.Threading", "System.Reflection"):
+            clr.AddReference(name)
+    except Exception:                   # pywebview tries again on its own, with another .NET
+        log.warning("the early load of .NET failed", exc_info=True)
+
+
+def _import_webview() -> Any:
+    """.NET loads while Python imports the rest: 1.9 s instead of 2.8 s. The join matters, because pythonnet
+    replaces the `clr` module while it loads, and pywebview must not see it halfway."""
+    early = threading.Thread(target=_load_dotnet, name="dotnet")
+    early.start()
+    import webview
+    early.join()
+    from webview.platforms import edgechromium, winforms
+
+    if winforms.renderer != "edgechromium":     # pywebview would open Internet Explorer, which cannot run ui/
+        return None
+    ready = edgechromium.EdgeChrome.on_webview_ready
+
+    def on_webview_ready(self: Any, sender: Any, args: Any) -> None:
+        ready(self, sender, args)
+        if args.IsSuccess:
+            sender.CoreWebView2.Settings.AreDefaultContextMenusEnabled = True
+            sender.CoreWebView2.ContextMenuRequested += only_editing
+
+    # pywebview has no setting for these two. The second one deletes the folder of WebView2 on closing and
+    # waits up to 3 s for it; ours stays in the data folder, and InPrivate keeps the text out of it.
+    edgechromium.EdgeChrome.on_webview_ready = on_webview_ready
+    edgechromium.EdgeChrome.clear_user_data = lambda self: None
+    return webview
+
+
+def open_window() -> int:
+    """Returns once the window is closed and the engines are stopped."""
+    instance = SingleInstance()
+    if not instance.first:
+        instance.ask_first_to_focus()
+        return 0
+    host = Host()
+    instance.on_focus_request(host.focus)
     stay_offline()
-    import webview                      # only here: headless mode and the tests do not need it
-
-    window = None
-
-    def emit(event: dict) -> None:
-        # ASCII JSON is also a safe JavaScript literal, whatever the text holds.
-        window.run_js(f"window.__dysfr_dispatch?.({json.dumps(event)})")
-
-    api, service = build(emit)
-    window = webview.create_window("DYS-fr", str(ui_folder() / "index.html"), js_api=api, width=1100,
-                                   height=760, min_size=(480, 480), text_select=True, zoomable=True,
-                                   background_color="#FBF5E6")
+    storage = data_folder() / "webview"
+    shutil.rmtree(storage / "EBWebView" / "BrowserMetrics", ignore_errors=True)     # 4 MB more on each start
+    webview = _import_webview()
+    if webview is None:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, NO_WEBVIEW2, TITLE, 0x30)
+        return 1
+    webview.settings["ALLOW_FILE_URLS"] = False
+    api, service = build(host.emit)
+    screen = webview.screens[0]
+    width, height = fit(SIZE, (screen.width, screen.height))
+    host.window = window = webview.create_window(
+        TITLE, str(ui_folder() / "index.html"), js_api=api, width=width, height=height, min_size=(480, 480),
+        text_select=True, zoomable=True, background_color="#FBF5E6")
+    window.events.shown += host.shown
     window.events.loaded += service.start
-    window.events.closing += service.close
-    webview.start(http_server=True, debug=bool(os.environ.get("DYSFR_DEBUG")))
+    window.events.closing += instance.release       # first: whoever opens DYS-fr now gets a new window
+    window.events.closing += host.closing
+    try:
+        webview.start(http_server=True, private_mode=True, storage_path=str(storage),
+                      debug=bool(os.environ.get("DYSFR_DEBUG")))
+    finally:
+        service.close()                             # the window is already hidden: nobody waits for Java
     return 0
+
+
+def main() -> int:
+    code = open_window()
+    logging.shutdown()
+    os._exit(code)                                  # a normal exit waits about 2 s for .NET; the job ends the children
