@@ -22,7 +22,8 @@ MAIN = Path(os.environ.get("DYSFR_MAIN", "Z:/Proyectos/Data/DYS-fr"))
 ASSETS = Path(os.environ.get("DYSFR_ASSETS", MAIN / "resources"))
 JAVA = Path(os.environ.get("DYSFR_JAVA", "C:/Program Files/Java/jdk-25/bin/java.exe"))
 STATE = MAIN / "agent-logs" / "dev-board" / "lt"        # outside Git
-CONFIG = "pipelineCaching=true\ncacheSize=0\nmaxPipelinePoolSize=4\npipelineExpireTimeInSeconds=36000\n"
+# Each pipeline takes about 150 MB: four of them ended the server with OutOfMemoryError. Others wait.
+CONFIG = "pipelineCaching=true\ncacheSize=0\nmaxPipelinePoolSize=2\npipelineExpireTimeInSeconds=36000\n"
 
 
 def check(text: str, timeout: float = 30) -> list[dict]:
@@ -46,7 +47,7 @@ def start(wait_s: float = 90) -> None:
     config = STATE / "server.properties"
     config.write_text(CONFIG, encoding="ascii")
     flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
-    args = [str(JAVA), "-Xmx256m", "-cp", "languagetool-server.jar", "org.languagetool.server.HTTPServer",
+    args = [str(JAVA), "-Xmx448m", "-cp", "languagetool-server.jar", "org.languagetool.server.HTTPServer",
             "--config", str(config), "--port", str(PORT)]
     with open(STATE / "server.log", "ab") as log:
         options = dict(cwd=ASSETS / "languagetool", stdin=subprocess.DEVNULL, stdout=log, stderr=log)
