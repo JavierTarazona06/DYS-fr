@@ -1,1 +1,60 @@
-/* U3 */
+/* Themes, fonts and the settings panel. tests/v2/ui/comfort.test.js measures the contrast of every theme:
+   WCAG 2.2 AA in all of them, AAA for the text of "contraste". */
+[data-theme="creme"] {
+  --paper: #fbf5e6; --field: #fffdf6; --ink: #2a2318; --soft: #5f5340; --line: #8a7a5c;
+  --accent: #1f4e79; --on-accent: #ffffff; --focus: #1f4e79; --change: #1b6e4b; --doubt: #96450c; color-scheme: light;
+}
+[data-theme="clair"] {
+  --paper: #f3f5f8; --field: #ffffff; --ink: #20242a; --soft: #505862; --line: #78808a;
+  --accent: #1f4e79; --on-accent: #ffffff; --focus: #1f4e79; --change: #1b6e4b; --doubt: #96450c; color-scheme: light;
+}
+[data-theme="sombre"] {
+  --paper: #1b1e23; --field: #24282f; --ink: #e9e4d8; --soft: #bab4a6; --line: #868e9b;
+  --accent: #a3c9ef; --on-accent: #14202c; --focus: #ffd479; --change: #74d1a3; --doubt: #f3a964; color-scheme: dark;
+}
+[data-theme="contraste"] {
+  --paper: #000000; --field: #000000; --ink: #ffffff; --soft: #e8e8e8; --line: #ffffff;
+  --accent: #ffe14d; --on-accent: #000000; --focus: #6fe3ff; --change: #5cf2a5; --doubt: #ffb457; color-scheme: dark;
+}
+
+/* The three reading fonts. Their files are not here yet (see ui/fonts/README.md): until then each one
+   works where it is installed, and the panel only offers the ones that really load. */
+@font-face { font-family: "DYS Lexend"; font-display: swap; src: local("Lexend"), local("Lexend Regular"); }
+@font-face { font-family: "DYS Atkinson"; font-display: swap; src: local("Atkinson Hyperlegible"), local("Atkinson Hyperlegible Regular"); }
+@font-face { font-family: "DYS OpenDyslexic"; font-display: swap; src: local("OpenDyslexic"), local("OpenDyslexic Regular"); }
+[data-font] { --font: Verdana, "Segoe UI", sans-serif; }
+[data-font="lexend"] { --font: "DYS Lexend", Verdana, "Segoe UI", sans-serif; }
+[data-font="atkinson"] { --font: "DYS Atkinson", Verdana, "Segoe UI", sans-serif; }
+[data-font="opendyslexic"] { --font: "DYS OpenDyslexic", Verdana, "Segoe UI", sans-serif; }
+
+/* Buttons and hints grow with the text, only less: 16 px at size 20, 24 px at size 40. */
+html { font-size: clamp(100%, calc(8px + var(--size) * .4), 150%); }
+body { font-size: 1.0625rem; }
+/* With a long text, moving a slider lays out only the doubts in view: half the time per frame. */
+.tray li { content-visibility: auto; contain-intrinsic-size: auto 9rem; }
+
+#comfort {
+  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(25rem, 100vw); height: 100dvh; max-height: none; overflow-y: auto;
+  padding: 0 1.3rem 1.5rem; border: 0; border-left: 2px solid var(--line); background: var(--paper); color: var(--ink);
+  box-shadow: 0 0 28px rgb(0 0 0 / .22);
+}
+#comfort .top { position: sticky; top: 0; z-index: 1; padding: .9rem 0 .5rem; background: var(--paper); }
+#comfort h2 { margin: 0; font-size: 1.25rem; }
+#comfort fieldset, #comfort section { min-width: 0; margin: 1.1rem 0 0; padding: 0; border: 0; }
+#comfort legend, #comfort h3 { margin: 0 0 .5rem; padding: 0; font-size: 1.05rem; font-weight: 700; }
+#comfort input { accent-color: var(--accent); }
+#comfort input[type="radio"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.pick label {
+  display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: .4rem .8rem; cursor: pointer;
+  border: 2px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink); font-family: var(--font);
+}
+.pick label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 700; }
+.pick.wide { grid-template-columns: 1fr; }
+.pick.wide label { align-items: flex-start; }
+.pick small { display: block; font-size: 1rem; font-weight: 400; color: var(--soft); }
+.slide { display: grid; grid-template-columns: 1fr auto; margin-top: .5rem; }
+.slide input { grid-column: 1 / -1; width: 100%; height: 40px; margin: 0; cursor: pointer; }
+.slide output { color: var(--soft); }
+#words-list { margin: 0; padding: 0; list-style: none; }
+#words-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
