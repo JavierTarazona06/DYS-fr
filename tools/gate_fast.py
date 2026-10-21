@@ -11,12 +11,14 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dev_lt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
+GROUPS = 3
 # (sentence, corrected sentence): the same twice when there is nothing to correct.
 SENTENCES = (
     ("Je sui content de te voir.", "Je suis content de te voir."),
@@ -34,13 +36,18 @@ SENTENCES = (
 )
 
 
-def run(*command: str) -> str:
+def run(*command: str, empty_ok: bool = False) -> str:
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return "" if done.returncode == 0 else (done.stdout + done.stderr)[-6000:]
+    # pytest ends with 5 when every test of the group is marked slow.
+    return "" if done.returncode == 0 or (empty_ok and done.returncode == 5) else (done.stdout + done.stderr)[-6000:]
 
 
-def python_tests() -> str:
-    return run(sys.executable, "-m", "pytest", "tests/v2", "-q", "-x", "-m", "not slow", "-p", "no:cacheprovider")
+def python_tests(group: int) -> str:
+    """The files dealt like cards, so a new one always falls into some group."""
+    files = sorted(str(path.relative_to(ROOT)) for path in (ROOT / "tests/v2").rglob("test_*.py"))[group::GROUPS]
+    if not files:
+        return ""
+    return run(sys.executable, "-m", "pytest", *files, "-q", "-x", "-m", "not slow", "-p", "no:cacheprovider", empty_ok=True)
 
 
 def javascript_tests() -> str:
@@ -74,7 +81,8 @@ def language_tool() -> str:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    checks = (python_tests, javascript_tests, purity, language_tool)
+    checks = {f"python_tests {n + 1}/{GROUPS}": partial(python_tests, n) for n in range(GROUPS)}
+    checks |= {check.__name__: check for check in (javascript_tests, purity, language_tool)}
     began = time.perf_counter()
 
     def timed(check):
@@ -86,9 +94,9 @@ def main() -> None:
         return problem, time.perf_counter() - t
 
     with ThreadPoolExecutor(len(checks)) as pool:
-        results = list(pool.map(timed, checks))
-    for check, (problem, seconds) in zip(checks, results):
-        print(f"{'FAIL' if problem else 'ok':4} {check.__name__} ({seconds:.1f} s)")
+        results = list(pool.map(timed, checks.values()))
+    for name, (problem, seconds) in zip(checks, results):
+        print(f"{'FAIL' if problem else 'ok':4} {name} ({seconds:.1f} s)")
         if problem:
             print(problem)
     print(f"gate: {time.perf_counter() - began:.1f} s")
