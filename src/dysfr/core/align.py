@@ -100,6 +100,9 @@ def changes(original: str, corrected: str) -> list[Change]:
         _gap(out, original[a_at:x0], corrected[b_at:y0], a_at, pending)
         if original[x0:x1] != corrected[y0:y1]:
             out.append((x0, x1, corrected[y0:y1]))
+            if corrected[y1 - 1] in "'’" and original[x1:x1 + 1].isspace() and not corrected[y1:y1 + 1].isspace():
+                out[-1] = (x0, x1 + 1, corrected[y0:y1])       # «le ami» → «l'ami»: the blank goes with the article
+                x1 += 1
         a_at, b_at, pending = x1, y1, False
     _gap(out, original[a_at:], corrected[b_at:], a_at, pending)
     return out

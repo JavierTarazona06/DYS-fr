@@ -45,7 +45,7 @@ _RULES = [
         (r"G", "g"),
     )
 ]
-_E_ENDINGS = re.compile(r"(?<=.)(?:er|ez|Ees|Ee|Es|et|est|es|ait|ais|aient|ai)$")
+_E_ENDINGS = re.compile(r"(?<=.)(?:er|ez|ets|Ees|Ee|Es|et|est|es|ait|ais|aient|ai)$")
 _MUTE_AFTER_CONSONANT = re.compile(r"(?<=[^aeiouyE])(?:es|e|ent)$")
 _STRICT_TAIL = re.compile(r"(?<=.)(?:e|es|[stdxzp]+)$")
 _LOOSE_TAIL = re.compile(r"(?<=.)(?:ct|es|e|ent|[stdxzp]+)$")
@@ -91,6 +91,10 @@ def _keys(word: str, strict: bool) -> frozenset[str]:
     ending = re.search(r"m(?:ent|an|en|ant)$", word.lower())
     if ending:
         found.add(key(word[: ending.start()] + "mã", strict))
+    if len(word) > 4 and word.lower().endswith("es"):        # «les» is heard, the end of «choses» is not
+        found.add(key(word[:-1], strict))
+    if re.fullmatch(r"[^aeiouyéèê]+ent", word.lower()):       # «sent», «lent»: the only vowel is not a mute ending
+        found.add(key(word[:-1], strict))
     return frozenset(found - {""})
 
 
@@ -107,7 +111,12 @@ def same_sound_loosely(a: str, b: str) -> bool:
     return bool(_keys(a, False) & _keys(b, False))
 
 
+@lru_cache(maxsize=16384)
+def _plain_keys(word: str) -> frozenset[str]:
+    """Without the differences a phonetic writer leaves out: «etait» for «était», «osi» for «aussi»."""
+    return frozenset(k.replace("E", "e").replace("z", "s") for k in _keys(word, False))
+
+
 def close_sound(a: str, b: str) -> bool:
-    if same_sound_loosely(a, b):
-        return True
-    return any(min(len(x), len(y)) >= 4 and near(x, y, 1) for x in _keys(a, False) for y in _keys(b, False))
+    x, y = _plain_keys(a), _plain_keys(b)
+    return bool(x & y) or any(min(len(p), len(q)) >= 4 and near(p, q, 1) for p in x for q in y)
