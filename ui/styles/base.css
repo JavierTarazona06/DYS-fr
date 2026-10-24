@@ -7,7 +7,9 @@
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
+html { scroll-padding: 1rem 0 6.5rem; }     /* the status bar never covers what has the focus */
 body {
   margin: 0; padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; flex-direction: column;
   background: var(--paper); color: var(--ink);

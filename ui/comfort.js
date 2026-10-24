@@ -128,6 +128,11 @@ export function mount(app) {
     if (newState === "open") dictionary((bridge) => bridge.dictionary_list());
   });
 
+  // Whoever leaves with Tab must see where the focus is, and the panel covers the page.
+  document.addEventListener("focusin", ({ target }) => {
+    if (target !== open && !panel.contains(target) && panel.matches(":popover-open")) panel.hidePopover();
+  });
+
   loadable(document.fonts).then((found) => {
     fonts = found;
     $("fonts").hidden = !found.length;

@@ -180,6 +180,15 @@ export function mount(app) {
     if (inside) focusMark(here);
   });
   addEventListener("resize", () => opened && card.hidePopover());
+  // Tab past either end goes back to the word, instead of leaving the card open over the page.
+  card.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const all = card.querySelectorAll("button");
+    if (document.activeElement !== all[event.shiftKey ? 0 : all.length - 1]) return;
+    event.preventDefault();
+    card.hidePopover();
+    focusMark(here);
+  });
 
   result.addEventListener("click", ({ target }) => {
     const index = marks.findIndex(({ element }) => element.contains(target));

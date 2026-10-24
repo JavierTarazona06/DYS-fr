@@ -42,6 +42,7 @@ export function start(root = document) {
   const ready = connect();
   let engine = "starting";
   let lastError = "";
+  let told = "";                    // the last outcome: a screen reader says every change of the status
 
   const app = {
     session, elements, ready,
@@ -99,7 +100,11 @@ export function start(root = document) {
       if (event.request_id === undefined) app.say(event.message);
     } else if (event.type === "result" && session.receive(event.result)) {
       if (session.phase === "failed") app.say(lastError || SAY.broken);
-      else if (event.result.stage === "base" || !session.stale) app.say(summary(session.counts(), session.shown.status));
+      else if (event.result.stage === "base" || !session.stale) {
+        const outcome = summary(session.counts(), session.shown.status);
+        if (event.result.stage === "base" || outcome !== told) app.say(outcome);
+        told = outcome;
+      }
     }
   }
 
