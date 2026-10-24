@@ -122,6 +122,12 @@ def test_names_that_nobody_listed_survive():
         assert applied(text, f"{other} arrive demain.") == text
 
 
+def test_whatever_may_be_a_name_is_only_offered():
+    """The one failure of the first run over the sealed half was in a name: the whole family became a doubt."""
+    for text, corrected in batteries.written_in_tests()["names"]:
+        assert applied(text, corrected) == text, (text, corrected)
+
+
 def test_protected_places_are_refused():
     text = "Il mange une pome."
     assert judge_all(text, align(text, "Il mange une pomme."), [(13, 17)], WORDS)[0] == judge_all(text, align(text, "Il mange une pomme."), [(12, 18)], WORDS)[0]

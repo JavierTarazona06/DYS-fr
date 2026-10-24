@@ -98,5 +98,13 @@
   ["Elle a acheté des chaussures rouges.", "Elle a acheté des chaussures rouges."],
   ["Il va mieux.", "Il va mieux."],
   ["Le petit ouvre la porte.", "Le petit ouvre la porte."]
+],
+"names": [
+  ["Loiseau est venu hier.", "L'oiseau est venu hier."],
+  ["Marec est malade.", "Marée est malade."],
+  ["Je parle avec Loic.", "Je parle avec Loïc."],
+  ["Rose sont là.", "Roses sont là."],
+  ["Il a vu Colin hier.", "Il a vu Câlin hier."],
+  ["Beaufort habite ici.", "Beau fort habite ici."]
 ]
 }

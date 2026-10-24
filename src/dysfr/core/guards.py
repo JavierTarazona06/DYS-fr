@@ -215,7 +215,24 @@ class _Page:
         return APPLY, "spaces"
 
     def _pair(self, o: str, r: str, first: bool, previous: str) -> tuple[str, str]:
-        """One word instead of another."""
+        """One word instead of another. Whatever may be a name is only offered."""
+        action, reason = self._compare(o, r, first, previous)
+        if action in (APPLY, LIKELY, EVIDENCE) and reason not in {"capital", "same_look"} and self._may_be_a_name(o, r, first):
+            return DOUBT, "name"
+        return action, reason
+
+    def _may_be_a_name(self, o: str, r: str, first: bool) -> bool:
+        """A capital letter in the middle of a sentence, or at its start when the word is not a grammatical one."""
+        if not o[:1].isupper():
+            return False
+        if not first:
+            return True
+        a, b = self.view[o], self.view[r]
+        if b.n in _GRAMMAR_WORDS or b.determiner or b.adverb or r[-1:] in "'’" or o[1:] == r[1:]:      # «Kan», «Les», «Ecole»
+            return False
+        return a.name or not a.known or not (a.determiner or a.adverb or a.verb_only)
+
+    def _compare(self, o: str, r: str, first: bool, previous: str) -> tuple[str, str]:
         a, b, no, nr = self.view[o], self.view[r], norm(o), norm(r)
         upper, upper_new = o[:1].isupper(), r[:1].isupper()
         if any(c.isupper() for c in o[1:]) != any(c.isupper() for c in r[1:]) or not o.isupper() and any(c.isupper() for c in o[1:]):
@@ -322,6 +339,9 @@ class _Page:
         glued = len(a) == 1 and len(b) > 1 and _marks(r) == _marks(o) and not self.view[a[0]].common
         if glued and a[0][:1].isupper() and not (self.view[b[0]].adverb and norm(b[0]) not in _PREFIXES):
             return DOUBT, "name"
+        article = len(a) == 1 and len(b) == 2 and norm(b[0]) in {"l", "d"} and self.view[b[1]].noun and norm(b[1]) not in {"abord", "accord", "habitude"}
+        if article and a[0][:1].isupper() and not self.view[a[0]].common and o.isascii():
+            return DOUBT, "name"                     # «Loiseau», «Lami»
         if glued and norm(b[0]) in _PREFIXES:
             return DOUBT, "segmentation"             # «antidérapant», «déstigmatiser»: words nobody listed
         if any(not self.view[t].known for t in b) or any(t[:1].isupper() for t in b[1:]) and not any(t[:1].isupper() for t in a):
