@@ -206,6 +206,8 @@ class _Page:
             return REFUSE, "same_look"
         if o.strip() in {"'", "’", '"'} and r.strip() or o.strip() == r.strip() != "":
             return APPLY, "spaces"
+        if not after and not (o + r).strip():
+            return REFUSE, "same_look"
         if o.strip() or r.strip():
             return DOUBT, "punctuation"              # a comma can change who does what
         if not o and (before[-1:] in "'’" or after[:1] in {",", "."}) or not r and is_word(after) and before.strip():
@@ -325,6 +327,8 @@ class _Page:
         if any(not self.view[t].known for t in b) or any(t[:1].isupper() for t in b[1:]) and not any(t[:1].isupper() for t in a):
             return REFUSE, "not_a_word"
         real = all(self.view[t].chosen for t in a)
+        if len(a) == 1 and _marks(r) == _marks(o) and self.view[a[0]].known:
+            real = True                              # a word, however rare, is not two by chance
         if real and len(a) == 1 and no == nr and _marks(r) > _marks(o):      # «na», «sen»: an apostrophe is missing
             only = self.view[a[0]]
             real = only.frequency > 1 and bool(only.verb or only.determiner) or only.frequency > _UNCOMMON + 4

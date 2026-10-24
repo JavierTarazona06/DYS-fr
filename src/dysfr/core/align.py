@@ -105,6 +105,22 @@ def changes(original: str, corrected: str) -> list[Change]:
                 x1 += 1
         a_at, b_at, pending = x1, y1, False
     _gap(out, original[a_at:], corrected[b_at:], a_at, pending)
+    return _whole_question(original, out)
+
+
+def _whole_question(original: str, found: list[Change]) -> list[Change]:
+    """«eske» → «est-ce que»: half of it would be worse than nothing."""
+    out: list[Change] = []
+    for start, end, new in found:
+        tail = new.strip().lower()
+        asks = out and start == end and out[-1][2].lower().endswith("est-ce") and tail in {"que", "qu'", "qu’"}
+        if asks and end == out[-1][1]:
+            out[-1] = (out[-1][0], end, out[-1][2] + new)
+        elif asks and original[out[-1][1]:end] == " ":
+            low, high, first = out[-1]
+            out[-1] = (low, high, f"{first} {new.strip()}") if tail == "que" else (low, end, f"{first} {new}")
+        else:
+            out.append((start, end, new))
     return out
 
 

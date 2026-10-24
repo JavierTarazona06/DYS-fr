@@ -31,7 +31,7 @@ _BARE = set(
     "prise qualite preuve ete".split()
 )
 _STRICT = set("ma ta sa mes tes ses ces cet cette mon ton son leurs un une ce".split())
-_SUBORDINATE = set("que qu qui ou dont quand si lorsque lorsqu comme quoi quel quelle quels quelles".split())
+_SUBORDINATE = set("auquel duquel lequel laquelle lesquels lesquelles auxquels auxquelles desquels desquelles que qu qui ou dont quand si lorsque lorsqu comme quoi quel quelle quels quelles".split())
 _LINK = _SUBORDINATE | set("et mais car donc puis alors parce ni puisque puisqu sinon".split())
 _SEE = set("sais sait savoir savez savent sache savais savait demande demander montre montrer dire dis comprends".split())
 _MODAL = {"pouvoir", "vouloir", "devoir", "falloir", "aller"}
@@ -63,6 +63,7 @@ _ELIDES = {"que", "je", "ne", "me", "te", "se", "de", "lorsque", "puisque", "jus
 #: Two words that are only the pieces of another, and the word that must follow, if it matters.
 _SPLIT = {("tout", "jours"), ("lors", "que"), ("puis", "que"), ("long", "temps"), ("beau", "coup"), ("mal", "gre"), ("quel", "que"), ("en", "semble")}
 _FEELINGS = set("faim soif froid chaud peur mal raison tort sommeil envie besoin hate honte".split())
+_ADDRESS = set("rue avenue boulevard place impasse quai allee route chemin square bis ter page".split())
 _COLOURS = set("bleu vert rouge jaune noir blanc gris brun rose violet orange marron roux blond".split())
 _PLACES = set(
     "maison endroit lieu ville village pays rue ecole classe college lycee chambre cuisine pays quartier hotel magasin moment jour "
@@ -156,7 +157,7 @@ def _subject(s: Sentence, k: int) -> str | None:
         return None
     if v.finite:
         if person in v.finite:
-            alone = v.subjunctive and not s.question and not any(x.n in {"que", "qu", "qui", "dont", "ou"} for x in s.words[:k])
+            alone = v.subjunctive and not s.question and not any(x.n.startswith("qu") or x.n.endswith(("que", "qu")) or x.n in {"dont", "ou"} for x in s.words[:k])
             return "indicative_expected" if alone and v.n not in {"fut", "eut", "puisse"} else None
         return "person"
     if v.n in {"et", "ou"}:
@@ -213,6 +214,8 @@ def _have(s: Sentence, k: int) -> str | None:
         objects = {"que", "qu", "l", "les", "la", "nous", "vous", "m", "t", "s", "me", "te", "se", "combien", "quel", "quelle", "quels", "quelles",
                    "lesquels", "lesquelles", "laquelle", "en"}
         return None if any(x.n in objects for x in s.words[max(0, k - 10):k]) else "participle_after_have"
+    if v.verb_only and s.before(k) >= 0 and s.words[s.before(k)].n == "y" and j > k + 1:       # «il y a longtemps vivait»
+        return None
     if v.verb_only:
         return "have_without_participle"
     if v.noun and not v.determiner and not v.adjective and not v.adverb and v.n not in _BARE and v.n not in NUMBERS and j == k + 1:
@@ -262,6 +265,8 @@ def _be(s: Sentence, k: int) -> str | None:
         return None
     v = s.words[j]
     if not v.known or _capital(v):
+        return None
+    if any(tag.startswith("P") for _, tag in v.entries):     # «les plus petits sont devant»
         return None
     impersonal = prev is not None and prev.n in {"c", "ce", "ca", "cela", "ceci"}
     if v.adverb and s.after(j) >= 0 and s.words[s.after(j)].adjective:           # «ils sont fort intéressants»
@@ -394,7 +399,7 @@ def _count(s: Sentence, k: int) -> str | None:
         return None
     if p >= 0 and s.words[p].n in {"les", "sur", "numero"} and not w.n.isdigit() or v.n in {"virgule", "sec"}:
         return None
-    if v.n in _NOT_COUNTED or not v.known or _capital(v) or not v.noun or v.adverb or v.n in _BARE and w.n.isdigit() and False:
+    if v.n in _NOT_COUNTED or v.n in _ADDRESS or not v.known or _capital(v) or not v.noun or v.adverb or v.n in _BARE and w.n.isdigit() and False:
         return None
     return "agreement" if "p" not in {n for _, n in v.noun | v.adjective} else None
 
@@ -408,6 +413,8 @@ def _noun_adjective(s: Sentence, k: int) -> str | None:
         return None
     v = s.words[j]
     if not v.known or _capital(v) or v.adverb or v.determiner or not (v.adjective or v.participle) or v.n in NUMBERS:
+        return None
+    if v.n == "plein" and s.after(j) >= 0 and s.words[s.after(j)].determiner:       # «des étoiles plein les yeux»
         return None
     if v.finite and "3p" in v.finite or v.infinitive or v.participle and not v.adjective and s.finite_before(k):
         return None
@@ -472,7 +479,7 @@ def _preposition(s: Sentence, k: int) -> str | None:
     if not (w.n in {"pour", "sans", "de"} or w.form in {"à", "d"}):
         return None
     j = s.skip(k, _CLITICS | {"pas", "plus", "jamais", "rien"})
-    if j < 0:
+    if j < 0 or s.words[j].n == "importe":
         return None
     v = s.words[j]
     if v.past and w.n == "pour" and not _capital(v) and not any(s.words[i].n in {"que", "qu"} for i in s.clause(k)):
@@ -500,6 +507,8 @@ def _modal(s: Sentence, k: int) -> str | None:
     if w.finite and w.lemmas & {"aimer", "adorer", "détester", "préférer"} and s.after(k) >= 0:
         v, nxt = s.words[s.after(k)], s.after(s.after(k))
         return "infinitive_expected" if v.past and v.form.endswith("é") and nxt >= 0 and s.words[nxt].determiner else None
+    if s.before(k) >= 0 and s.words[s.before(k)].n in {"le", "la", "les", "l"}:       # «elle le veut cassé»
+        return None
     if not w.finite or not w.lemmas & _MODAL or w.noun and w.n not in {"peut", "peux", "veut", "veux", "doit", "dois", "faut", "va", "vas", "vais"}:
         return None
     j = s.skip(k, _SKIP | _CLITICS)
@@ -534,7 +543,7 @@ def _awaits_verb(s: Sentence, k: int) -> bool:
 
 def _two_verbs(s: Sentence, k: int) -> str | None:
     w = s.words[k]
-    if not s.finite_here(k) or _awaits_verb(s, k):
+    if not s.finite_here(k) or _capital(w) and k or _awaits_verb(s, k):
         return None
     j = s.after(k)
     if j >= 0 and s.words[j].n == "a" and s.after(j) >= 0 and s.words[s.after(j)].n in {"priori", "posteriori", "fortiori", "minima", "maxima", "et", "b", "ou"}:
@@ -660,7 +669,7 @@ def _is_wrong(s: Sentence, k: int) -> str | None:
     if w.form == "sont":
         j = s.after(k)
         v = s.words[j] if j >= 0 else None
-        if v is not None and v.n not in {"fonction", "legion", "monnaie", "moitie", "debut", "avant", "partie"} and v.noun and not v.adjective and not v.participle and "p" not in {n for _, n in v.noun}:
+        if v is not None and v.n not in {"fonction", "legion", "monnaie", "moitie", "debut", "avant", "devant", "partie"} and v.noun and not v.adjective and not v.participle and "p" not in {n for _, n in v.noun}:
             return "agreement_after_be"
     return None
 
@@ -673,7 +682,7 @@ def _where(s: Sentence, k: int) -> str | None:
             return None
         nxt = s.words[j]
         if p < 0:
-            return "where" if s.question and (nxt.lemmas & {"être", "aller", "avoir"} and nxt.finite or "-" in nxt.text) and nxt.form != "à" else None
+            return "where" if s.question and k == 0 and (nxt.lemmas & {"être", "aller", "avoir"} and nxt.finite or "-" in nxt.text) and nxt.form != "à" else None
         prev = s.words[p]
         if s.question and prev.finite and prev.verb and prev.lemmas & {"aller", "être", "habiter", "partir"} and nxt.n in {"ce", "se", "cet", "cette", "demain", "apres", "maintenant"}:
             return "where"
@@ -758,7 +767,7 @@ def _that(s: Sentence, k: int) -> str | None:
     if j < 0:
         return None
     v = s.words[j]
-    if w.form in {"ça", "ca"} and v.noun and not (v.adverb or v.adjective or v.determiner or v.n in CALENDAR):
+    if w.form in {"ça", "ca"} and v.noun and not (v.adverb or v.adjective or v.determiner or v.n in CALENDAR or v.n in {"dommage", "madame", "monsieur", "maman", "papa"}):
         p = s.before(k)
         if not v.verb or p >= 0 and (s.words[p].verb_only or s.words[p].past) and not s.words[p].lemmas & {"être"} and ("f", "s") in v.noun:
             return "possessive_expected"
@@ -841,7 +850,7 @@ def _noun_for_verb(s: Sentence, k: int) -> str | None:
     p, j = s.before(k), s.after(k)
     if p == 0 and j >= 0 and s.words[p].name and _capital(s.words[p]) and s.words[j].n in {"dans", "a", "chez", "avec", "pour", "beaucoup", "trop", "bien"}:
         return None if any(x.finite or not x.known for x in s.words[1:]) else "verb_expected"
-    if p < 0 or j < 0 or not s.words[p].noun or not (s.words[j].determiner or s.words[j].n in {"dans", "a", "chez", "avec", "pour", "sur", "en", "beaucoup", "trop", "bien"}):
+    if p < 0 or j < 0 or not s.words[p].noun or s.words[p].adjective & w.noun or not (s.words[j].determiner or s.words[j].n in {"dans", "a", "chez", "avec", "pour", "sur", "en", "beaucoup", "trop", "bien"}):
         return None
     phrase = _noun_phrase(s, p)
     if not phrase or s.before(phrase[0]) >= 0:
@@ -854,7 +863,7 @@ def _noun_for_verb(s: Sentence, k: int) -> str | None:
 def _elision(s: Sentence, k: int) -> str | None:
     """«que il», «je ai», «si il»."""
     w, j = s.words[k], s.after(k)
-    if j < 0 or w.n not in _ELIDES and not (w.form == "si" and s.words[j].n in {"il", "ils"}):
+    if j < 0 or w.form not in _ELIDES and not (w.form == "si" and s.words[j].n in {"il", "ils"}):
         return None
     v = s.words[j]
     if not v.known or len(v.n) < 2 or v.text.isupper() or v.n in NUMBERS or not v.n.startswith(_VOWEL) or v.n.startswith(_NO_ELISION):
@@ -904,7 +913,7 @@ def _look_alikes(s: Sentence, k: int) -> str | None:
         return "possessive_pronoun" if w.form in {"notre", "votre"} and prev is not None and prev.n in {"le", "la", "les", "du", "des", "au", "aux"} else None
     if w.n == "quant" and v.n not in {"a", "au", "aux"} or w.n == "quand" and v.n == "a" and s.after(j) >= 0 and s.words[s.after(j)].n in {"moi", "toi", "lui", "nous", "eux"}:
         return "fixed_expression"
-    if w.form in {"notre", "votre"} and prev is not None and prev.n in {"le", "la", "les"} or w.form in {"nôtre", "vôtre"} and v.noun and not (prev is not None and prev.determiner):
+    if w.text in {"notre", "votre"} and prev is not None and prev.n in {"le", "la", "les"} and not _capital(v) or w.form in {"nôtre", "vôtre"} and v.noun and not (prev is not None and prev.determiner):
         return "possessive_pronoun"
     if w.form == "près" and v.form == "à" and s.after(j) >= 0 and s.words[s.after(j)].infinitive:
         return "ready_expected"
