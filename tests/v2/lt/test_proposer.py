@@ -18,7 +18,8 @@ class Words:
              "pomme": 11, "mes": 15, "habitude": 12, "habitudes": 12, "mon": 16, "jours": 14, "jour": 15, "premiers": 14,
              "premier": 15, "donné": 15, "né": 13, "do": 11, "frère": 13, "ferré": 7, "chien": 12, "khi": 4, "en": 20,
              "a": 20, "changé": 12, "change": 13, "appelle": 12, "suis": 13, "je": 18, "Dana": 9, "dans": 18,
-             "Done": 3, "ale": 3, "allé": 12}
+             "Done": 3, "ale": 3, "allé": 12, "Seur": 1, "sieur": 7, "sœur": 13,
+             "Marseille": 11, "merveille": 10}
 
     def entries(self, form):
         return ((form, "X"),) if form in self.KNOWN else ()
@@ -54,6 +55,8 @@ def test_positions_are_codepoints_even_after_an_emoji():
 
 @pytest.mark.parametrize("wrong, options, first", [
     ("vieu", ["lieu", "vie", "vieux"], "vieux"),                 # by sound
+    ("seur", ["Seur", "sieur", "sœur"], "sœur"),                 # a surname is not closer than the word
+    ("marseille", ["Marseille", "merveille"], "Marseille"),      # but a name without rivals gets its capital
     ("trian", ["Brian", "triant", "train"], "train"),            # neighbours swapped, and a common word
     ("nuos", ["nu os", "nous"], "nous"),                         # not cut into odd pieces
     ("unepomme", ["une pomme"], "une pomme"),

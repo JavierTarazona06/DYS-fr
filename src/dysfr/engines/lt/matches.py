@@ -171,7 +171,9 @@ def _likeness(original: str, option: str, lexicon: Lexicon) -> tuple[int, int, i
         kind = max((_alike(a, b, known) for a, b in zip(old, new)), default=2)
     # Cutting a word counts as two letters: for «doné», «donné» goes before «do né».
     letters = distance(norm(original), norm(option)) + 2 * (len(new) > len(old))
-    return kind, letters + any(_drops_accent(a, b) for a, b in zip(old, new)), -known
+    # A capital nobody wrote is a change too: for «seur», «sœur» goes before the surname «Seur».
+    letters += any(_drops_accent(a, b) or b[:1].isupper() and not a[:1].isupper() for a, b in zip(old, new))
+    return kind, letters, -known
 
 
 def _same_letters(a: str, b: str) -> bool:
