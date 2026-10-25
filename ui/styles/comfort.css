@@ -29,7 +29,6 @@
 
 /* Buttons and hints grow with the text, only less: 16 px at size 20, 24 px at size 40. */
 html { font-size: clamp(100%, calc(8px + var(--size) * .4), 150%); }
-body { font-size: 1.0625rem; }
 /* With a long text, moving a slider lays out only the doubts in view: half the time per frame. */
 .tray li { content-visibility: auto; contain-intrinsic-size: auto 9rem; }
 

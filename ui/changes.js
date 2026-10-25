@@ -13,6 +13,7 @@ const WHY = {
 };
 const SAY = {
   hint: "Cliquez sur un mot souligné pour le changer.",
+  hintKeys: "Flèches : mot suivant. Entrée : changer ce mot.",
   keys: "Flèches gauche et droite : passer d’un mot souligné à l’autre. Entrée : ouvrir.",
   originals: "Montrer aussi mes mots d’origine",
   choose: "Choisissez le mot :",
@@ -105,7 +106,7 @@ export function mount(app) {
   result.tabIndex = -1;
   result.setAttribute("role", "group");
   result.setAttribute("aria-labelledby", "result-title");
-  changes.append(tray, originalsLine);
+  changes.append(originalsLine, tray);
   document.body.append(card);
 
   const buttons = (item, done) => options(item).map(({ choice, label, pressed }) => make("button", {
@@ -205,7 +206,9 @@ export function mount(app) {
   result.addEventListener("focusin", ({ target }) => {
     const index = marks.findIndex(({ element }) => element === target);
     if (index >= 0) here = index;
+    hint.textContent = target.matches(".mark:focus-visible") ? SAY.hintKeys : SAY.hint;
   });
+  result.addEventListener("focusout", () => { hint.textContent = SAY.hint; });
   originals.addEventListener("change", () => draw());
 
   function mark(item, original, word) {
@@ -245,7 +248,7 @@ export function mount(app) {
         const { before, after } = around(session.shown.text, item.edit);
         return make("li", {}, make("p", { className: "context" }, before, make("strong", { textContent: item.edit.original }), after),
           make("p", { className: "why", textContent: item.edit.explanation || WHY[item.edit.kind] || "" }),
-          make("div", { className: "words", aria: { role: "group", label: SAY.choose } }, ...buttons(item, () => {})));
+          make("div", { className: "words", aria: { role: "group", label: `${SAY.choose} ${item.edit.original}` } }, ...buttons(item, () => {})));
       })));
     if (at < 0) return;                                     // after answering one, the next one is ready
     const next = tray.querySelectorAll("li")[Math.min(at, doubts.length - 1)];

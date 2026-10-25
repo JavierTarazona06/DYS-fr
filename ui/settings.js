@@ -6,9 +6,10 @@ import { DEFAULT_SETTINGS } from "./contracts.js";
 /**
  * @param {Promise<import("./contracts.js").Bridge>} ready
  * @param {number} [delayMs] quiet time before saving
+ * @param {Partial<Settings>} [first] what the page already wears, until the rest arrives
  */
-export function createSettings(ready, delayMs = 400) {
-  let value = { ...DEFAULT_SETTINGS };
+export function createSettings(ready, delayMs = 400, first = {}) {
+  let value = { ...DEFAULT_SETTINGS, ...first };
   let unsaved = {};
   let timer;
   const listeners = new Set();

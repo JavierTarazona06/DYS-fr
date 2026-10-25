@@ -46,7 +46,7 @@ export function start(root = document) {
 
   const app = {
     session, elements, ready,
-    settings: createSettings(ready),
+    settings: createSettings(ready, 400, { theme: root.documentElement.dataset.theme }),
     say(message) { status.textContent = message; },
     /** changes.js replaces it to draw the corrections one by one. */
     drawResult() { result.textContent = session.resultText(); },

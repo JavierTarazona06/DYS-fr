@@ -4,7 +4,7 @@
   text-decoration: underline 3px var(--change); text-underline-offset: .28em; text-decoration-skip-ink: none;
 }
 .mark.doubt { text-decoration: underline dashed 3px var(--doubt); }
-.mark.doubt::after { content: "?"; margin-left: .1em; color: var(--doubt); font-weight: 700; }
+.mark.doubt::after { content: "?"; content: "?" / ""; margin-left: .1em; color: var(--doubt); font-weight: 700; }
 .mark.kept { text-decoration: underline dotted 2px var(--line); }
 .mark:hover { background: color-mix(in srgb, var(--change) 14%, transparent); }
 .mark.doubt:hover { background: color-mix(in srgb, var(--doubt) 14%, transparent); }
@@ -28,7 +28,7 @@ button.quiet { border-color: transparent; padding-inline: .6rem; font-weight: 40
 #card p { margin: 0 0 .7rem; }
 #card .more { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: .8rem; }
 
-.tray { max-width: calc(70ch + 2.4rem); margin-top: 1.6rem; }
+.tray { max-width: calc(60ch + 2.4rem); margin-top: 1.6rem; }
 .tray h3 { margin: 0; font-size: 1.05rem; }
 .tray p { margin: .25rem 0 0; }
 .tray ul { margin: .9rem 0 0; padding: 0; list-style: none; }

@@ -1,11 +1,5 @@
-/* Layout and controls. Every colour and text measure is a variable: comfort.css gives them per theme. */
-:root {
-  --paper: #fbf5e6; --field: #fffdf6; --ink: #2a2318; --soft: #5f5340; --line: #8a7a5c;
-  --accent: #1f4e79; --on-accent: #ffffff; --focus: #1f4e79; --change: #1b6e4b; --doubt: #96450c;
-  --font: Verdana, "Segoe UI", sans-serif;
-  --size: 20px; --leading: 1.8; --letters: 0.03em; --words: 0.12em;
-  color-scheme: light;
-}
+/* Layout and controls. The colours and the font of each theme are in comfort.css. */
+:root { --size: 20px; --leading: 1.8; --letters: 0.03em; --words: 0.12em; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -13,7 +7,7 @@ html { scroll-padding: 1rem 0 6.5rem; }     /* the status bar never covers what 
 body {
   margin: 0; padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; flex-direction: column;
   background: var(--paper); color: var(--ink);
-  font-family: var(--font); font-size: 17px; line-height: 1.5; letter-spacing: 0.01em;
+  font-family: var(--font); font-size: 1.0625rem; line-height: 1.5; letter-spacing: 0.01em;
 }
 h1 { margin: 0; font-size: 1.35rem; }
 h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
@@ -24,9 +18,9 @@ main {
 }
 .panel { min-width: 0; display: flex; flex-direction: column; }
 
-/* What people read and write: their own measures, and never a line longer than 70 characters. */
+/* What people read and write: their own measures. 60 zeros hold about 70 letters of French. */
 #editor, #result {
-  width: 100%; max-width: calc(70ch + 2.4rem); min-height: 15rem; margin: 0; padding: 1rem 1.2rem;
+  width: 100%; max-width: calc(60ch + 2.4rem); min-height: 15rem; margin: 0; padding: 1rem 1.2rem;
   border: 2px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink);
   font-family: var(--font); font-size: var(--size); line-height: var(--leading);
   letter-spacing: var(--letters); word-spacing: var(--words); text-align: left; hyphens: none;

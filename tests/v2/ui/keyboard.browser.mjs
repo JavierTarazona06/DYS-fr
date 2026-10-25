@@ -204,4 +204,45 @@ test("nothing is lost at 200 % and 400 % of zoom, nor with the colours of Window
   await page.send("Emulation.setEmulatedMedia", { features: [] });
 });
 
+test("in every size, each stop of Tab has a name, a visible ring, and nothing over it", async () => {
+  await page.js(`(() => { const e = document.getElementById("editor"); e.value = "Hier je sui contant de voir le maire. Il mange du poisson. ".repeat(3); e.dispatchEvent(new Event("input")); })()`);
+  await page.press("Control+Enter");
+  await page.until(`document.querySelectorAll(".tray li").length === 6`);
+  for (const [width, height, size] of [[1000, 620, 20], [500, 480, 20], [1100, 760, 40]]) {
+    await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await page.js(`(i => { i.value = ${size}; i.dispatchEvent(new Event("input", { bubbles: true })); })(document.getElementById("set-font_size"))`);
+    await page.js(`scrollTo(0, 0); document.getElementById("settings").focus()`);
+    const wrong = [];
+    let stops = 0;
+    for (; stops < 40; stops += 1) {
+      await page.press("Tab");
+      const stop = await page.js(`(() => {
+        const e = document.activeElement;
+        if (e === document.body || e.id === "settings") return null;
+        const box = (e.type === "checkbox" ? e.closest("label") : e).getBoundingClientRect();
+        const over = document.elementFromPoint(box.left + 6, Math.min(box.bottom, innerHeight) - 6);
+        return { name: (e.labels?.[0]?.innerText ?? e.getAttribute("aria-label") ?? e.innerText).trim(), ring: getComputedStyle(e).outlineStyle !== "none",
+          free: box.top >= 0 && (e.id === "editor" || (box.bottom <= document.getElementById("status").getBoundingClientRect().top && (e.contains(over) || over?.contains(e)))),
+          big: box.width >= 24 && box.height >= 24 };
+      })()`);
+      if (!stop) break;
+      if (!(stop.name && stop.ring && stop.free && stop.big)) wrong.push({ width, size, ...stop });
+    }
+    assert.deepEqual(wrong, []);
+    assert.ok(stops >= 12 && stops < 40, `${stops} stops at ${width}`);
+  }
+});
+
+test("the marks say what they are, without the « ? » that one sees", async () => {
+  await page.js(`document.querySelector(".mark").focus()`);
+  await page.press("ArrowRight");
+  assert.match(await page.text("#changes-hint"), /^Flèches/);
+  const { nodes } = await page.send("Accessibility.getFullAXTree");
+  const buttons = nodes.filter((n) => !n.ignored && n.role?.value === "button").map((n) => `${n.name.value}, ${n.description?.value ?? ""}`);
+  assert.ok(buttons.includes("suis, corrigé, vous aviez écrit sui"), buttons.join(" | "));
+  assert.ok(buttons.includes("maire, à vérifier"), buttons.join(" | "));
+  await page.press("Tab");
+  assert.match(await page.text("#changes-hint"), /^Cliquez/);
+});
+
 test("no errors in the console", () => assert.deepEqual(page.errors, []));
