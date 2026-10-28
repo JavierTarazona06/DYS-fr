@@ -69,7 +69,7 @@ def test_the_next_suggestion_is_tried_when_the_first_is_refused():
     text = "Je viens depui hier"
     result = pipeline(Script({text: [(9, 14, "d'appui", ("d'étui", "depuis", "dépit"), 0.9)]}), judge=judge).base("r", 1, text)
     (edit,) = result.applied
-    assert (edit.replacement, edit.alternatives, edit.reason) == ("depuis", ("dépit",), "unknown_word")
+    assert (edit.replacement, edit.reason) == ("depuis", "unknown_word") and "dépit" in edit.alternatives
 
 
 def test_a_second_round_sees_what_the_first_uncovered():
@@ -125,11 +125,11 @@ def test_sentences_for_the_ai():
 
 def test_the_ai_replaces_the_base_and_keeps_what_it_did_not_touch():
     text = "Il fait bau dans le jardin. Je sui content"
-    p = pipeline(second=FakeProposer("llm:FAKE", {"bau": ("beau", "ortografia", "apply", ())}))
+    p = pipeline(second=FakeProposer("llm:FAKE", {"bau": ("bon", "ortografia", "apply", ())}))
     base = p.base("r", 1, text)
     better = p.advanced(base, (0, 27))
     check_result(better)
-    assert [(e.replacement, e.source) for e in better.applied] == [("beau", "llm:FAKE")]
+    assert [(e.replacement, e.source) for e in better.applied] == [("bon", "llm:FAKE")]
     assert p.advanced(base, (28, 42)) is None                # nothing new: the base stays
 
 
@@ -143,3 +143,13 @@ def test_nothing_to_correct(text):
     result = pipeline().base("r", 1, text)
     check_result(result)
     assert result.status == "nothing_found"
+
+
+def test_the_suggestion_that_sounds_right_wins_over_the_first():
+    """With the real judge and dictionary: LanguageTool offers «roi» first for «froi»."""
+    from tests.v2.core.batteries import lexicon
+
+    text = "Il fait froi ce soir."
+    script = Script({text: [(8, 12, "roi", ("foi", "froid", "frai"), 0.8)]})
+    result = CorePipeline(script, lexicon()).base("a", 1, text)
+    assert render(text, result.applied) == "Il fait froid ce soir."

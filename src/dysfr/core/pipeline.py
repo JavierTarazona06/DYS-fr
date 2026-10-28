@@ -11,6 +11,8 @@ from typing import Iterable, Sequence
 
 from dysfr.contracts import Edit, EngineError, JudgeAll, Lexicon, Proposer, Result, Verdict
 
+from .choice import by_ear
+from .guards import judge_all
 from .protect import protected_spans
 from .render import compose, in_order, overlaps, render
 from .sentences import Span, holding, passages, sentences
@@ -26,9 +28,7 @@ Judged = list[tuple[Edit, Verdict]]
 
 class CorePipeline:
     def __init__(self, first: Proposer, lexicon: Lexicon, second: Proposer | None = None,
-                 judge: JudgeAll | None = None) -> None:
-        if judge is None:
-            from .guards import judge_all as judge
+                 judge: JudgeAll = judge_all) -> None:
         self.first, self.second, self.lexicon, self.judge = first, second, lexicon, judge
 
     # --- First stage: the whole text ------------------------------------------------------------
@@ -177,7 +177,7 @@ class CorePipeline:
 
     def _choose(self, text: str, offer: Edit, protected: Sequence[Span]) -> tuple[Edit, Verdict] | None:
         """The first suggestion that can be applied; otherwise the first that can be offered."""
-        options = [w for w in dict.fromkeys((offer.replacement, *offer.alternatives)) if w != offer.original][:CANDIDATES]
+        options = by_ear(text, offer, self.lexicon)[:CANDIDATES]
         seen: Judged = []
         for option in options:
             edit = Edit.make(text, offer.start, offer.end, option, kind=offer.kind, source=offer.source, confidence=offer.confidence)
