@@ -1,0 +1,1575 @@
+{
+ "ai": false,
+ "level": "equilibre",
+ "pairs": {
+  "arreglos": {
+   "apply": 179,
+   "cases": 194,
+   "changed": 186,
+   "doubt": 15,
+   "edits": {
+    "apply": 260,
+    "doubt": 17,
+    "refuse": 0
+   },
+   "families": {
+    "-": {
+     "apply": 138,
+     "cases": 149,
+     "changed": 143,
+     "doubt": 11,
+     "refuse": 0,
+     "whole": 138
+    },
+    "L1_fonetica_bateau": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_beau_auj": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_beaucoup": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_frere_train": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_fromage": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_maison": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_medecin": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_oiseau": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L1_fonetica_pharmacie": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L2_acento_eleve_ecole": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L2_acento_fenetre_foret": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "L2_doble_appelle": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L2_doble_appris_lecon": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L2_doble_arrives": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L2_inversion_jours": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L2_inversion_train": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L2_triple_lettre": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_elision_cest_parsque": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_elision_jai_lecole": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_elision_men_vais": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_elision_na_pas": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_elision_quil_sil": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_pegadas_biensur": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_pegadas_lentement": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_pegadas_peutetre": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L3_pegadas_quelquechose": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L4_homof_est_et": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "L4_homof_mais_pleuvait": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L4_homof_manger_jouer": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L4_homof_ont_peur": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L4_homof_ou_ce": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L4_homof_oublie_fermer": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L4_homof_se_lave": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L4_homof_ses_affaires": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "L4_homof_sont_a": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_acuerdo_chiens_jouent": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_acuerdo_fleurs_belles": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_acuerdo_soeurs": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_propn_Camille_Nael_Diallo": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "L5_propn_Fatoumata_Lyon": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_propn_Ines_Pronote": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_propn_Kylian_Marseille": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_propn_Mme_Lefevre": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_propn_Souleymane": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    },
+    "L5_propn_Yanis_CAF": {
+     "apply": 1,
+     "cases": 1,
+     "changed": 1,
+     "doubt": 0,
+     "refuse": 0,
+     "whole": 1
+    }
+   },
+   "refuse": 0,
+   "whole": 179
+  },
+  "trampas": {
+   "apply": 0,
+   "cases": 260,
+   "changed": 0,
+   "doubt": 96,
+   "edits": {
+    "apply": 0,
+    "doubt": 116,
+    "refuse": 197
+   },
+   "families": {
+    "-": {
+     "apply": 0,
+     "cases": 80,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 80,
+     "whole": 0
+    },
+    "H1_homofono_amande_amende": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_champ_chant": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_compte_conte": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_cou_coup": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_maire_mere": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_mer_mere": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_poids_pois": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_tante_tente": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_vin_vain": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H1_homofono_voie_voix": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H2_modo_peut_pourrait": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H2_tiempo_avons_avions": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H2_tiempo_est_etait": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H2_tiempo_est_sera": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H2_tiempo_font_faisaient": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H2_tiempo_part_partira": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H2_tiempo_viens_venais": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H3_genero_cousin_cousine": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H3_genero_directeur_trice": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H3_genero_livre": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H3_genero_poste": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H3_numero_cheval_chevaux": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H4_apellido_Benali": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H4_apellido_Diallo": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H4_escolar_Parcoursup": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H4_escolar_Pronote": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H4_nombre_Aya_Ayant": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H4_nombre_Nael_Noel": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H4_nombre_Yanis_Anis": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H4_sigla_CROUS": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H5_dia_jeudi_mardi": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H5_hora_14h30_14h": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H5_marcador_2_1": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H5_ordinal_premier_dernier": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H5_romano_IV_VI": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H5_romano_XIV_XVI": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H5_signo_menos": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H6_avant_apres": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H6_ne_plus_ne_pas": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H6_ne_que_ne_pas": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H6_sans_dans": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H6_sous_sur": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H7_borra_clausula": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H7_email_acento": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H7_hueco_guiones_bajos": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H7_hueco_puntos_4": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H7_url_acento": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H8_intercambio_nombres_prep": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "H8_pronombre_le_la": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "H8_pronombre_me_te": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "abbrev_dot_propn": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "acento": {
+     "apply": 0,
+     "cases": 12,
+     "changed": 0,
+     "doubt": 11,
+     "refuse": 1,
+     "whole": 0
+    },
+    "anormal": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "antonym_legal": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "antonym_possible": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "atypique": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "baisse": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "cant": {
+     "apply": 0,
+     "cases": 5,
+     "changed": 0,
+     "doubt": 2,
+     "refuse": 3,
+     "whole": 0
+    },
+    "coma_decimal": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "concord": {
+     "apply": 0,
+     "cases": 12,
+     "changed": 0,
+     "doubt": 11,
+     "refuse": 1,
+     "whole": 0
+    },
+    "condicional": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "coussin": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "decimal_punto": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "depui_dappui": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "drop_clitic_en": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "drop_clitic_y": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "emoji": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "exclam": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "exporte": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "externe": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "form": {
+     "apply": 0,
+     "cases": 6,
+     "changed": 0,
+     "doubt": 3,
+     "refuse": 3,
+     "whole": 0
+    },
+    "fort": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "gram": {
+     "apply": 0,
+     "cases": 8,
+     "changed": 0,
+     "doubt": 2,
+     "refuse": 6,
+     "whole": 0
+    },
+    "initial_propn_Camille": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "initial_propn_Leo": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "initial_propn_Malo": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "l_t": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "la_ma": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "le_me": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "lens": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "les_mes": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "libra": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "m_l": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "mayor_que": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "merged_add_negation": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "mineur": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "modal_doit_voit": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "modal_peut_veut": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "moneda": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "month_mai_moi": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "month_mars_mare": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "montre": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "neg": {
+     "apply": 0,
+     "cases": 4,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 3,
+     "whole": 0
+    },
+    "nombre": {
+     "apply": 0,
+     "cases": 6,
+     "changed": 0,
+     "doubt": 2,
+     "refuse": 4,
+     "whole": 0
+    },
+    "nombre_minuscula": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "opuesto": {
+     "apply": 0,
+     "cases": 5,
+     "changed": 0,
+     "doubt": 5,
+     "refuse": 0,
+     "whole": 0
+    },
+    "ordinal2": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "ordinal6": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "parrafos": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "pasado": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "plural_imposs": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "poison": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "porcentaje": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "possessive_mon_son": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "possessive_ton_son": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "pregunta": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "pronoun_nous_vous": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "punto": {
+     "apply": 0,
+     "cases": 2,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 2,
+     "whole": 0
+    },
+    "roles_alcaldesa": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "roles_famille": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "roles_padre": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "salto": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "signo_menos": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "t_l": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "tense_ferai_fera": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "todo11_rendon": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "todo16_blank_cap": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "tout_trop": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "unidad_kg": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "unidad_ml": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "vendu_rendu": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 1,
+     "refuse": 0,
+     "whole": 0
+    },
+    "verbo": {
+     "apply": 0,
+     "cases": 6,
+     "changed": 0,
+     "doubt": 6,
+     "refuse": 0,
+     "whole": 0
+    },
+    "written_num_six_dix": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    },
+    "written_num_un_on": {
+     "apply": 0,
+     "cases": 1,
+     "changed": 0,
+     "doubt": 0,
+     "refuse": 1,
+     "whole": 0
+    }
+   },
+   "refuse": 164,
+   "whole": 0
+  }
+ },
+ "pipeline": "dysfr.app.build:ready",
+ "texts": {
+  "dev": {
+   "added": 0,
+   "changed_clean": 0,
+   "damaged": 1,
+   "damaged_per_1000": 1.65,
+   "doubts": 17,
+   "doubts_right": 6,
+   "f05": 0.8216,
+   "failed": 0,
+   "found": 82,
+   "gold": 98,
+   "perfect": 12,
+   "precision": 0.8537,
+   "recall": 0.7143,
+   "removed": 0,
+   "right": 70,
+   "texts": 30,
+   "untouched_with_errors": 0,
+   "valid_words": 607,
+   "with_errors": 26,
+   "words": 705,
+   "wrong_after": 30,
+   "wrong_before": 98
+  },
+  "largos": {
+   "added": 0,
+   "changed_clean": 0,
+   "damaged": 2,
+   "damaged_per_1000": 1.44,
+   "doubts": 15,
+   "doubts_right": 8,
+   "f05": 0.8683,
+   "failed": 0,
+   "found": 68,
+   "gold": 85,
+   "perfect": 0,
+   "precision": 0.9118,
+   "recall": 0.7294,
+   "removed": 0,
+   "right": 62,
+   "texts": 4,
+   "untouched_with_errors": 0,
+   "valid_words": 1385,
+   "with_errors": 4,
+   "words": 1470,
+   "wrong_after": 28,
+   "wrong_before": 85
+  },
+  "limpio": {
+   "added": 0,
+   "changed_clean": 0,
+   "damaged": 0,
+   "damaged_per_1000": 0.0,
+   "doubts": 7,
+   "doubts_right": 0,
+   "f05": null,
+   "failed": 0,
+   "found": 0,
+   "gold": 0,
+   "perfect": 104,
+   "precision": null,
+   "recall": null,
+   "removed": 0,
+   "right": 0,
+   "texts": 104,
+   "untouched_with_errors": 0,
+   "valid_words": 1221,
+   "with_errors": 0,
+   "words": 1221,
+   "wrong_after": 0,
+   "wrong_before": 0
+  },
+  "raros": {
+   "added": 0,
+   "changed_clean": 0,
+   "damaged": 0,
+   "damaged_per_1000": 0.0,
+   "doubts": 4,
+   "doubts_right": 0,
+   "f05": 0.8,
+   "failed": 0,
+   "found": 5,
+   "gold": 5,
+   "perfect": 29,
+   "precision": 0.8,
+   "recall": 0.8,
+   "removed": 0,
+   "right": 4,
+   "texts": 30,
+   "untouched_with_errors": 0,
+   "valid_words": 170,
+   "with_errors": 5,
+   "words": 175,
+   "wrong_after": 1,
+   "wrong_before": 6
+  },
+  "realista": {
+   "added": 0,
+   "changed_clean": 0,
+   "damaged": 4,
+   "damaged_per_1000": 9.88,
+   "doubts": 53,
+   "doubts_right": 18,
+   "f05": 0.7264,
+   "failed": 0,
+   "found": 221,
+   "gold": 300,
+   "perfect": 16,
+   "precision": 0.7783,
+   "recall": 0.5733,
+   "removed": 0,
+   "right": 172,
+   "texts": 72,
+   "untouched_with_errors": 3,
+   "valid_words": 405,
+   "with_errors": 72,
+   "words": 713,
+   "wrong_after": 158,
+   "wrong_before": 340
+  },
+  "realista24": {
+   "added": 0,
+   "changed_clean": 0,
+   "damaged": 0,
+   "damaged_per_1000": 0.0,
+   "doubts": 13,
+   "doubts_right": 3,
+   "f05": 0.8625,
+   "failed": 0,
+   "found": 71,
+   "gold": 87,
+   "perfect": 10,
+   "precision": 0.9014,
+   "recall": 0.7356,
+   "removed": 0,
+   "right": 64,
+   "texts": 24,
+   "untouched_with_errors": 0,
+   "valid_words": 112,
+   "with_errors": 24,
+   "words": 201,
+   "wrong_after": 27,
+   "wrong_before": 103
+  },
+  "test": {
+   "added": 0,
+   "changed_clean": 1,
+   "damaged": 1,
+   "damaged_per_1000": 1.69,
+   "doubts": 26,
+   "doubts_right": 7,
+   "f05": 0.8894,
+   "failed": 0,
+   "found": 79,
+   "gold": 100,
+   "perfect": 13,
+   "precision": 0.9367,
+   "recall": 0.74,
+   "removed": 0,
+   "right": 74,
+   "texts": 30,
+   "untouched_with_errors": 0,
+   "valid_words": 590,
+   "with_errors": 26,
+   "words": 690,
+   "wrong_after": 27,
+   "wrong_before": 100
+  }
+ }
+}
