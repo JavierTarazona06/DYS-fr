@@ -1,6 +1,7 @@
 """The recipe. The slow test runs over dist/v2/DYS-fr if `build.py freeze` has been run."""
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -41,5 +42,5 @@ def test_the_frozen_program_works():
     manifest = json.loads((build.BUNDLE / build.MANIFEST).read_text(encoding="utf-8"))
     assert not build.forbidden_in(build.BUNDLE, manifest["modules"])
     done = subprocess.run([sys.executable, "-X", "utf8", str(WINDOWS / "smoke_test_v2.py"), str(build.BUNDLE)],
-                          capture_output=True, text=True, encoding="utf-8", timeout=120)
+                          capture_output=True, text=True, encoding="utf-8", timeout=120, env={**os.environ, "DYSFR_FAKE": "1"})
     assert done.returncode == 0, done.stderr[-2000:]

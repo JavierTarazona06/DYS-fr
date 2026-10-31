@@ -1,4 +1,4 @@
-"""The meter of time and memory, against the real program with whatever engine it has now."""
+"""The meter of time and memory, against the real program with its stand-in engine."""
 import json
 import os
 import subprocess
@@ -44,7 +44,7 @@ def test_goals_not_measured_are_not_passed():
 
 def test_the_whole_meter(tmp_path):
     out = tmp_path / "perf.json"
-    run = subprocess.run([sys.executable, "-m", "bench.perf", "--quick", "--out", str(out)], cwd=perf.ROOT,
+    run = subprocess.run([sys.executable, "-m", "bench.perf", "--quick", "--out", str(out)], cwd=perf.ROOT, env={**os.environ, "DYSFR_FAKE": "1"},
                          capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert run.returncode == 0, run.stdout + run.stderr
     data = json.loads(out.read_text(encoding="utf-8"))

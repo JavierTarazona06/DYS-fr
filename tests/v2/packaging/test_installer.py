@@ -1,5 +1,6 @@
 """What installer.iss promises. The slow test installs a test build and removes it."""
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -49,5 +50,6 @@ def test_the_file_list_is_relative_and_includes_itself(tmp_path):
 @pytest.mark.skipif(not SETUP.is_file(), reason="run build.py installer --test first")
 def test_install_upgrade_and_remove():
     done = subprocess.run([sys.executable, "-X", "utf8", str(WINDOWS / "install_test.py"), str(SETUP)],
-                          capture_output=True, text=True, encoding="utf-8", timeout=300)
+                          capture_output=True, text=True, encoding="utf-8", timeout=300,
+                          env={**os.environ, "DYSFR_FAKE": "1"})
     assert done.returncode == 0, done.stderr[-3000:]

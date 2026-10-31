@@ -2,11 +2,12 @@
 
 - tests/v2 in Python, without the ones marked `slow`, and in JavaScript.
 - src/dysfr/core and contracts.py import only the standard library.
-- 12 sentences against the shared LanguageTool (it is started if nobody did).
+- 12 sentences through the whole corrector, over the shared LanguageTool (it is started if nobody did).
 """
 from __future__ import annotations
 
 import ast
+import os
 import subprocess
 import sys
 import time
@@ -68,21 +69,25 @@ def purity() -> str:
     return "\n".join(wrong)
 
 
-def language_tool() -> str:
+def corrector() -> str:
     dev_lt.start()
-    wrong = []
+    os.environ |= {"DYSFR_LT_URL": dev_lt.URL, "DYSFR_ASSETS": str(dev_lt.ASSETS)}
+    sys.path.insert(0, str(ROOT / "src"))
+    from dysfr.app.build import ready
+    from dysfr.core.render import render
+    pipeline, wrong = ready(), []
     for text, right in SENTENCES:
-        offers = [text[:m["offset"]] + r["value"] + text[m["offset"] + m["length"]:]
-                  for m in dev_lt.check(text) for r in m["replacements"]]
-        if (text == right and offers) or (text != right and right not in offers):
-            wrong.append(f"{text!r}: {'unexpected ' + repr(offers[:3]) if text == right else right + ' is not proposed'}")
+        result = pipeline.base("gate", 1, text)
+        got = render(text, result.applied)
+        if got != right or result.doubtful:
+            wrong.append(f"{text!r} -> {got!r}, doubts {[(e.original, e.replacement) for e in result.doubtful]}")
     return "\n".join(wrong)
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     checks = {f"python_tests {n + 1}/{GROUPS}": partial(python_tests, n) for n in range(GROUPS)}
-    checks |= {check.__name__: check for check in (javascript_tests, purity, language_tool)}
+    checks |= {check.__name__: check for check in (javascript_tests, purity, corrector)}
     began = time.perf_counter()
 
     def timed(check):

@@ -108,7 +108,7 @@ def test_the_real_window_corrects_undoes_cancels_comes_back_and_closes(tmp_path)
     data = tmp_path / "données é"
     done = subprocess.run([str(PYTHON), "-X", "utf8", str(Path(__file__).with_name("window_tour.py"))],
                           capture_output=True, text=True, encoding="utf-8", timeout=90,
-                          env={**os.environ, "DYSFR_DATA": str(data), "DYSFR_INSTANCE": f"DYS-fr-test-{uuid.uuid4().hex}"})
+                          env={**os.environ, "DYSFR_FAKE": "1", "DYSFR_DATA": str(data), "DYSFR_INSTANCE": f"DYS-fr-test-{uuid.uuid4().hex}"})
     seen = json.loads(done.stdout.strip().splitlines()[-1])
     assert "error" not in seen, (seen, done.stderr[-2000:])
     assert seen["corrected"] == "👋 Je suis content. 👋👋 Il fait beau."

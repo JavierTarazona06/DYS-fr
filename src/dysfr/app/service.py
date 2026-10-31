@@ -26,6 +26,7 @@ class Service:
         self._first, self._second = first, second
         self._state = {"engine": "starting", "advanced": "starting" if second else "off"}
         self._wake, self._waiting, self._current, self._closed = threading.Condition(), None, "", False
+        self._tried = threading.Event()     # the engine has started, or has failed to
         self._threads = [threading.Thread(target=self._work, name="corrections", daemon=True),
                          threading.Thread(target=self._prepare, name="prepare", daemon=True)]
 
@@ -53,23 +54,36 @@ class Service:
         with self._wake:
             self._closed, self._waiting, self._current = True, None, ""
             self._wake.notify_all()
+        self._tried.set()
         for proposer in filter(None, (self._first, self._second)):
             proposer.close()
 
     def _prepare(self) -> None:
-        for name, proposer in (("engine", self._first), ("advanced", self._second)):
-            if proposer is None:
-                continue
-            try:
-                proposer.prepare()
-                self._state[name] = "ready"
-            except Exception:           # the window must open even with a broken engine
-                log.exception("%s could not start", proposer.name)
-                self._state[name] = "failed"
+        try:
+            self._start_up("engine", self._first)
+        finally:
+            self._tried.set()
+        if self._second is not None:
+            self._start_up("advanced", self._second)
+
+    def _start_up(self, name: str, proposer: Proposer) -> bool:
+        try:
+            proposer.prepare()
+            state = "ready"
+        except Exception as error:      # the window must open even with a broken engine
             if not self._closed:
-                self._emit({"type": "status", **self._state})
+                log.error("%s could not start: %s", proposer.name, type(error).__name__)
+            state = "failed"
+        self._set(name, state)
+        return state == "ready"
+
+    def _set(self, name: str, state: str) -> None:
+        self._state[name] = state
+        if not self._closed:
+            self._emit({"type": "status", **self._state})
 
     def _work(self) -> None:
+        self._tried.wait()              # a text sent while Java starts waits for it instead of failing
         while True:
             with self._wake:
                 self._wake.wait_for(lambda: self._closed or self._waiting)
@@ -85,7 +99,12 @@ class Service:
     def _run(self, request: Mapping[str, Any]) -> None:
         level, words = request.get("level", "equilibre"), frozenset(self._dictionary())
         began = time.perf_counter()
-        base = self._pipeline.base(request["request_id"], request["revision"], request["text"], level, words)
+        correct = lambda: self._pipeline.base(request["request_id"], request["revision"], request["text"], level, words)
+        base = correct()
+        if base.status in ("failed", "partial") and self._current == base.request_id:
+            self._set("engine", "starting")                 # it may have died: once more with a new one
+            if self._start_up("engine", self._first):
+                base = correct()
         log.info("base: %s in %.0f ms", base.status, (time.perf_counter() - began) * 1000)
         self._send(base)
         if base.status == "failed":

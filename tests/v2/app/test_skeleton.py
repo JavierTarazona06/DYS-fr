@@ -1,4 +1,4 @@
-"""Open -> correct with the fakes -> undo one edit -> close, in a real process."""
+"""Open -> correct with the fakes -> undo one edit -> close, in a real process. The real engine is in test_union.py."""
 import json
 import os
 import queue
@@ -23,7 +23,7 @@ class Headless:
     def __init__(self) -> None:
         self.process = subprocess.Popen(
             [sys.executable, "-m", "dysfr", "--headless"], cwd=ROOT, text=True, encoding="utf-8",
-            env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            env={**os.environ, "PYTHONPATH": str(ROOT / "src"), "DYSFR_FAKE": "1"}, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.lines: queue.Queue = queue.Queue()
         threading.Thread(target=lambda: [self.lines.put(json.loads(x)) for x in self.process.stdout], daemon=True).start()
 
@@ -98,6 +98,23 @@ def test_a_dead_engine_returns_the_text_untouched():
     events = collect({"first": fakes.FakeProposer(fail=True)}, request(1), until=lambda e: e["type"] == "result")
     assert [e["type"] for e in events if e["type"] != "status"] == ["error", "result"]
     assert events[-1]["result"]["status"] == "failed" and events[-1]["result"]["applied"] == []
+
+
+def test_a_text_sent_while_the_engine_starts_waits_for_it():
+    engine, started = fakes.FakeProposer(), threading.Event()
+    engine.prepare = lambda: (time.sleep(0.3), started.set())
+    propose = engine.propose
+    engine.propose = lambda *a: propose(*a) if started.is_set() else (_ for _ in ()).throw(EngineError("too early"))
+    events = collect({"first": engine}, request(1), until=lambda e: e["type"] == "result")
+    assert [e["type"] for e in events] == ["status", "result"] and events[-1]["result"]["status"] == "corrected"
+
+
+def test_an_engine_that_died_is_started_again_once():
+    engine, starts = fakes.FakeProposer(fail=True), []
+    engine.prepare = lambda: (starts.append(1), setattr(engine, "fail", len(starts) < 2))
+    events = collect({"first": engine}, request(1), until=lambda e: e["type"] == "result")
+    assert [e.get("engine") or e["result"]["status"] for e in events] == ["ready", "starting", "ready", "corrected"]
+    assert len(starts) == 2
 
 
 def test_a_broken_ai_leaves_the_base_result_alone():
