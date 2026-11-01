@@ -125,12 +125,34 @@ def test_sentences_for_the_ai():
 
 def test_the_ai_replaces_the_base_and_keeps_what_it_did_not_touch():
     text = "Il fait bau dans le jardin. Je sui content"
-    p = pipeline(second=FakeProposer("llm:FAKE", {"bau": ("bon", "ortografia", "apply", ())}))
+    p = pipeline(second=FakeProposer("llm:FAKE", {"bau": ("beaux", "ortografia", "apply", ())}))
     base = p.base("r", 1, text)
     better = p.advanced(base, (0, 27))
     check_result(better)
-    assert [(e.replacement, e.source) for e in better.applied] == [("bon", "llm:FAKE")]
+    assert [(e.replacement, e.source) for e in better.applied] == [("beaux", "llm:FAKE")]
     assert p.advanced(base, (28, 42)) is None                # nothing new: the base stays
+
+
+@pytest.mark.parametrize("wrong, first, ai, stays", [
+    ("sé", "sais", "ne", "sais"),                            # the model wrote «je ne suis pas» for «je sé pas»
+    ("derniere", "dernière", "dernier", "dernière"),         # only the accent was missing
+    ("sé", "sais", "sait", "sait"),                          # both sound right: the AI read the sentence
+    ("semène", "se mène", "semence", "semence"),             # a word cut in two is a guess, and so is a name
+    ("sète", "Sète", "cette", "cette"),
+    ("contan", "contant", "content", "content"),             # and a rare word
+])
+def test_the_ai_does_not_undo_a_common_word_that_sounds_as_written(wrong, first, ai, stays):
+    class Words(FakeLexicon):
+        def frequency(self, form):
+            return {"contant": 7, "content": 9}.get(form, 12)
+
+    text = f"Je {wrong} pas"
+    offer = lambda new: Script({text: [(3, 3 + len(wrong), new, (), 0.9)]})                    # noqa: E731
+    p = CorePipeline(offer(first), Words(), offer(ai), lambda t, edits, *_: [Verdict("apply")] * len(edits))
+    base = p.base("r", 1, text)
+    better = p.advanced(base, (0, len(text))) or base
+    check_result(better)
+    assert [e.replacement for e in better.applied] == [stays]
 
 
 def test_a_failure_of_the_ai_keeps_the_base():

@@ -16,11 +16,14 @@ from .guards import judge_all
 from .protect import protected_spans
 from .render import compose, in_order, overlaps, render
 from .sentences import Span, holding, passages, sentences
-from .text import bare, is_word, tokenize
+from .sound import same_sound
+from .text import bare, is_word, norm, tokenize
 
 #: How far down the suggestions of an engine to look for one that can be applied. Further than that
 #: the engine is guessing: on the QA corpus the sixth suggestion for «Luer» was already a wrong «Lue».
 CANDIDATES = 5
+#: From 0 to 26. «sais» has 10, and rarer words («contant», 7) are often a wrong guess by ear.
+COMMON = 10
 _RANK = {"apply": 0, "doubt": 1, "refuse": 2}
 
 Judged = list[tuple[Edit, Verdict]]
@@ -134,6 +137,9 @@ class CorePipeline:
         def inside(edits: Iterable[Edit]) -> list[Edit]:
             return [e.shift(-start) for e in edits if start <= e.start and e.end <= end]
 
+        # A model that rewrites the sentence may leave «ne» where «sé» was, and the first stage had «sais».
+        heard = [e for e in inside(base.applied) if _as_heard(e) and self._common_word(e.replacement)]
+        judged = [(e, v) for e, v in judged if v.action != "apply" or _as_heard(e) or not any(overlaps(e, h) for h in heard)]
         applied = [edit for edit, verdict in judged if verdict.action == "apply"]
         # What the first stage was sure of and the AI left alone still counts.
         earlier = [e for e in inside(base.applied) if not any(overlaps(e, a) for a in applied)]
@@ -214,12 +220,21 @@ class CorePipeline:
         words = [t.text for t in tokenize(edit.original) if is_word(t.text)]
         return any(not self._known(w) for w in words)
 
+    def _common_word(self, text: str) -> bool:
+        """One word in small letters that people use. A word cut in two or a name is a guess, not a reading."""
+        return text.islower() and " " not in text and self.lexicon.frequency(text) >= COMMON
+
     def _known(self, word: str) -> bool:
         w = bare(word).replace("’", "'")
         if w != word:
             return len(w) <= 2 or bool(self.lexicon.entries(w.lower()) or self.lexicon.entries(w.lower() + "e"))
         forms = {w, w.lower(), w.lower().replace("oe", "œ")}
         return any(self.lexicon.entries(f) for f in forms) or "-" in w and all(self._known(p) for p in w.split("-") if p)
+
+
+def _as_heard(edit: Edit) -> bool:
+    """The correction sounds as it was written, or only its accents change."""
+    return norm(edit.original) == norm(edit.replacement) or same_sound(edit.original, edit.replacement)
 
 
 def _own_words(dictionary: Iterable[str]) -> frozenset[str]:
