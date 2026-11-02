@@ -19,7 +19,8 @@ log = logging.getLogger(__name__)
 
 def build(emit: Callable[[dict], None]) -> tuple[Api, Service]:
     store = Store()
-    if os.environ.get("DYSFR_FAKE"):            # tests of everything around the engine: no Java, no wait
+    # Tests of everything around the engine: no Java, no wait. The packaged program does not carry it.
+    if os.environ.get("DYSFR_FAKE") and not getattr(sys, "frozen", False):
         from dysfr.fakes import FAKE_ADVANCED_TABLE, FakePipeline, FakeProposer
         first, second = FakeProposer(), FakeProposer("llm:FAKE", FAKE_ADVANCED_TABLE)
         pipeline: Pipeline = FakePipeline(first, second)

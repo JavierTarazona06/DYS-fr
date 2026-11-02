@@ -147,7 +147,7 @@ def outside_connections(pids: set[int]) -> set[str]:
 def clean_environment(folder: Path) -> dict[str, str]:
     """No Python, no Java and a throwaway profile: nothing of this machine may help or be touched."""
     windows = os.environ["SystemRoot"]
-    keep = {k: v for k, v in os.environ.items() if not k.upper().startswith(("PYTHON", "JAVA", "DYSFR")) or k == "DYSFR_FAKE"}
+    keep = {k: v for k, v in os.environ.items() if not k.upper().startswith(("PYTHON", "JAVA", "DYSFR"))}
     return {**keep, "PATH": f"{windows}\\System32;{windows}", "LOCALAPPDATA": str(folder), "APPDATA": str(folder),
             "DYSFR_INSTANCE": f"DYS-fr-smoke-{os.getpid()}"}       # not the window the user may have open
 
@@ -169,6 +169,7 @@ def headless(exe: Path, env: dict[str, str]) -> dict[str, object]:
     fixed = [e["replacement"] for e in event["result"]["applied"]]
     assert "suis" in fixed, f"«sui» was not corrected: {event}"
     family = tree(app.pid)
+    assert "java.exe" in family.values(), f"no engine of its own: {family}"
     app.stdin.close()
     assert app.wait(20) == 0, f"exit code {app.returncode}"
     wait_for(lambda: not family.keys() & processes().keys(), 10, f"processes left: {family}")

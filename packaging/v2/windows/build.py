@@ -1,10 +1,11 @@
 """Builds DYS-fr 2 for Windows.
 
-    build.py freeze              dist/v2/DYS-fr/ and its manifest
+    build.py freeze              dist/v2/DYS-fr/ with its engine, and its manifest
     build.py installer --test    dist/v2/DYS-fr-prueba-<version>-Setup.exe, a separate product for tests
     build.py installer           dist/v2/DYS-fr-<version>-Setup.exe
 
-`freeze` needs a Python that has pywebview and PyInstaller. Nothing is installed or downloaded:
+`freeze` needs a Python that has pywebview and PyInstaller, and the engine that
+packaging/v2/engine/build_engine.py leaves in build/v2/engine (or --engine). Nothing is installed or downloaded:
 if build/v2/vendor/MicrosoftEdgeWebview2Setup.exe exists, it travels inside the installer.
 """
 from __future__ import annotations
@@ -66,6 +67,8 @@ def forbidden_in(bundle: Path, modules: list[str]) -> list[str]:
     wanted = {name.lower() for name in FORBIDDEN}
     found = [m for m in modules if m.lower() in wanted]
     for path in bundle.rglob("*"):
+        if path.relative_to(bundle).parts[0] == "engine":       # its own recipe decides what goes in there
+            continue
         first = path.name.split(".")[0].split("-")[0].lower()
         if first in wanted or first == "java":
             found.append(path.relative_to(bundle).as_posix())
@@ -76,7 +79,19 @@ def size(folder: Path) -> int:
     return sum(p.stat().st_size for p in folder.rglob("*") if p.is_file())
 
 
-def freeze() -> None:
+def engine_manifest(engine: Path) -> dict:
+    """Of a whole engine. Its answers are checked apart, with packaging/v2/engine/verify_engine.py."""
+    if not (engine / "manifest.json").is_file():
+        sys.exit(f"There is no engine in {engine}: run packaging/v2/engine/build_engine.py first, or pass --engine.")
+    manifest = json.loads((engine / "manifest.json").read_text(encoding="utf-8"))
+    wrong = [f["path"] for f in manifest["files"] if not (engine / f["path"]).is_file() or (engine / f["path"]).stat().st_size != f["bytes"]]
+    if wrong or not (engine / "jre" / "bin" / "java.exe").is_file():
+        sys.exit(f"The engine in {engine} is not whole: {', '.join(wrong[:5]) or 'no java.exe'}")
+    return manifest
+
+
+def freeze(engine: Path = BUILD / "engine") -> None:
+    java = engine_manifest(engine)["java"]                  # before the long part
     began = time.perf_counter()
     write_version_info()
     shutil.rmtree(BUNDLE, ignore_errors=True)
@@ -86,7 +101,8 @@ def freeze() -> None:
     found = forbidden_in(BUNDLE, modules)
     if found:
         sys.exit(f"The bundle holds what it must not: {', '.join(found[:20])}")
-    manifest = {"version": version(), "python": sys.version.split()[0], "seconds": round(time.perf_counter() - began),
+    shutil.copytree(engine, BUNDLE / "engine")
+    manifest = {"version": version(), "java": {k: java[k] for k in ("vendor", "version", "distributable")}, "python": sys.version.split()[0], "seconds": round(time.perf_counter() - began),
                 "bytes": size(BUNDLE), "modules": modules,
                 "packages": {name: metadata.version(name) for name in ("pywebview", "pythonnet", "PyInstaller")}}
     (BUNDLE / MANIFEST).write_text(json.dumps(manifest, indent=1), encoding="utf-8")
@@ -114,6 +130,10 @@ def write_file_list(bundle: Path) -> None:
 def installer(test: bool = False) -> None:
     if not (BUNDLE / "DYS-fr.exe").is_file():
         sys.exit("Run `build.py freeze` first.")
+    java = json.loads((BUNDLE / MANIFEST).read_text(encoding="utf-8")).get("java", {})
+    if not test and not java.get("distributable"):
+        sys.exit(f"This bundle carries the Java of {java.get('vendor')}, which may not be distributed. Build the engine "
+                 "with Eclipse Temurin 21 (build_engine.py --release) and freeze again, or use --test.")
     began = time.perf_counter()
     write_file_list(BUNDLE)
     name = f"DYS-fr-{'prueba-' if test else ''}{version()}-Setup"
@@ -133,8 +153,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=("freeze", "installer"))
     parser.add_argument("--test", action="store_true", help="a separate product, safe to install and remove")
+    parser.add_argument("--engine", type=Path, default=BUILD / "engine", help="folder left by build_engine.py")
     options = parser.parse_args()
-    installer(options.test) if options.step == "installer" else freeze()
+    installer(options.test) if options.step == "installer" else freeze(options.engine)
 
 
 if __name__ == "__main__":

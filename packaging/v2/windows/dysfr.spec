@@ -9,8 +9,8 @@ a = Analysis(
     pathex=[str(ROOT / "src")],
     datas=[(str(ROOT / "ui"), "ui")],
     hiddenimports=["webview.platforms.edgechromium", "webview.platforms.winforms"],
-    # Everything the application does not use and some dependency would drag along.
-    excludes=["streamlit", "pyarrow", "pandas", "numpy", "spacy", "thinc", "llama_cpp", "ollama",
+    # The stand-in engine, and everything the application does not use and some dependency would drag along.
+    excludes=["dysfr.fakes", "streamlit", "pyarrow", "pandas", "numpy", "spacy", "thinc", "llama_cpp", "ollama",
               "language_tool_python", "bench", "tests", "pytest", "PIL", "cryptography", "tkinter",
               "unittest", "pydoc", "pydoc_data", "test", "setuptools", "pip", "pkg_resources", "lib2to3"],
 )
