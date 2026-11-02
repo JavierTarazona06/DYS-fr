@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from dysfr.app import settings
-from dysfr.app.api import Api, MemoryStore
+from dysfr.app.api import Api
 from dysfr.app.settings import Store
 from dysfr.contracts import DEFAULT_SETTINGS
 
@@ -34,11 +34,6 @@ def test_what_is_chosen_survives_a_restart(tmp_path):
     assert again.settings_get() == {**DEFAULT_SETTINGS, "theme": "sombre", "font_size": 26}
     assert again.dictionary_list() == ["Naël"]
     assert again.dictionary_remove("naël") == [] and Store(folder).words == []
-
-
-def test_it_can_take_the_place_of_the_memory_store(tmp_path):
-    names = lambda thing: {n for n in dir(thing) if not n.startswith("_")}  # noqa: E731
-    assert names(MemoryStore()) == names(Store(tmp_path))
 
 
 @pytest.mark.parametrize("damaged", [b"", b"{", b'{"theme": "som', b"[1, 2]", b"null", b"\x00\xff\xfe\x00", b'"creme"'])

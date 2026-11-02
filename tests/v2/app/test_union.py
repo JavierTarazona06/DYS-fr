@@ -44,6 +44,15 @@ class App:
             if result and result["request_id"] == request["request_id"]:
                 return apply(result), result
 
+    def call(self, name: str, *args):
+        self.sent += 1
+        self.process.stdin.write(json.dumps({"id": self.sent, "call": name, "args": args}) + "\n")
+        self.process.stdin.flush()
+        while True:
+            message = self.lines.get(timeout=60)
+            if message.get("id") == self.sent:
+                return message["value"]
+
     def close(self) -> int:
         self.process.stdin.close()
         return self.process.wait(20)
@@ -78,6 +87,27 @@ def test_corrects_with_the_shared_engine(tmp_path):
     finally:
         assert app.close() == 0
     assert dev_lt.alive()                               # borrowed: closing leaves it running
+
+
+@needs_engine
+@pytest.mark.lt
+def test_a_word_of_the_dictionary_is_respected_also_after_closing(tmp_path):
+    dev_lt.start()
+    app = App(tmp_path, DYSFR_LT_URL=dev_lt.URL)
+    try:
+        assert app.correct("Il mange une pome.")[0] == "Il mange une pomme."
+        app.call("dictionary_add", "pome")
+        assert app.correct("Il mange une pome.")[0] == "Il mange une pome."
+        app.call("settings_set", {"level": "fidele"})
+    finally:
+        assert app.close() == 0
+    again = App(tmp_path, DYSFR_LT_URL=dev_lt.URL)
+    try:
+        assert again.call("dictionary_list") == ["pome"] and again.call("settings_get")["level"] == "fidele"
+        assert again.correct("Il mange une Pome, jamai deux.")[0] == "Il mange une Pome, jamais deux."
+    finally:
+        assert again.close() == 0
+    assert {p.name for p in tmp_path.iterdir()} == {"settings.json", "dictionary.txt"}
 
 
 def test_without_its_engine_the_text_comes_back_untouched(tmp_path):

@@ -17,6 +17,8 @@ from dysfr.platform.instance import SingleInstance, bring_to_front
 log = logging.getLogger(__name__)
 TITLE = "DYS-fr"
 SIZE = (1100, 760)
+# --paper of each theme in ui/styles/comfort.css: what shows until the page is painted.
+BACKGROUNDS = {"creme": "#FBF5E6", "clair": "#F3F5F8", "sombre": "#1B1E23", "contraste": "#000000"}
 # WebView2 is a whole Edge: left alone, it calls Microsoft a few seconds after opening. Without name
 # resolution it cannot reach anything, whatever a future version of Edge decides to do.
 OFFLINE = ("--disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync "
@@ -142,11 +144,12 @@ def open_window() -> int:
         return 1
     webview.settings["ALLOW_FILE_URLS"] = False
     api, service = build(host.emit)
+    theme = api.settings_get()["theme"]
     screen = webview.screens[0]
     width, height = fit(SIZE, (screen.width, screen.height))
     host.window = window = webview.create_window(
-        TITLE, str(ui_folder() / "index.html"), js_api=api, width=width, height=height, min_size=(480, 480),
-        text_select=True, zoomable=True, background_color="#FBF5E6")
+        TITLE, f"{ui_folder() / 'index.html'}?theme={theme}", js_api=api, width=width, height=height, min_size=(480, 480),
+        text_select=True, zoomable=True, background_color=BACKGROUNDS[theme])
     window.events.shown += host.shown
     window.events.loaded += service.start
     window.events.closing += instance.release       # first: whoever opens DYS-fr now gets a new window

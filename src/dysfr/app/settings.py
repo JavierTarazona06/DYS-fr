@@ -1,4 +1,4 @@
-"""Settings and personal dictionary on disk, with the interface of MemoryStore.
+"""Settings and personal dictionary on disk.
 
 settings.json and dictionary.txt, inside data_folder(). Only preferences and the single words the person asked
 to keep: never a text. The uninstaller deletes these two names when asked to forget everything.

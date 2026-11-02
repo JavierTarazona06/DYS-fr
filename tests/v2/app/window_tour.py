@@ -17,6 +17,7 @@ from dysfr.app import window  # noqa: E402
 from dysfr.platform.job import tie_children  # noqa: E402
 
 seen = {}
+PEEK = "--peek" in sys.argv         # only look at what the window remembers
 
 
 def until(expression, seconds=20):
@@ -60,6 +61,9 @@ def tour():
         webview.windows[0].events.loaded.wait(20)
         until("document.documentElement.dataset.ready")
         seen["ready_s"] = round(time.perf_counter() - began, 2)
+        seen["theme"] = js("[document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, location.search]")
+        if PEEK:
+            return
         seen["painted_ms"] = until("performance.getEntriesByName('first-contentful-paint')[0]?.startTime")
         # An emoji before every word: the positions only match if the bridge converts them.
         write("👋 Je sui contant. 👋👋 Il fait bau.")
@@ -75,6 +79,7 @@ def tour():
         seen["after_cancel"] = [js(SHOWN), js(STATUS)]
         js("document.getElementById('correct').click()")
         until(f"{SHOWN} === 'Une pomme rouge.'")
+        js("window.pywebview.api.settings_set({theme: 'sombre'})")
         seen["size"] = [webview.windows[0].width, webview.windows[0].height]
         # A second start while this one is open must bring it back and end by itself.
         user = ctypes.WinDLL("user32")

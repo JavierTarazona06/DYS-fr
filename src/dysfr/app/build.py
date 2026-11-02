@@ -8,8 +8,9 @@ import zipfile
 from pathlib import Path
 from typing import Callable
 
-from dysfr.app.api import Api, MemoryStore
+from dysfr.app.api import Api
 from dysfr.app.service import Service
+from dysfr.app.settings import Store
 from dysfr.contracts import EngineError, Pipeline, Proposer
 from dysfr.core.reasons import explain
 
@@ -17,7 +18,7 @@ log = logging.getLogger(__name__)
 
 
 def build(emit: Callable[[dict], None]) -> tuple[Api, Service]:
-    store = MemoryStore()
+    store = Store()
     if os.environ.get("DYSFR_FAKE"):            # tests of everything around the engine: no Java, no wait
         from dysfr.fakes import FAKE_ADVANCED_TABLE, FakePipeline, FakeProposer
         first, second = FakeProposer(), FakeProposer("llm:FAKE", FAKE_ADVANCED_TABLE)
