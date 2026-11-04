@@ -1,0 +1,1 @@
+{"setup_MiB": 94.2, "install_s": 18.3, "installed_MiB": 155.2, "first_result_s": 14.28, "window_s": 1.4, "ready_s": 2.54, "window_first_result_s": 11.41, "processes": 9, "upgrade_s": 12.3, "uninstall_s": 2.5, "note": "measured while the test of the frozen program ran at the same time; Java of Oracle, test build only"}

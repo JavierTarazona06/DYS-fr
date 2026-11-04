@@ -10,11 +10,14 @@ from pathlib import Path
 
 import pytest
 
+from bench.perf import smoke
 from dysfr.app import build
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import dev_lt  # noqa: E402
+
+tree = smoke.tree
 
 needs_engine = pytest.mark.skipif(not (dev_lt.ASSETS / "languagetool").is_dir() or not dev_lt.JAVA.is_file(),
                                   reason="no Java or LanguageTool")
@@ -68,10 +71,8 @@ def apply(result: dict) -> str:
 
 
 def java_children(pid: int) -> list[int]:
-    out = subprocess.run(["powershell.exe", "-NoProfile", "-Command",
-                          f"(Get-CimInstance Win32_Process -Filter \"ParentProcessId={pid} AND Name='java.exe'\").ProcessId"],
-                         capture_output=True, text=True).stdout
-    return [int(x) for x in out.split()]
+    """At any depth: the python.exe of a virtual environment starts the real one."""
+    return [child for child, name in tree(pid).items() if name == "java.exe"]
 
 
 @needs_engine

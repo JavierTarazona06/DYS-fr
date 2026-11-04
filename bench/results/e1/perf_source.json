@@ -1,0 +1,116 @@
+{
+ "app": "source",
+ "machine": {
+  "system": "Windows-10-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "threads": 16,
+  "ram_gb": 15.4,
+  "free_ram_gb": 3.7
+ },
+ "start": {
+  "first_result_s": 11.33,
+  "status": "corrected"
+ },
+ "latency": {
+  "frase": {
+   "n": 60,
+   "words": 10,
+   "p50_ms": 117,
+   "p95_ms": 254,
+   "max_ms": 477,
+   "failed": 0
+  },
+  "parrafo": {
+   "n": 12,
+   "words": 114,
+   "p50_ms": 491,
+   "p95_ms": 923,
+   "max_ms": 923,
+   "failed": 0
+  },
+  "pagina": {
+   "n": 12,
+   "words": 345,
+   "p50_ms": 948,
+   "p95_ms": 1588,
+   "max_ms": 1588,
+   "failed": 0
+  }
+ },
+ "memory_mb": {
+  "peak_resident": 501,
+  "peak_private": 543,
+  "end_resident": 464,
+  "end_private": 492,
+  "end_by_process": [
+   [
+    "java.exe",
+    407,
+    453
+   ],
+   [
+    "python.exe",
+    46,
+    38
+   ],
+   [
+    "conhost.exe",
+    7,
+    1
+   ],
+   [
+    "python.exe",
+    4,
+    1
+   ]
+  ]
+ },
+ "processes_left": 0,
+ "goals": [
+  {
+   "goal": "Ventana lista para escribir",
+   "value": null,
+   "unit": "s",
+   "limit": 3,
+   "target": 1.5,
+   "ok": null,
+   "target_met": null
+  },
+  {
+   "goal": "1–2 frases en caliente, p95",
+   "value": 254,
+   "unit": "ms",
+   "limit": 1000,
+   "target": 400,
+   "ok": true,
+   "target_met": true
+  },
+  {
+   "goal": "Página de ~300 palabras, mediana",
+   "value": 948,
+   "unit": "ms",
+   "limit": 2000,
+   "target": 1000,
+   "ok": true,
+   "target_met": true
+  },
+  {
+   "goal": "De abrir a la primera corrección",
+   "value": 11.33,
+   "unit": "s",
+   "limit": 12,
+   "target": 6,
+   "ok": true,
+   "target_met": false
+  },
+  {
+   "goal": "Procesos vivos al cerrar",
+   "value": 0,
+   "unit": "",
+   "limit": 0,
+   "target": 0,
+   "ok": true,
+   "target_met": true
+  }
+ ]
+}
