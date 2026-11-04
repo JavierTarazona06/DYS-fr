@@ -7,7 +7,7 @@ two rules known to do harm.
 from __future__ import annotations
 
 import unicodedata
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from dysfr.contracts import Edit, Lexicon
 from dysfr.core.align import kind_of as likely_kind
@@ -43,14 +43,18 @@ _HOMOPHONES = {"CAT_HOMONYMES_PARONYMES", "CAT_TOURS_CRITIQUES"}
 _SPELLING = {"TYPOS", "MULTITOKEN_SPELLING", "CASING", "CAT_MAJUSCULES", "CAT_MARQUES_DE_COMMERCE", "MISC"}
 
 
-def to_edits(text: str, matches: Iterable[Match], lexicon: Lexicon, order: str = "sound") -> list[Edit]:
-    """Edits over `text`, in codepoints. `order` is "sound" or "lt" (LanguageTool's own ranking)."""
+def to_edits(text: str, matches: Iterable[Match], lexicon: Lexicon, order: str = "sound",
+             heard: Callable[[str], Sequence[str]] = lambda word: ()) -> list[Edit]:
+    """Edits over `text`, in codepoints. `order` is "sound" or "lt" (LanguageTool's own ranking).
+
+    `heard` gives, for a word that does not exist, words that sound like it (`heard.Heard.like`).
+    """
     usable = [m for m in matches if _is_correction(m)]
     at = codepoints(text) if usable else []
     spans = [(at[m["offset"]], at[m["offset"] + m["length"]], m) for m in usable]
     out: list[Edit] = []
     for start, end, match in _without_contradictions(text, spans):
-        out += _offers(text, start, end, match, lexicon, order)
+        out += _offers(text, start, end, match, lexicon, order, heard)
     return out
 
 
@@ -100,14 +104,20 @@ def _without_contradictions(text: str, spans: Sequence[tuple[int, int, Match]]) 
             if m["rule"]["id"] not in _A_ACCENT_RULES or next_word(end) not in participles]
 
 
-def _offers(text: str, start: int, end: int, match: Match, lexicon: Lexicon, order: str) -> list[Edit]:
+def _offers(text: str, start: int, end: int, match: Match, lexicon: Lexicon, order: str,
+            heard: Callable[[str], Sequence[str]]) -> list[Edit]:
     """One edit per stretch that really changes: «Je sui» → «Je suis» only touches «sui».
 
     Suggestions that touch other words («mon habitude» / «mes habitudes») become a second offer with
     less confidence, so the card of the first one does not mark words that stay the same.
     """
     original, rule = text[start:end], match["rule"]
-    options = [w for w in dict.fromkeys(r["value"] for r in match["replacements"]) if w != original and not _stray_letter(original, w)]
+    offered = [r["value"] for r in match["replacements"]]
+    if has_unknown_word(original, lexicon):
+        # Only to fill a gap, except when just the apostrophe is missing: for «quil» it offers «quille», not «qu'il».
+        gap = not any(same_sound(original, w) for w in offered)
+        offered += [w for w in heard(original) if gap or w.replace("'", "") == original]
+    options = [w for w in dict.fromkeys(offered) if w != original and not _stray_letter(original, w)]
     options = ranked(original, options, lexicon, order)[:SUGGESTIONS]
     windows: dict[tuple[int, int], list[str]] = {}
     for option in options:

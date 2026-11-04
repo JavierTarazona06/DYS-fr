@@ -7,6 +7,7 @@ from typing import Any, Protocol, Sequence
 from dysfr.contracts import Edit, Lexicon
 from dysfr.core.protect import is_protected
 
+from .heard import Heard
 from .matches import composed, to_edits
 
 
@@ -27,18 +28,19 @@ class LTProposer:
             from .lexicon import load
             lexicon = load()
         self.server, self.lexicon, self.order = server, lexicon, order
+        self._heard = Heard(lexicon).like
 
     def prepare(self) -> None:
         self.server.start()
 
     def propose(self, passage: str, protected: Sequence[tuple[int, int]]) -> list[Edit]:
         if unicodedata.is_normalized("NFC", passage):
-            edits = to_edits(passage, self.server.check(passage), self.lexicon, self.order)
+            edits = to_edits(passage, self.server.check(passage), self.lexicon, self.order, self._heard)
         else:
             text, origin = composed(passage)
             edits = [Edit.make(passage, origin[e.start], origin[e.end], e.replacement, kind=e.kind, source=e.source,
                                confidence=e.confidence, alternatives=e.alternatives)
-                     for e in to_edits(text, self.server.check(text), self.lexicon, self.order)]
+                     for e in to_edits(text, self.server.check(text), self.lexicon, self.order, self._heard)]
         return [e for e in edits if not is_protected(e.start, e.end, protected)]
 
     def close(self) -> None:
