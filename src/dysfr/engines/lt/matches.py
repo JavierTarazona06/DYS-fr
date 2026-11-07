@@ -114,9 +114,9 @@ def _offers(text: str, start: int, end: int, match: Match, lexicon: Lexicon, ord
     original, rule = text[start:end], match["rule"]
     offered = [r["value"] for r in match["replacements"]]
     if has_unknown_word(original, lexicon):
-        # Only to fill a gap, except when just the apostrophe is missing: for «quil» it offers «quille», not «qu'il».
+        # Only to fill a gap, except «quil», for which it offers «quille». Not every apostrophe: «dor» is «dort», not «d'or».
         gap = not any(same_sound(original, w) for w in offered)
-        offered += [w for w in heard(original) if gap or w.replace("'", "") == original]
+        offered += [w for w in heard(original) if gap or w.lower().startswith("qu'") and w.replace("'", "") == original]
     options = [w for w in dict.fromkeys(offered) if w != original and not _stray_letter(original, w)]
     options = ranked(original, options, lexicon, order)[:SUGGESTIONS]
     windows: dict[tuple[int, int], list[str]] = {}

@@ -8,7 +8,7 @@ from dysfr.engines.lt.matches import to_edits
 
 KNOWN = {"faisait": (13, "V ind impa 3 s"), "content": (12, "J m s"), "hôpital": (11, "N m s"), "au": (18, "D m s"),
          "il": (20, "R pers suj 3 m s"), "et": (20, "C coor"), "ai": (17, "V avoir ind pres 1 s"), "ou": (18, "C coor"),
-         "était": (18, "V etre ind impa 3 s"), "quille": (9, "N f s"), "phare": (3, "N m s"), "froid": (12, "J m s")}
+         "était": (18, "V etre ind impa 3 s"), "quille": (9, "N f s"), "phare": (3, "N m s"), "or": (14, "N m s"), "dort": (11, "V ind pres 3 s"), "froid": (12, "J m s")}
 
 
 class Words:
@@ -51,5 +51,6 @@ def test_it_fills_a_gap_and_adds_nothing_when_a_word_already_sounds_the_same():
     assert offers("froi", "froid", "roi") == {"froid", "roi"}
 
 
-def test_a_missing_apostrophe_is_always_offered():
+def test_que_without_its_apostrophe_is_always_offered_and_other_elisions_are_not():
     assert offers("quil", "quille") == {"quille", "qu'il"}
+    assert offers("dor", "dort") == {"dort"}
