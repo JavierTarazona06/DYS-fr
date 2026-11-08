@@ -93,6 +93,8 @@ def _keys(word: str, strict: bool) -> frozenset[str]:
         found.add(key(word[: ending.start()] + "mã", strict))
     if len(word) > 4 and word.lower().endswith("es"):        # «les» is heard, the end of «choses» is not
         found.add(key(word[:-1], strict))
+    if "fais" in word.lower():                                # «faisait», «faisons»: the «ai» sounds like «fesait»
+        found.add(key(re.sub(r"fais(?=[aeiou])", "fes", word.lower()), strict))
     if re.fullmatch(r"[^aeiouyéèê]+ent", word.lower()):       # «sent», «lent»: the only vowel is not a mute ending
         found.add(key(word[:-1], strict))
     return frozenset(found - {""})

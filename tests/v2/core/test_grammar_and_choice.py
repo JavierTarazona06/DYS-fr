@@ -65,10 +65,11 @@ def test_suggestions_are_neither_lost_nor_repeated():
     assert sorted(options) == ["foi", "froid", "roi"]
 
 
-@pytest.mark.parametrize("a, b", [("sent", "s'en"), ("mets", "met"), ("quand", "kan"), ("eau", "au")])
+@pytest.mark.parametrize("a, b", [("sent", "s'en"), ("mets", "met"), ("quand", "kan"), ("eau", "au"), ("fesait", "faisait"), ("fesons", "faisons")])
 def test_same_sound(a, b):
     assert same_sound(a, b)
 
 
 def test_different_sound():
+    assert not same_sound("fessait", "faisait")
     assert not same_sound("poisson", "poison") and not close_sound("chat", "maison")

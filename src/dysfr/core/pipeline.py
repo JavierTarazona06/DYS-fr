@@ -142,7 +142,13 @@ class CorePipeline:
         judged = [(e, v) for e, v in judged if v.action != "apply" or _as_heard(e) or not any(overlaps(e, h) for h in heard)]
         applied = [edit for edit, verdict in judged if verdict.action == "apply"]
         # What the first stage was sure of and the AI left alone still counts.
-        earlier = [e for e in inside(base.applied) if not any(overlaps(e, a) for a in applied)]
+        kept = inside(base.applied)
+        # «grand pere» → «grand-père» already did what «pere» → «père» does, and more.
+        for wide in kept:
+            inner = [a for a in applied if overlaps(wide, a)]
+            if _covers(wide, inner):
+                applied = [a for a in applied if a not in inner]
+        earlier = [e for e in kept if not any(overlaps(e, a) for a in applied)]
         both = self._judge(sentence, in_order([*applied, *earlier]))
         settled = [edit for edit, _ in both]
         for edit, verdict in [*judged, *((e, Verdict("doubt", e.reason)) for e in inside(base.doubtful))]:
@@ -235,6 +241,13 @@ class CorePipeline:
 def _as_heard(edit: Edit) -> bool:
     """The correction sounds as it was written, or only its accents change."""
     return norm(edit.original) == norm(edit.replacement) or same_sound(edit.original, edit.replacement)
+
+
+def _covers(wide: Edit, inner: Sequence[Edit]) -> bool:
+    """The wider edit already leaves the letters that the narrower ones propose, and joins or cuts as well."""
+    if not inner or any(e.start < wide.start or wide.end < e.end or e.replacement == wide.replacement for e in inner):
+        return False
+    return norm(render(wide.original, [e.shift(-wide.start) for e in inner])) == norm(wide.replacement)
 
 
 def _own_words(dictionary: Iterable[str]) -> frozenset[str]:

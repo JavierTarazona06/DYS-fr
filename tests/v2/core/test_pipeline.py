@@ -155,6 +155,15 @@ def test_the_ai_does_not_undo_a_common_word_that_sounds_as_written(wrong, first,
     assert [e.replacement for e in better.applied] == [stays]
 
 
+def test_the_ai_does_not_undo_a_hyphen_by_mending_one_accent():
+    text = "Mon grand pere dort"
+    first, ai = Script({text: [(4, 14, "grand-père", (), 0.9)]}), Script({text: [(10, 14, "père", (), 0.9)]})
+    p = CorePipeline(first, FakeLexicon(), ai, lambda t, edits, *_: [Verdict("apply")] * len(edits))
+    base = p.base("r", 1, text)
+    better = p.advanced(base, (0, len(text))) or base
+    assert render(text, better.applied) == "Mon grand-père dort"
+
+
 def test_a_failure_of_the_ai_keeps_the_base():
     p = pipeline(second=FakeProposer("llm:FAKE", fail=True))
     assert p.advanced(p.base("r", 1, "Il fait bau."), (0, 12)) is None

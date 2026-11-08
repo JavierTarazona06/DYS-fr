@@ -191,6 +191,8 @@ class _Page:
 
     def _signs(self, o: str, r: str, before: str, after: str) -> tuple[str, str]:
         """Blanks and punctuation, with no word involved."""
+        if is_atomic(before) or is_atomic(after):
+            return REFUSE, "protected"               # «la capitale est ______ .»
         if before[-1:].isdigit() and after[:1].isdigit() or after[:1].isdigit() and (o + r).strip():
             return REFUSE, "figure"
         if not set(o) | set(r) <= _PLAIN | set("?!()"):
@@ -275,6 +277,8 @@ class _Page:
             if no == "personne" and kin:
                 return EVIDENCE, "agreement"
             return (DOUBT if alike else REFUSE), "negation"
+        if nr in NEGATION and not alike and not (len(no) >= 4 and near(no, nr, 1)):
+            return DOUBT, "negation"                 # «je sé pas» → «je ne pas»
         if (not kin or b.n in _GRAMMAR_WORDS) and _slip(a, b, alike):
             return LIKELY, "spelling"
         if a.known:
@@ -362,6 +366,9 @@ class _Page:
             return REFUSE, "negation"
         if olds & _CLITICS - news and not alike:
             return REFUSE, "removes_word"
+        lost = [t for t in a if self.view[t].chosen and norm(t) not in news and not any(same_sound(t, w) for w in b)]
+        if lost and not alike:                       # «alon a» → «allons», «des» → «de l'»
+            return (DOUBT, "heard_number") if self.view[lost[0]].determiner and len(b) >= len(a) else (REFUSE, "removes_word")
         if real:
             return (EVIDENCE if alike or near(no, nr, 1) else DOUBT), "segmentation"
         if alike:

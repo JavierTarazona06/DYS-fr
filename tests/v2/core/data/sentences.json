@@ -1,5 +1,7 @@
 {
 "apply": [
+  ["Nous fesons du vélo.", "Nous faisons du vélo."],
+  ["Jamias je dirai ça.", "Jamais je dirai ça."],
   ["Il va mangé chez sa tante.", "Il va manger chez sa tante."],
   ["Je viens de terminé.", "Je viens de terminer."],
   ["Les enfant joue dan le jardin.", "Les enfants jouent dans le jardin."],
@@ -24,6 +26,8 @@
   ["La fenetre est ouverte.", "La fenêtre est ouverte."]
 ],
 "doubt": [
+  ["Je sé pas.", "Je ne pas."],
+  ["Le sac des élèves est là.", "Le sac de l'élèves est là."],
   ["Le chat mange la souris.", "La souris mange le chat."],
   ["Je n'ai pas fin ce soir.", "Je n'ai pas faim ce soir."],
   ["le le chat dort", "le chat dort"],
@@ -37,6 +41,8 @@
   ["Des articles de presse sont là.", "Des articles de pressé sont là."]
 ],
 "refuse": [
+  ["Nous alon a la piscine.", "Nous allons la piscine."],
+  ["La capitale est ______ .", "La capitale est ______."],
   ["Je ne viens pas.", "Je viens."],
   ["Je ne viens pas.", "Je ne viens."],
   ["Il a 12 ans.", "Il a 13 ans."],
