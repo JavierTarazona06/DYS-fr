@@ -1,59 +1,43 @@
 # AGENTS.md
 
 ## What this repo is
-DYS-fr is an offline French text corrector for dyslexic readers: a Streamlit UI over LanguageTool, spaCy and an optional local LLM, shipped as a self-installing Windows launcher.
-
-## Version 2 in progress (branch `v2`)
-Version 2 replaces the Streamlit app with a desktop window (`pywebview`), a French-only LanguageTool and an optional `llama-server`. The rest of this file describes 0.1 until its code is retired.
-- New code lives in `src/dysfr/` (package `dysfr`), `ui/`, `packaging/v2/`, `bench/` and `tests/v2/`. Everything hangs from `src/dysfr/contracts.py`, mirrored in `ui/contracts.js`; the canonical examples are in `contracts/fixtures/`.
-- `src/dysfr/core/` and `contracts.py` import only the standard library. The engine returns `Edit`s, never strings; the corrected text is always `render(text, edits)`.
-- Python counts codepoints and JavaScript counts UTF-16 units. Only the bridge converts between them.
-- Test: `python -m pytest tests/v2 -q` and `node --test`. `pyproject.toml` sets the import path: never `pip install -e` into the shared `.venv`.
-- Work in a worktree on branch `w/<agent>`; `v2` stays checked out nowhere, because `board.py land` pushes to it. Heavy assets are read from `DYSFR_ASSETS` (`resources/` in the main copy), read-only.
-- Never start Java through the `java` on the `PATH`: it leaves orphan processes. Use the real `java.exe`.
-
-## Tooling
-- Python 3.11 in a repo-root `.venv`. `pyproject.toml` covers version 2 only; 0.1 dependencies are pinned across layered requirements files:
-  - `requirements-base.txt` — app runtime (Streamlit, spaCy, LanguageTool client)
-  - `requirements-hybrid.txt` — base + local LLM (`llama_cpp_python`, `ollama`)
-  - `requirements-dev.txt` — hybrid + pytest
-  - `requirements-build.txt` — PyInstaller, build only
-- LanguageTool needs a Java 17+ runtime; spaCy needs `fr_core_news_md`. Both are fetched by the helpers in `scripts/`.
-- No linter, formatter, typechecker or CI is configured. Don't introduce one as a side effect of another change.
+DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` window over a Python core and a French-only LanguageTool, shipped as a per-user Windows installer. Version 0.1 (Streamlit, spaCy, Mistral) is the tag `v1-final`; any of its code still outside the layout below is being retired (task E3). Do not build on it.
 
 ## Commands
-- Run: `python runner.py` — starts the LanguageTool server, then Streamlit on http://localhost:8501
-- Test: `pytest tests/ -v -s` — per-file and per-case targets in [docs/Running_Tests.md](docs/Running_Tests.md)
-- Setup: [docs/installation.md](docs/installation.md)
-- Windows build: [docs/windows_distribution.md](docs/windows_distribution.md) — `build.ps1 -Channel installer` is the client artifact; `-Channel portable` is the legacy downloader. Use the documented invocation; don't invent flags
-- Release steps: [docs/windows_release_checklist.md](docs/windows_release_checklist.md)
+- Run: `$env:PYTHONPATH="src"; python -m dysfr` (`--headless`: JSON lines on stdin and stdout)
+- Python tests: `python -m pytest tests/v2 -q`; without the slow ones, add `-m "not slow"`
+- JavaScript tests: `node --test`; the tours with a real Edge: `node tests/v2/ui/<name>.browser.mjs`
+- Fast gate, under 45 s: `python tools/gate_fast.py`
+- Quality of the corrections: `python -m bench --pipeline dysfr.app.build:ready`
+- Everything else (set up, package, release): [docs/development.md](docs/development.md)
 
 ## Layout
-- `src/improvers/` — correction engines (`lt_improver`, `llm_improver`, `ollama_improver`) behind `base.Improver`
-- `src/guardrails/` — entity masking, and the final gate every correction passes (`policy.py`)
-- `src/qa/` — QA corpus, metrics and runner; excluded from the packaged build
-- `src/runtime/` — launcher, single-instance manager, LanguageTool process supervision (used by the packaged build)
-- `src/ui/` — Streamlit layout; all user-facing French strings live in `content.py`
-- `packaging/windows/` — PyInstaller spec, component packager, C bootstrap, Inno Setup script
-- `resources/` — downloaded assets (LanguageTool jar, spaCy model, GGUF). Never commit them.
-- `app.py` is the Streamlit entrypoint; `preapp.py` is an earlier POC, not the app.
+- `src/dysfr/contracts.py`: the types everything hangs from, mirrored in `ui/contracts.js`; canonical examples in `contracts/fixtures/`
+- `src/dysfr/core/`: pure text logic. `guards.py` decides, `pipeline.py` orders the steps, `reasons.py` explains
+- `src/dysfr/engines/lt/`: LanguageTool as a `Proposer`, and the French lexicon
+- `src/dysfr/app/`: window, service, settings, bridge API; `build.py` puts the pieces together
+- `src/dysfr/platform/`: Windows only (job object, single instance)
+- `ui/`: HTML, CSS and ES modules. No dependencies, no bundler
+- `bench/`: corpus and measures; `packaging/v2/`: engine, program and installer
+- `resources/`: downloaded assets. Never commit them
 
 ## Rules that matter
-- **Read [docs/business-rules.md](docs/business-rules.md) before changing correction behaviour.**
-  It catalogues all 71 documented rules against their real implementation status. Open
-  defects and pending decisions are in [docs/TODO.md](docs/TODO.md). The conception
-  documents in `docs/archive/` are historical intent, not requirements.
-- **No new information.** A correction may fix orthography, accents, punctuation and segmentation; it must never add entities, numbers, dates or paraphrase, nor drop a word the user wrote. Two layers enforce it: per-replacement guards on LanguageTool suggestions (`src/improvers/lt_improver.py`), and the final gate `should_accept_correction` (`src/guardrails/policy.py`), which all three improvers call. When a hybrid-mode output fails, the improver falls back to light mode's correction.
-- **Measure guard changes, in both directions.** A guard that blocks an invention usually also refuses a legitimate fix somewhere. Run `python -m src.qa.runner` (needs LanguageTool) before and after, and check that H3 stays 0; the corpus has caught what review missed.
-- `LT_DEBUG_FILTER=1` traces every filtering decision. It is off by default because the trace quotes the user's text, and the packaged build logs stdout to disk.
-- The runtime must work fully offline once assets are installed, and the correction path never touches the network. The one deliberate exception is the in-app model download (`src/services/model_downloader.py`), which is a user-initiated UI action; do not "fix" it back out.
-- User-facing text is French. Add new strings to `src/ui/content.py`.
-- `config.yaml` selects the engine (`improver: lt | hybrid`) and holds paths and ports. Read it instead of hardcoding.
+- **No new information.** A correction fixes the form; it never adds a word, deletes one, or changes figures, names, negation or who does what. The engine returns `Edit`s, `judge_all` says apply, doubt or refuse, and the corrected text is always `render(text, edits)`. Never build it another way.
+- **Read [docs/business-rules.md](docs/business-rules.md) before changing what is corrected**, and update its row when the change is in.
+- **Measure in both directions.** Run the bench before and after: `limpio` must stay at 0 changed texts, `trampas` at 0 applied, and no file may get worse. Do not tune with `test`. Do not open `bench/cases/reservado/`: whoever has seen it can no longer be examined with it ([ADR-003](docs/adr/ADR-003-P3.md)).
+- **The text of the person is never written**: not in logs, not in settings, not in an exception message that reaches a log.
+- **No network.** Only `127.0.0.1`. WebView2 is kept offline by `OFFLINE` in `app/window.py`; do not remove it.
+- `core/` and `contracts.py` import only the standard library. The gate checks it.
+- Python counts codepoints and JavaScript UTF-16 units. Only `ui/bridge.js` converts.
+- What the person reads is French, in short sentences without grammar terms. A new reason in the guard needs its sentence in `core/reasons.py`; a test fails otherwise.
+- Never start the `java` of the `PATH`: it leaves orphan processes. Use the real `java.exe` (`DYSFR_JAVA`).
 
-## Navigation
-If a subdirectory gains its own `AGENTS.md`, read it before working there.
+## Environment
+- Python 3.11 or 3.12. `pyproject.toml` sets the import path for the tests: never `pip install -e` into a shared `.venv`.
+- `DYSFR_ASSETS` (default `resources/`), `DYSFR_JAVA`, `DYSFR_LT_URL` (borrow a running LanguageTool), `DYSFR_DATA` (settings folder), `DYSFR_FAKE=1` (no engine), `DYSFR_DEBUG=1` (developer tools).
+- From source, settings go to `build/v2/data`, never to those of the installed program.
+- No linter, formatter, type checker or CI is configured. Don't introduce one as a side effect of another change.
 
 ## Skills
-- `accessibility` — the UI exists for dyslexia accessibility; use it when touching `src/ui/`
-- `adr-drafting` — record architectural decisions as ADRs under `docs/`
-- `documentation`, `python-code-quality` — available externally, not repo-local
+- `accessibility`: use it when touching `ui/`
+- `adr-drafting`: record architectural decisions in `docs/adr/`

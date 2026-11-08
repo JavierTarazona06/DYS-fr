@@ -1,81 +1,60 @@
 # DYS-fr
-Offline French text improver tailored for dyslexia (DYS). Built with Streamlit, LanguageTool and spaCy, it applies safe corrections (orthography, punctuation, segmentation). Ships as a packaged Windows installer that works with no internet connection.
 
-This project delivers an offline text correction and simplification tool designed specifically for French texts and optimized for people with dyslexia (DYS).
+DYS-fr corrects French text for people with dyslexia. It is a Windows program that works without Internet: the text never leaves the computer.
 
-> **Status.** Items marked 🚧 are specified and planned but **not implemented yet**.
-> [docs/completion-plan.md](docs/completion-plan.md) is the plan to close them;
-> [docs/business-rules.md](docs/business-rules.md) records the implementation status of
-> every documented rule, one by one.
+It fixes the form (spelling, accents, agreements, words cut or joined in the wrong place) and never the content. It does not add a word, delete one, or touch a figure, a date, a link or a name. When it is not sure, it asks.
 
-# Key features:
+> **Status.** Version 2 is being finished on the branch `v2`. There is no public installer yet: see [docs/TODO.md](docs/TODO.md). Version 0.1 (Streamlit) is the tag `v1-final`.
 
-- Accessible UI (Streamlit): adjustable font size, line spacing and a distraction-free focus mode, saved per user; 🚧 dyslexia-friendly fonts (Lexend, Atkinson Hyperlegible, OpenDyslexic) and 🚧 high-contrast mode.
+## For the person who writes
 
-- Correction engine (DYS-safe): based on LanguageTool, with an optional local LLM (hybrid mode). Every correction passes a final set of checks ("guardrails") before it reaches the user: no new entities, proper nouns, numbers or dates, no invented words, no word the user wrote dropped or swapped, and at most 12% new content words. If a hybrid-mode rewrite fails them, the user gets the rule-based correction instead. Only safe corrections are applied (orthography, accents, punctuation, word segmentation; 🚧 splitting long sentences). Hunspell is listed in the design documents but is not part of the current engine.
+[**Guide DYS-fr.pdf**](docs/guide/Guide%20DYS-fr.pdf): install, write, correct and copy, in four steps and three pages, in French.
 
-- Quality assurance: a corpus of 30 French texts with simulated dyslexic errors, measuring illegal additions, error reduction, sentence length and readability on every run. In light mode it currently records 0 illegal additions and an 87% error reduction on the fixed corpus; readability does not yet improve, since that needs sentence splitting. Validation with end users is a separate, non-engineering task.
+- **Correct**: the corrected text appears next to the original. A solid line marks what was changed; a dotted line and a «?» mark what DYS-fr is not sure about.
+- **Choose**: clicking a marked word explains the change in one short sentence, and offers other words or keeping your own.
+- **Remember**: «Ne plus jamais corriger» keeps a word, such as a first name, in a personal dictionary.
+- **Listen** to the corrected text with a French voice of Windows, and **copy** it.
+- **Read comfortably**: four colour themes, one of them high contrast; size of the text; space between lines, letters and words. Everything works with the keyboard.
 
-- Packaged for Windows: fully offline with embedded Java Runtime, LanguageTool and spaCy. Distributed via PyInstaller + Inno Setup installer.
+It needs Windows 10 (1809 or later) or 11, 64 bits. It installs without an administrator, and nothing else has to be installed before.
 
-- Safe by design: a strict “no-additions” policy (no invented connectors, entities, or paraphrases) is the product's central commitment, enforced by the guardrails above in both modes. Where a rule can only be approximated after the fact, [docs/business-rules.md](docs/business-rules.md) says so.
+## How well it corrects
 
-# Intended workflow:
+Measured with `python -m bench` and the real engine. The sentences were written by agents imitating the mistakes, not by people with dyslexia: they compare versions and are no clinical measure.
 
-1. User pastes French text.
-2. Clicks “Corriger”.
-3. Tool applies safe corrections.
-4. User sees a diff view (red/green) and the final improved text.
+| | 0.1 | Version 2 |
+|---|---|---|
+| Wrong words left in 24 realistic sentences (103 wrong) | 53 | 25 |
+| Wrong words left in 30 texts nobody tuned for (100 wrong) | 48 | 27 |
+| Harmful changes applied without asking | 58 of the first 80 | 0 of 260 |
+| Correct texts changed, of 104 | 4 | 0 |
+| Words added or deleted in all the texts of the bench | 3 | 0 |
+| One or two sentences, p95 | about 3 s | 0.25 s |
+| Installer | 572 MB | 94 MB |
 
-# Install on Windows
+There is no artificial intelligence in version 2.0. None of the local models tried was both good enough and free to distribute ([ADR-004](docs/adr/ADR-004-P4.md)). The place for one is ready, and switched off.
 
-Run `DYS-fr-Setup-<version>.exe` and click through the wizard. It installs to
-`C:\Program Files\DYS-fr` and creates a Start Menu entry and an uninstaller.
-
-Everything the application needs ships inside the installer — Python, Streamlit,
-LanguageTool, an embedded Java runtime and the French spaCy model — so once installed
-it runs with no internet connection at all.
-
-The optional local AI model (Mistral 7B, 4.1 GB) is **not** included. Download it from
-the sidebar inside the application if you want the hybrid mode; it is saved to
-`%LOCALAPPDATA%\DYS-fr\models` and the download can be cancelled and resumed.
-
-## Uninstall and reinstall
-
-Uninstall from the Start Menu (**DYS-fr → Désinstaller DYS-fr**) or from
-**Settings → Apps**. You are asked whether to also delete your personal data — the
-downloaded model and your preferences — and the answer defaults to keeping it, so
-reinstalling later does not mean downloading 4 GB again.
-
-To reinstall, just run the setup executable again.
-
-Silent equivalents, for scripting:
+## For developers
 
 ```powershell
-DYS-fr-Setup-0.1.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
-"C:\Program Files\DYS-fr\unins000.exe" /VERYSILENT /KEEPDATA
+$env:PYTHONPATH = "src"
+python -m dysfr                 # the window; needs pywebview, Java 17+ and LanguageTool
+python -m pytest tests/v2 -q    # Python tests
+node --test                     # JavaScript tests
 ```
 
-Use `/PURGEDATA` instead of `/KEEPDATA` to also remove `%LOCALAPPDATA%\DYS-fr`.
+- [docs/development.md](docs/development.md): set up, run, test, measure and package.
+- [docs/business-rules.md](docs/business-rules.md): what the product promises, rule by rule, and what holds today.
+- [docs/TODO.md](docs/TODO.md): what is missing.
+- [docs/adr/](docs/adr/): why the window, the engine, the guard and the AI are the way they are.
+- [AGENTS.md](AGENTS.md): instructions for coding agents.
 
-# Build the installer
+## How it is made
 
-You need a Python 3.11 virtual environment with `requirements-build.txt` and
-`requirements-hybrid.txt` installed, **Inno Setup 6.3 or newer**, a JDK 17 or newer,
-and the assets under `resources/` (see [docs/installation.md](docs/installation.md)).
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\packaging\windows\build.ps1 -Channel installer -IncludeAiRuntime -FastCompression -JreDir "C:\Program Files\Java\jdk-25"
+```text
+DYS-fr.exe (Python)
+  window     pywebview over WebView2, the Edge that Windows already has ── ui/
+  service    one correction at a time; the newest text wins
+  core       proposals → apply, doubt or refuse → corrected text
+  engine     LanguageTool, only French, on its own small Java, at 127.0.0.1
 ```
-
-The result appears in `build/installer/`, and the script prints its size and SHA-256.
-
-`-IncludeAiRuntime` bundles the local-LLM engine so hybrid mode works once a model is
-downloaded; it does not put the 4 GB model in the installer.
-
-Drop `-FastCompression` for a release build. Measured on the same payload, it is the
-difference between a **572 MB installer in 88 seconds** and a **507 MB installer in
-8 hours**, so use the fast setting for everything except a final release.
-
-Full details, including the portable channel and code signing:
-[docs/windows_distribution.md](docs/windows_distribution.md).
