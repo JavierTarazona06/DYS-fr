@@ -53,7 +53,7 @@ def by_ear(text: str, offer: Edit, lexicon: Lexicon) -> list[str]:
             + _EXTRA_WORD * sum(1 for w in words[:-1] if w[-1:] not in "'’")
             + _ELISION * (len(words) - len(whole))
             + _PROBLEM * sum(1 for _ in problems(sentence_of(tokens, view)))
-            + _FREQUENCY * max((w.frequency for w in whole), default=0)
+            + _FREQUENCY * min((w.frequency for w in whole), default=0)       # «khi en» is as rare as «khi»
             + _NAME * (not whole or whole[-1].name and not whole[-1].common)
             + _CAPITAL * (option[:1].isupper() != offer.original[:1].isupper())
         )

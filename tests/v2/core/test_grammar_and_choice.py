@@ -54,6 +54,11 @@ def test_the_reader_wrote_by_ear():
     assert by_ear(text, offer(text, "fesait", "fessait", "ferait", "faisait"), WORDS)[0] == "faisait"
 
 
+def test_a_cut_is_as_rare_as_its_rarest_piece():
+    text = "Son khien dort."
+    assert by_ear(text, offer(text, "khien", "khi en", "chien"), WORDS)[0] == "chien"
+
+
 def test_the_order_of_the_engine_stays_when_the_word_exists():
     text = "Les enfant joue."
     assert by_ear(text, offer(text, "joue", "jouent", "joues", "jouer"), WORDS) == ["jouent", "joues", "jouer"]
