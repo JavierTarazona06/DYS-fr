@@ -24,7 +24,7 @@ include = ["dysfr*"]
 # imports its own tree through this path.
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]
-testpaths = ["tests"]
+testpaths = ["tests/v2"]
 addopts = "--import-mode=importlib"  # the same file name may exist in several tests/v2 folders
 markers = [
     "lt: tests requiring LanguageTool server",
