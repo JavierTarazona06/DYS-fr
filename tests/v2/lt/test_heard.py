@@ -34,6 +34,12 @@ def test_an_elision_needs_a_word_that_takes_it_and_rare_words_are_noise(written,
     assert noise not in HEARD.like(written)
 
 
+def test_a_pronoun_is_only_split_from_a_verb_written_as_it_is():
+    """«mété» was «mettez»: splitting the pronoun and respelling the verb are two guesses, and they added a word."""
+    assert "s'était" in HEARD.like("sétait") and "m'était" in HEARD.like("métait")
+    assert "m'était" not in HEARD.like("mété") and "s'était" not in HEARD.like("sété")
+
+
 @pytest.mark.parametrize("written", ["", "a", "12", "a b", "x" * 30])
 def test_what_is_not_a_word_has_no_suggestions(written):
     assert HEARD.like(written) == ()

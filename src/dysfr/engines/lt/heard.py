@@ -82,6 +82,8 @@ class Heard:
             rest = word[len(start):]
             if word.startswith(start) and rest and rest[0] in _OPEN:
                 for form, changes in self._known(rest):
+                    if kind == "verb" and changes:      # «sétait» is «s'était», but «mété» is not «m'était»: two guesses
+                        continue
                     if form[0] in _OPEN and _may_follow(kind, form, self._lexicon):
                         found.setdefault(prefix + form, (changes + 1, -self._lexicon.frequency(form)))
         best = sorted(found, key=lambda w: found[w])[:MOST]
