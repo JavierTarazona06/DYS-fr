@@ -42,6 +42,8 @@ _ELISIONS = (
 )
 _OPEN = "aeiouyhéèêâîôûœ"
 _FOLLOWS = {"that": {"il", "ils", "elle", "elles", "on", "un", "une"}, "be": {"est", "était", "étaient"}}
+#: With two sounds written shorter or longer. «cuisinié» cannot be «c'était», so nobody respells it to find out.
+_LONGEST = {kind: max(map(len, words)) + 2 for kind, words in _FOLLOWS.items()}
 
 
 def _may_follow(kind: str, word: str, lexicon: Lexicon) -> bool:
@@ -80,18 +82,17 @@ class Heard:
             found.setdefault(form, (changes, -self._lexicon.frequency(form)))
         for start, prefix, kind in _ELISIONS:
             rest = word[len(start):]
-            if word.startswith(start) and rest and rest[0] in _OPEN:
-                for form, changes in self._known(rest):
-                    if kind == "verb" and changes:      # «sétait» is «s'était», but «mété» is not «m'était»: two guesses
-                        continue
+            if word.startswith(start) and rest and rest[0] in _OPEN and len(rest) <= _LONGEST.get(kind, 20):
+                # «sétait» is «s'était», but «mété» is not «m'était»: that would be two guesses.
+                for form, changes in self._known(rest, as_written=kind == "verb"):
                     if form[0] in _OPEN and _may_follow(kind, form, self._lexicon):
                         found.setdefault(prefix + form, (changes + 1, -self._lexicon.frequency(form)))
         best = sorted(found, key=lambda w: found[w])[:MOST]
         return tuple(w[0].upper() + w[1:] if written[0].isupper() else w for w in best)
 
-    def _known(self, word: str) -> Iterator[tuple[str, int]]:
+    def _known(self, word: str, as_written: bool = False) -> Iterator[tuple[str, int]]:
         """Common words with up to two sounds respelled, and how many."""
-        once = dict.fromkeys(respelled(word))
+        once = {} if as_written else dict.fromkeys(respelled(word))
         twice = dict.fromkeys(form for one in once for form in respelled(one))
         for changes, forms in enumerate(([word], once, twice)):
             for form in forms:
