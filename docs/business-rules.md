@@ -4,7 +4,7 @@ What DYS-fr promises, rule by rule, and what version 2 really does. Where a rule
 
 The 71 rules (A1 to H16) keep the numbers they had in 0.1. Where each came from, and how 0.1 stood, is in [archive/business-rules-0.1.md](archive/business-rules-0.1.md). Section K is new. What is missing is in [TODO.md](TODO.md).
 
-Checked on 2026-12-28 against the branch `v2` (`4fbc7d7`), with the real engine. Paths are relative to `src/dysfr/`, unless they start with another folder. «Bench» is `python -m bench --pipeline dysfr.app.build:ready`.
+Checked on 2026-12-28 against the branch `v2` (`7017e66`), with the real engine. Paths are relative to `src/dysfr/`, unless they start with another folder. «Bench» is `python -m bench --pipeline dysfr.app.build:ready`.
 
 | Status | Meaning |
 |---|---|
@@ -34,7 +34,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 | A9 | At most 10–15 % of new words | **Replaced** | By A5 |
 | A10 | A replacement adds one token at most | **Replaced** | By A5. Joining and cutting is allowed only with the letters that were written: «jai» → «j'ai» |
 | A11 | Only replacements from a list of allowed words | **Replaced** | By the three verdicts |
-| A12 | No synonyms; same verb and tense | **Holds** | Between two words that exist, a change is applied only when it removes a certain grammar problem of the sentence. A misspelt verb can still become the wrong form: «fesait» → «ferait» (TODO, C-1) |
+| A12 | No synonyms; same verb and tense | **Holds** | Between two words that exist, a change is applied only when it removes a certain grammar problem of the sentence. A misspelt verb can still get the wrong ending: «ki vien» → «qui viens» (TODO, C-3) |
 | A13 | Same register; no summary, no explanation | **Holds** | Nothing is rewritten |
 
 ## B. It does not do the homework
@@ -57,7 +57,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 | C7 | No invented or very rare words | **Holds** | What is not in the dictionary of LanguageTool is refused (`not_a_word`), and rare words go last |
 | C8 | Only safe categories of LanguageTool | **Holds otherwise** | Style, facts and two harmful rules are dropped in `engines/lt/matches.py`; the rest goes through the guard |
 | C9 | When something fails, the text comes back as it was | **Holds** | Status `failed` and a message. With several paragraphs, only the ones that failed stay as they were (`partial`) |
-| C10 | Three levels: Fidèle, Équilibré, Plus simple | **Partial** | The first two. «Plus simple» needs C2. In Fidèle, «sui» is only offered (TODO, C-2) |
+| C10 | Three levels: Fidèle, Équilibré, Plus simple | **Partial** | The first two. «Plus simple» needs C2. In Fidèle, «sui» is only offered (TODO, C-1) |
 | C11 | Personal dictionary | **Holds** | «Ne plus jamais corriger», and a list in the settings (`dictionary.txt`) |
 
 ## D. The second stage
@@ -118,7 +118,7 @@ Measured from source on a Ryzen 7 with 15.4 GB of RAM (`bench/results/e1/`). A m
 | H1 | 25–40 texts with mistakes | **Holds otherwise** | 30 to adjust and 30 that nobody adjusts with, in `bench/cases/`. The mistakes are simulated |
 | H2 | 20–30 typical sentences | **Holds otherwise** | 24 and 72, written by agents |
 | H3 | 0 additions | **Holds** | In every file of the bench, counting any word and not only names and figures |
-| H4 | At least 80 % fewer mistakes | **Not met** | Against the correct text: 69 % in `dev`, 73 % in `test`, 76 % in `realista24`. Counting what LanguageTool still sees, as 0.1 did: 82 % and 78 % |
+| H4 | At least 80 % fewer mistakes | **Not met** | Against the correct text: 71 % in `dev`, 73 % in `test`, 78 % in `realista24`. Counting what LanguageTool still sees, as 0.1 did: 82 % and 78 % |
 | H5 | Sentences of 30–35 words at most | **Replaced** | The length of the sentences does not change (C2) |
 | H6 | The text becomes more readable | **Not met** | Without C2 there is nothing to improve |
 | H7 | 6–8 people with dyslexia give it 4 out of 5 | **Not software** | Still to be done, and needed before calling 2.0 final |

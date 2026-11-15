@@ -24,12 +24,11 @@ When something is finished, delete it here and update its row in [business-rules
 
 Found with the real engine on 2026-12-28.
 
-- **C-1. A misspelt verb becomes another verb.** «Il fesait froid» → «Il ferait froid», «nous fesons» → «nous ferons», applied without asking. «faisait» is among the suggestions, but `core/sound.py` does not know that «fais-» before a vowel sounds like «fes-». (Task M7.)
-- **C-2. In Fidèle, «Je sui» is only offered.** That level promises to correct the words that do not exist, and «sui» is in the dictionary, because of «sui generis». `_mends_unknown_word` in `core/pipeline.py` could count very rare words as unknown, as the guard already does.
-- **C-3. The number of «l'».** «Nous l'avon mangéée» → «Nous l'avons mangées»: nothing in the sentence is plural.
-- **C-4. «ki» before a verb.** «Il m'a di ki vien demin» → «Il m'a dit qui viens demain»: it wanted «qu'il vient».
-- **C-5. A town in small letters.** «jhabite a bordeaux» → «J'habite à bordeaux», with the small letter and without a doubt.
-- **C-6. «ou» → «où»** cannot be told apart without understanding the sentence. Known since the plan.
+- **C-1. In Fidèle, «Je sui» is only offered.** That level promises to correct the words that do not exist, and «sui» is in the dictionary, because of «sui generis». `_mends_unknown_word` in `core/pipeline.py` could count very rare words as unknown, as the guard already does.
+- **C-2. The number of «l'».** «Nous l'avon mangéée» → «Nous l'avons mangées»: nothing in the sentence is plural.
+- **C-3. «ki» before a verb.** «Il m'a di ki vien demin» → «Il m'a dit qui viens demain»: it wanted «qu'il vient».
+- **C-4. A town in small letters.** «jhabite a bordeaux» → «J'habite à bordeaux», with the small letter and without a doubt.
+- **C-5. «ou» → «où»** cannot be told apart without understanding the sentence. Known since the plan.
 
 ## Window
 
@@ -51,7 +50,7 @@ Found with the real engine on 2026-12-28.
 | TODO-11 (neighbouring words rewritten into nonsense) | Fixed: «montrré commen» → «montré comment» |
 | TODO-16 (a capital after a blank) | Fixed |
 | TODO-18 (a one-letter word added) | Fixed: «Il fiat chaud» is not touched |
-| TODO-19 (capitals the user wrote) | Fixed: «Luer fille» → «Leur fille», and «avon» is no longer a brand. What is left is C-3 |
+| TODO-19 (capitals the user wrote) | Fixed: «Luer fille» → «Leur fille», and «avon» is no longer a brand. What is left is C-2 |
 | TODO-20 (80 % with one set of texts only) | Replaced by the bench, which compares with the correct text (H4) |
 | REL-1 to REL-5 | Replaced by the release checklist |
 | E1, E4, C10, C11, G1, H8, H10, H11 | Built; E1 and C10 in part |

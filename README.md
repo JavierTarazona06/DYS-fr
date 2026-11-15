@@ -20,11 +20,11 @@ It needs Windows 10 (1809 or later) or 11, 64 bits. It installs without an admin
 
 ## How well it corrects
 
-Measured with `python -m bench` and the real engine. The sentences were written by agents imitating the mistakes, not by people with dyslexia: they compare versions and are no clinical measure.
+Measured on 28 December 2026 with `python -m bench` and the real engine. The sentences were written by agents imitating the mistakes, not by people with dyslexia: they compare versions and are no clinical measure.
 
 | | 0.1 | Version 2 |
 |---|---|---|
-| Wrong words left in 24 realistic sentences (103 wrong) | 53 | 25 |
+| Wrong words left in 24 realistic sentences (103 wrong) | 53 | 23 |
 | Wrong words left in 30 texts nobody tuned for (100 wrong) | 48 | 27 |
 | Harmful changes applied without asking | 58 of the first 80 | 0 of 260 |
 | Correct texts changed, of 104 | 4 | 0 |
