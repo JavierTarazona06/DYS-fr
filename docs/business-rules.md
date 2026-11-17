@@ -80,7 +80,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 | E4 | High contrast | **Holds** | One of four themes. The four meet WCAG AA, this one AAA for the text; the high contrast of Windows is respected |
 | E5 | Focus mode, without distractions | **Replaced** | There is one screen and nothing else on it |
 | E6 | Additions underlined, deletions struck through | **Holds** | Solid line for what changed, dotted line and «?» for doubts. «Montrer aussi mes mots d'origine» adds the original words, struck through |
-| E7 | The window says that no data leaves the computer | **Missing** | 0.1 said it (TODO, W-1) |
+| E7 | The window says that no data leaves the computer | **Holds** | «Votre texte reste sur votre ordinateur.», always at the top |
 | E8 | One screen: text, one button, result | **Holds** | `ui/index.html` |
 | E9 | Progress bar and speed profiles | **Replaced** | A page takes a second; a line of text says what is going on |
 | E10 | All the texts for the person in French, in one place | **Holds otherwise** | All in French. Each one is in the module that shows it, and the reasons in `core/reasons.py` |
@@ -147,6 +147,6 @@ Measured from source on a Ryzen 7 with 15.4 GB of RAM (`bench/results/e1/`). A m
 
 ## Summary
 
-Of the 71 rules, **38 hold** (7 of them in another way than they were written), 14 have been replaced, 8 only make sense with a model, 5 hold in part, 2 are missing (C2 and E7), 2 are measured and not met (H4 and H6), and 2 are not software.
+Of the 71 rules, **39 hold** (7 of them in another way than they were written), 14 have been replaced, 8 only make sense with a model, 5 hold in part, 1 is missing (C2), 2 are measured and not met (H4 and H6), and 2 are not software.
 
 The two gaps a client would notice are the model that was promised (D3) and the sentences that are not cut (C2, C10 and H6).

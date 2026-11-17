@@ -91,5 +91,9 @@ tie_children()
 threading.Thread(target=tour, daemon=True).start()
 window.open_window()
 print("\n".join(problems) or "ok", flush=True)
-shutil.rmtree(os.environ["DYSFR_DATA"], ignore_errors=True)
+for _ in range(40):                                  # WebView2 lets go of its profile a moment later
+    shutil.rmtree(os.environ["DYSFR_DATA"], ignore_errors=True)
+    if not os.path.exists(os.environ["DYSFR_DATA"]):
+        break
+    time.sleep(0.25)
 os._exit(bool(problems))

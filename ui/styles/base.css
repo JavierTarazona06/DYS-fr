@@ -11,7 +11,8 @@ body {
 }
 h1 { margin: 0; font-size: 1.35rem; }
 h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .9rem 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .9rem 0; }
+#privacy { flex: 1 1 14rem; margin: 0; }
 main {
   flex: 1; display: grid; gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem); align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));

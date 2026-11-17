@@ -16,6 +16,13 @@ test("opens empty, with a guide and the caret in the editor", async () => {
   assert.ok(await page.js("document.getElementById('copy').disabled"));
 });
 
+test("says from the start that the text stays on the computer, and still shows « Corriger »", async () => {
+  assert.equal(await page.text("#privacy"), "Votre texte reste sur votre ordinateur.");
+  const visible = (id) => page.js(`(({ top, bottom, height }) => height > 0 && top >= 0 && bottom <= innerHeight)(document.getElementById("${id}").getBoundingClientRect())`);
+  assert.ok(await visible("privacy"));
+  assert.ok(await visible("correct"));
+});
+
 test("asking for a correction of nothing explains what to do", async () => {
   await page.press("Control+Enter");
   assert.match(await page.text("#status"), /Écrivez ou collez/);

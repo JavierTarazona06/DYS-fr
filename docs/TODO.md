@@ -30,10 +30,6 @@ Found with the real engine on 2026-12-28.
 - **C-4. A town in small letters.** «jhabite a bordeaux» → «J'habite à bordeaux», with the small letter and without a doubt.
 - **C-5. «ou» → «où»** cannot be told apart without understanding the sentence. Known since the plan.
 
-## Window
-
-- **W-1. Say that the text stays on the computer** (E7). 0.1 did, and version 2 lost it.
-
 ## To be checked
 
 - **V-1. Real clipboard.** Ctrl+C, Ctrl+V and «Copier» have been tried inside the page, not between programs.
