@@ -145,3 +145,15 @@ def test_its_own_engine_comes_back_after_dying_and_ends_with_the_program(tmp_pat
     assert time.perf_counter() - began < 5
     left = subprocess.run(["tasklist", "/FI", f"PID eq {second}", "/NH"], capture_output=True, text=True).stdout
     assert "java.exe" not in left
+
+
+def test_with_no_model_approved_the_ai_neither_starts_nor_is_looked_for(tmp_path):
+    """ADR-004. Not even with settings that ask for it."""
+    (tmp_path / "settings.json").write_text(json.dumps({"advanced_enabled": True, "model_id": "qwen-3b"}), encoding="utf-8")
+    code = ("import json, sys; from dysfr.app.build import build; api, service = build(print); "
+            "print(json.dumps([api.settings_get()['advanced_enabled'], service.status()['advanced'], "
+            "[m for m in sys.modules if m.startswith('dysfr.engines.llm')]]))")
+    clean = {k: v for k, v in os.environ.items() if not k.startswith("DYSFR_")}
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60, check=True,
+                          env={**clean, "PYTHONPATH": str(ROOT / "src"), "DYSFR_DATA": str(tmp_path)})
+    assert json.loads(done.stdout) == [True, "off", []]

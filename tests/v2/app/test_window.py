@@ -33,6 +33,7 @@ def host(monkeypatch):
     monkeypatch.setattr(window, "bring_to_front", fronted.append)
     host = window.Host()
     host.window, host.fronted = FakeWindow(), fronted
+    host.loaded()
     return host
 
 
@@ -54,6 +55,27 @@ def test_nothing_is_sent_once_the_window_is_closing(host, caplog):
     host.window.error = RuntimeError("closed")
     host.emit({"type": "status"})
     assert not caplog.records
+
+
+def test_what_the_engine_says_before_the_page_exists_waits_for_it():
+    host = window.Host()
+    engine = threading.Thread(target=host.emit, args=({"type": "status", "engine": "ready"},))
+    engine.start()
+    engine.join(0.05)
+    assert engine.is_alive()
+    host.window = FakeWindow()
+    host.loaded()
+    engine.join(5)
+    assert len(host.window.scripts) == 1
+
+
+def test_an_engine_that_is_waiting_for_the_page_does_not_hold_the_close(caplog):
+    host = window.Host()
+    engine = threading.Thread(target=host.emit, args=({"type": "status"},))
+    engine.start()
+    host.closing()                  # the window never came to exist
+    engine.join(5)
+    assert not engine.is_alive() and not caplog.records
 
 
 def test_a_second_start_waits_for_the_window(host):

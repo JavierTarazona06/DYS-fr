@@ -94,6 +94,11 @@ def minimal_java(jdk: Path, out: Path) -> None:
     subprocess.run([str(jdk / "bin" / "jlink.exe"), "-J-Xmx512m", "--add-modules", ",".join(MODULES),
                     "--output", str(out), "--strip-debug", "--no-header-files", "--no-man-pages",
                     "--compress", "zip-6" if major >= 21 else "2", "--include-locales=fr,en"], check=True)
+    # The archive of Java's own classes, which jlink leaves out: about 1 s less to start, for 15 MB. LanguageTool's
+    # classes cannot be in it, because its class path holds a folder.
+    subprocess.run([str(out / "bin" / "java.exe"), "-Xmx512m", "-Xshare:dump"], check=True, stdout=subprocess.DEVNULL)
+    if not (out / "bin" / "server" / "classes.jsa").is_file():
+        sys.exit("Java did not write its class archive")
 
 
 def size(folder: Path) -> int:

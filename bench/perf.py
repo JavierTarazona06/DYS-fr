@@ -2,6 +2,7 @@
 
     python -m bench.perf                                the code of this folder, without a window
     python -m bench.perf --app <DYS-fr.exe> --window    a built or installed program
+    python -m bench.perf --app <DYS-fr.exe> --openings 5    only the start, several times, as a person sees it
     python -m bench.perf --quick                        a few texts, to see that it works
 
 The program is a real one, started with `--headless`: the time of a text goes from sending it to receiving
@@ -158,6 +159,42 @@ def summary(rows: Iterable[dict[str, tuple[int, int]]], last: dict[str, tuple[in
                                      key=lambda row: -row[1])}
 
 
+# --- Opening the window ----------------------------------------------------------------------------
+
+def opening(exe: Path, env: dict[str, str]) -> dict[str, float]:
+    """One start seen from outside: the window, the page ready to type, the first correction.
+
+    The text is sent as soon as the page takes it, so the last one includes the whole start of Java.
+    Lighter than the smoke test, which looks at the connections of every process meanwhile.
+    """
+    port, began = smoke.free_port(), time.perf_counter()
+    since = lambda: round(time.perf_counter() - began, 2)
+    app = subprocess.Popen([str(exe)], env={**env, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={port}"})
+    try:
+        handle = smoke.wait_for(lambda: smoke.window_of(app.pid), 60, "no window")
+        out, page = {"shown_s": since()}, smoke.Page(port)
+        smoke.wait_for(lambda: page.js("document.documentElement.dataset.ready"), 30, "the page did not start")
+        out["ready_s"] = since()
+        page.js(f"""{{ const editor = document.getElementById('editor'); editor.value = {json.dumps(smoke.TEXT)};
+            editor.dispatchEvent(new Event('input', {{bubbles: true}})); document.getElementById('correct').click(); }}""")
+        smoke.wait_for(lambda: "suis" in page.js("document.getElementById('result').textContent"), 90, "no correction")
+        out["first_result_s"] = since()
+        family = smoke.tree(app.pid)
+        smoke.user32.PostMessageW(wintypes.HWND(handle), 0x0010, 0, 0)          # WM_CLOSE
+        app.wait(20)
+        smoke.wait_for(lambda: not family.keys() & smoke.processes().keys(), 15, f"processes left: {family}")
+        return out
+    finally:
+        if app.poll() is None:
+            app.kill()
+
+
+def openings(exe: Path, env: dict[str, str], times: int) -> dict[str, Any]:
+    """Medians. They share one profile, like the starts of a real day; the first one creates it."""
+    rows = [opening(exe, env) for _ in range(times)]
+    return {**{name: statistics.median(row[name] for row in rows) for name in rows[0]}, "each": rows}
+
+
 # --- The report ----------------------------------------------------------------------------------
 
 def percentile(values: Sequence[float], share: float) -> float:
@@ -219,6 +256,13 @@ def measure(command: Sequence[str], env: dict[str, str], *, quick: bool = False,
     return data
 
 
+def show_openings(data: dict[str, Any]) -> None:
+    for row in data["each"]:
+        print("  ventana {shown_s} s · lista {ready_s} s · primera corrección {first_result_s} s".format(**row))
+    for name, key, limit in (("lista para escribir", "ready_s", 3), ("primera corrección", "first_result_s", 12)):
+        print(f"  {'cumple' if data[key] <= limit else 'NO CUMPLE'}: {name}, mediana = {data[key]} s (límite {limit})")
+
+
 def show(data: dict[str, Any]) -> None:
     print(f"primera corrección {data['start']['first_result_s']} s ({data['start']['status']})")
     for size, row in data["latency"].items():
@@ -235,11 +279,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m bench.perf", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--app", type=Path, help="DYS-fr.exe; by default, the code of this folder")
     parser.add_argument("--window", action="store_true", help="also open the window (needs --app)")
+    parser.add_argument("--openings", type=int, metavar="N", help="only open the window N times (needs --app)")
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
-    if args.window and not args.app:
-        parser.error("--window needs --app")
+    if (args.window or args.openings) and not args.app:
+        parser.error("--window and --openings need --app")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="DYS-fr perf ", ignore_cleanup_errors=True) as folder:
@@ -247,11 +292,17 @@ def main(argv: list[str] | None = None) -> int:
         command = [str(args.app)] if args.app else [sys.executable, "-m", "dysfr"]
         if not args.app:                                # the code needs its Java and LanguageTool from outside
             env |= {k: v for k, v in os.environ.items() if k.startswith("DYSFR_")} | {"PYTHONPATH": str(ROOT / "src")}
-        data = {"app": "installed" if args.app else "source", **measure(command, env, quick=args.quick, window=args.window)}
-    show(data)
+        data = {"app": "installed" if args.app else "source"}
+        if args.openings:
+            data |= {"machine": machine(), "openings": openings(args.app, env, args.openings)}
+        else:
+            data |= measure(command, env, quick=args.quick, window=args.window)
+    show_openings(data["openings"]) if args.openings else show(data)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if args.openings:
+        return 0
     broken = data["start"]["status"] == "failed" or any(row["failed"] for row in data["latency"].values())
     return 1 if broken else 0
 

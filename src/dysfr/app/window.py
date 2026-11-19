@@ -63,8 +63,11 @@ class Host:
     def __init__(self) -> None:
         self.window: Any = None
         self._handle, self._wanted, self._open, self._lock = 0, False, True, threading.Lock()
+        self._page = threading.Event()      # it is there, or never will be
 
     def emit(self, event: dict) -> None:
+        """The engine starts before the page: what it says meanwhile waits here."""
+        self._page.wait()
         if not self._open:
             return
         try:                            # ASCII JSON is also a safe JavaScript literal, whatever the text holds
@@ -87,8 +90,12 @@ class Host:
         if wanted:
             bring_to_front(self._handle)
 
+    def loaded(self) -> None:
+        self._page.set()
+
     def closing(self) -> None:
         self._open = False
+        self._page.set()
 
 
 def _load_dotnet() -> None:
@@ -134,6 +141,16 @@ def open_window() -> int:
         return 0
     host = Host()
     instance.on_focus_request(host.focus)
+    api, service = build(host.emit)
+    service.start()                                 # Java needs seconds: it starts while the window is being made
+    try:
+        return _show(host, api, instance)
+    finally:
+        host.closing()
+        service.close()                             # the window is already hidden: nobody waits for Java
+
+
+def _show(host: Host, api: Any, instance: SingleInstance) -> int:
     stay_offline()
     storage = data_folder() / "webview"
     shutil.rmtree(storage / "EBWebView" / "BrowserMetrics", ignore_errors=True)     # 4 MB more on each start
@@ -143,7 +160,6 @@ def open_window() -> int:
         ctypes.windll.user32.MessageBoxW(None, NO_WEBVIEW2, TITLE, 0x30)
         return 1
     webview.settings["ALLOW_FILE_URLS"] = False
-    api, service = build(host.emit)
     theme = api.settings_get()["theme"]
     screen = webview.screens[0]
     width, height = fit(SIZE, (screen.width, screen.height))
@@ -151,14 +167,10 @@ def open_window() -> int:
         TITLE, f"{ui_folder() / 'index.html'}?theme={theme}", js_api=api, width=width, height=height, min_size=(480, 480),
         text_select=True, zoomable=True, background_color=BACKGROUNDS[theme])
     window.events.shown += host.shown
-    window.events.loaded += service.start
+    window.events.loaded += host.loaded
     window.events.closing += instance.release       # first: whoever opens DYS-fr now gets a new window
     window.events.closing += host.closing
-    try:
-        webview.start(http_server=True, private_mode=True, storage_path=str(storage),
-                      debug=bool(os.environ.get("DYSFR_DEBUG")))
-    finally:
-        service.close()                             # the window is already hidden: nobody waits for Java
+    webview.start(http_server=True, private_mode=True, storage_path=str(storage), debug=bool(os.environ.get("DYSFR_DEBUG")))
     return 0
 
 
