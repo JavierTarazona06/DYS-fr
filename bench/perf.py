@@ -173,7 +173,7 @@ def opening(exe: Path, env: dict[str, str]) -> dict[str, float]:
     try:
         handle = smoke.wait_for(lambda: smoke.window_of(app.pid), 60, "no window")
         out, page = {"shown_s": since()}, smoke.Page(port)
-        smoke.wait_for(lambda: page.js("document.documentElement.dataset.ready"), 30, "the page did not start")
+        smoke.wait_for(lambda: page.js("document.documentElement?.dataset.ready"), 30, "the page did not start")
         out["ready_s"] = since()
         page.js(f"""{{ const editor = document.getElementById('editor'); editor.value = {json.dumps(smoke.TEXT)};
             editor.dispatchEvent(new Event('input', {{bubbles: true}})); document.getElementById('correct').click(); }}""")

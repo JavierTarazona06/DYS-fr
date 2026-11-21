@@ -197,7 +197,7 @@ def window(exe: Path, env: dict[str, str]) -> dict[str, object]:
         handle = wait_for(lambda: window_of(app.pid), 30, "no window")
         shown = time.perf_counter() - began
         page = Page(port)
-        wait_for(lambda: page.js("document.documentElement.dataset.ready"), 20, "the page did not start")
+        wait_for(lambda: page.js("document.documentElement?.dataset.ready"), 20, "the page did not start")
         ready = time.perf_counter() - began
         shot = json.dumps(TEXT)
         page.js(f"""{{ const editor = document.getElementById('editor');
