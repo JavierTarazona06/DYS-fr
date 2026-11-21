@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import shutil
+import socket
 import sys
 import threading
 from pathlib import Path
@@ -26,6 +27,8 @@ OFFLINE = ("--disable-background-networking --disable-component-update --disable
 ARGUMENTS = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"
 # Right click: only what serves to write. "Reload" would lose the text.
 MENU = frozenset({"undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll"})
+# Edge refuses to open pages on these, and pywebview picks a port at random without looking.
+FORBIDDEN_PORTS = frozenset({1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, *range(6665, 6670), 6679, 6697, 10080})
 NO_WEBVIEW2 = ("Il manque un composant de Windows : « WebView2 ».\n\n"
                "Installez « Microsoft Edge WebView2 Runtime », puis ouvrez DYS-fr de nouveau.")
 
@@ -40,6 +43,16 @@ def ui_folder() -> Path:
     """`ui/` next to the packaged program, or in the repository."""
     bundled = getattr(sys, "_MEIPASS", None)
     return Path(bundled) / "ui" if bundled else Path(__file__).resolve().parents[3] / "ui"
+
+
+def page_port() -> int:
+    """A free port for the local server of the page."""
+    while True:
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        if port not in FORBIDDEN_PORTS:
+            return port
 
 
 def fit(size: tuple[int, int], screen: tuple[int, int]) -> tuple[int, int]:
@@ -141,16 +154,6 @@ def open_window() -> int:
         return 0
     host = Host()
     instance.on_focus_request(host.focus)
-    api, service = build(host.emit)
-    service.start()                                 # Java needs seconds: it starts while the window is being made
-    try:
-        return _show(host, api, instance)
-    finally:
-        host.closing()
-        service.close()                             # the window is already hidden: nobody waits for Java
-
-
-def _show(host: Host, api: Any, instance: SingleInstance) -> int:
     stay_offline()
     storage = data_folder() / "webview"
     shutil.rmtree(storage / "EBWebView" / "BrowserMetrics", ignore_errors=True)     # 4 MB more on each start
@@ -160,6 +163,8 @@ def _show(host: Host, api: Any, instance: SingleInstance) -> int:
         ctypes.windll.user32.MessageBoxW(None, NO_WEBVIEW2, TITLE, 0x30)
         return 1
     webview.settings["ALLOW_FILE_URLS"] = False
+    api, service = build(host.emit)
+    service.start()                                 # Java needs seconds: it starts while the window is being made
     theme = api.settings_get()["theme"]
     screen = webview.screens[0]
     width, height = fit(SIZE, (screen.width, screen.height))
@@ -170,7 +175,12 @@ def _show(host: Host, api: Any, instance: SingleInstance) -> int:
     window.events.loaded += host.loaded
     window.events.closing += instance.release       # first: whoever opens DYS-fr now gets a new window
     window.events.closing += host.closing
-    webview.start(http_server=True, private_mode=True, storage_path=str(storage), debug=bool(os.environ.get("DYSFR_DEBUG")))
+    try:
+        webview.start(http_server=True, http_port=page_port(), private_mode=True, storage_path=str(storage),
+                      debug=bool(os.environ.get("DYSFR_DEBUG")))
+    finally:
+        host.closing()
+        service.close()                             # the window is already hidden: nobody waits for Java
     return 0
 
 

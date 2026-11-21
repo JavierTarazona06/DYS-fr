@@ -95,6 +95,17 @@ def test_two_threads_asking_at_once_do_not_lose_the_request(host):
     assert host.fronted == [77]
 
 
+def test_the_page_never_lands_on_a_port_that_edge_refuses(monkeypatch):
+    offered = iter([6000, 5060, 50123])
+
+    class Probe:
+        __enter__, __exit__ = lambda self: self, lambda *_: None
+        bind, getsockname = lambda *_: None, lambda self: ("127.0.0.1", next(offered))
+
+    monkeypatch.setattr(window.socket, "socket", Probe)
+    assert window.page_port() == 50123
+
+
 @pytest.mark.parametrize("screen, size", [((1920, 1080), (1100, 760)), ((1093, 614), (1053, 524)), ((400, 300), (480, 480))])
 def test_the_window_fits_in_the_screen(screen, size):
     assert window.fit(window.SIZE, screen) == size
