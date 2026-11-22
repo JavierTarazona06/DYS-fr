@@ -17,11 +17,14 @@
   --accent: #ffe14d; --on-accent: #000000; --focus: #6fe3ff; --change: #5cf2a5; --doubt: #ffb457; color-scheme: dark;
 }
 
-/* The three reading fonts. Their files are not here yet (see ui/fonts/README.md): until then each one
-   works where it is installed, and the panel only offers the ones that really load. */
-@font-face { font-family: "DYS Lexend"; font-display: swap; src: local("Lexend"), local("Lexend Regular"); }
-@font-face { font-family: "DYS Atkinson"; font-display: swap; src: local("Atkinson Hyperlegible"), local("Atkinson Hyperlegible Regular"); }
-@font-face { font-family: "DYS OpenDyslexic"; font-display: swap; src: local("OpenDyslexic"), local("OpenDyslexic Regular"); }
+/* The three reading fonts travel with DYS-fr (ui/fonts/README.md). Never `local()`: a copy installed in
+   Windows may be another version. Without `swap`, the text does not jump from Verdana to its own font. */
+@font-face { font-family: "DYS Lexend"; font-weight: 400; src: url("../fonts/lexend/Lexend-Regular.woff2") format("woff2"); }
+@font-face { font-family: "DYS Lexend"; font-weight: 700; src: url("../fonts/lexend/Lexend-Bold.woff2") format("woff2"); }
+@font-face { font-family: "DYS Atkinson"; font-weight: 400; src: url("../fonts/atkinson/AtkinsonHyperlegible-Regular.woff2") format("woff2"); }
+@font-face { font-family: "DYS Atkinson"; font-weight: 700; src: url("../fonts/atkinson/AtkinsonHyperlegible-Bold.woff2") format("woff2"); }
+@font-face { font-family: "DYS OpenDyslexic"; font-weight: 400; src: url("../fonts/opendyslexic/OpenDyslexic-Regular.woff2") format("woff2"); }
+@font-face { font-family: "DYS OpenDyslexic"; font-weight: 700; src: url("../fonts/opendyslexic/OpenDyslexic-Bold.woff2") format("woff2"); }
 [data-font] { --font: Verdana, "Segoe UI", sans-serif; }
 [data-font="lexend"] { --font: "DYS Lexend", Verdana, "Segoe UI", sans-serif; }
 [data-font="atkinson"] { --font: "DYS Atkinson", Verdana, "Segoe UI", sans-serif; }
@@ -49,7 +52,7 @@ html { font-size: clamp(100%, calc(8px + var(--size) * .4), 150%); }
   border: 2px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink); font-family: var(--font);
 }
 .pick label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 700; }
-.pick.wide { grid-template-columns: 1fr; }
+.pick.wide, #fonts .pick { grid-template-columns: 1fr; }       /* « OpenDyslexic » in its own letters does not fit in half */
 .pick.wide label { align-items: flex-start; }
 .pick small { display: block; font-size: 1rem; font-weight: 400; color: var(--soft); }
 .slide { display: grid; grid-template-columns: 1fr auto; margin-top: .5rem; }

@@ -1,17 +1,13 @@
-# Reading fonts: files pending
+# Reading fonts
 
-The three fonts have the SIL Open Font License, so they can travel inside DYS-fr. Nobody has allowed their download yet, so this folder is empty and the text is shown in Verdana, which comes with Windows.
+The three fonts one can choose in the settings travel with DYS-fr, so they look the same on every computer and need no Internet. They have the SIL Open Font License 1.1, which allows it as long as each one keeps its `OFL.txt`.
 
-| File to add | From |
-| --- | --- |
-| `Lexend.woff2` (variable weight) and its `OFL.txt` | <https://github.com/googlefonts/lexend> |
-| `AtkinsonHyperlegible-Regular.woff2`, `AtkinsonHyperlegible-Bold.woff2` and `OFL.txt` | <https://github.com/googlefonts/atkinson-hyperlegible> |
-| `OpenDyslexic-Regular.woff2`, `OpenDyslexic-Bold.woff2` and `OFL.txt` | <https://github.com/antijingoist/opendyslexic> |
+| Folder | Font | Taken from |
+| --- | --- | --- |
+| `lexend/` | Lexend | <https://github.com/googlefonts/lexend>, commit `7894f02b2e7eabc48595f1d4eff3b17b48c6e651` |
+| `atkinson/` | Atkinson Hyperlegible | <https://github.com/googlefonts/atkinson-hyperlegible>, commit `1cb311624b2ddf88e9e37873999d165a8cd28b46` |
+| `opendyslexic/` | OpenDyslexic | <https://github.com/antijingoist/opendyslexic>, commit `1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7` |
 
-Then add each file to its `@font-face` in `../styles/comfort.css`, after the `local()` names:
+The files are the published ones, byte by byte: do not cut, convert or rename them. The licence asks for another name on any changed version, and `.gitattributes` keeps git from touching the line endings of the licences.
 
-```css
-src: local("Lexend"), local("Lexend Regular"), url("../fonts/Lexend.woff2") format("woff2");
-```
-
-Nothing else changes: the settings panel offers a font as soon as it loads. `tests/v2/ui/comfort.test.js` fails if a file is declared and missing, or present and not declared.
+Each font has a regular and a bold file, declared in `../styles/comfort.css`. Lexend publishes no variable WOFF2. `tests/v2/ui/comfort.test.js` fails if a file is declared and missing, present and not declared, or without its licence; `comfort.browser.mjs` checks in a real Edge that the letters of French come from these files.

@@ -25,10 +25,11 @@ test("it opens, moves by Tab in the order of the page, and Esc gives the focus b
   assert.deepEqual([await opened(), await page.focused()], [false, "settings"]);
 });
 
-test("theme and sizes act at once, and touch neither the text nor the decisions", async () => {
+test("theme, font and sizes act at once, and touch neither the text nor the decisions", async () => {
   await page.js(`document.querySelector(".mark").click()`);
   await page.js(`document.querySelector("#card .own").click()`);
-  const before = [await page.js(`document.getElementById("editor").value`), await page.text("#result")];
+  const same = async () => [await page.js(`document.getElementById("editor").value`), await page.text("#result")];
+  const before = await same();
   assert.match(before[1], /^Je sui content/);
   await page.js(`document.getElementById("settings").focus()`);
   await page.press("Enter");
@@ -37,6 +38,11 @@ test("theme and sizes act at once, and touch neither the text nor the decisions"
   assert.equal(await page.js("document.documentElement.dataset.theme"), "sombre");
   assert.equal(await css("--paper"), "#1b1e23");
   await page.press("Tab");
+  assert.equal(await page.js("document.activeElement.value"), "lexend");
+  await page.press("ArrowRight");
+  assert.equal(await page.js("document.documentElement.dataset.font"), "atkinson");
+  assert.deepEqual(await same(), before);
+  await page.press("Tab");
   assert.equal(await page.focused(), "set-font_size");
   await page.press("ArrowRight", 4);
   assert.equal(await css("--size"), "24px");
@@ -44,7 +50,24 @@ test("theme and sizes act at once, and touch neither the text nor the decisions"
   await page.press("Tab");
   await page.press("ArrowRight");
   assert.equal(await css("--leading"), "1.9");
-  assert.deepEqual([await page.js(`document.getElementById("editor").value`), await page.text("#result")], before);
+  assert.deepEqual(await same(), before);
+});
+
+test("the three fonts are painted from ui/fonts, also in bold, with every letter and sign of French", async () => {
+  await page.send("DOM.enable");
+  await page.send("CSS.enable");
+  await page.js(`document.body.insertAdjacentHTML("beforeend", "<p id=probe style='font-family:var(--font)'>éèêëàâùûîïôçœæ ÉÈÀÇŒ «»’–…?! 0123456789 <b>Écœuré ça</b></p>")`);
+  for (const id of ["lexend", "atkinson", "opendyslexic"]) {
+    await page.js(`document.querySelector("input[value=${id}]").click()`);
+    await page.js("document.body.offsetHeight, document.fonts.ready.then(() => true)");
+    const { root } = await page.send("DOM.getDocument");
+    for (const selector of ["#probe", "#probe b"]) {
+      const { nodeId } = await page.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+      const { fonts } = await page.send("CSS.getPlatformFontsForNode", { nodeId });
+      assert.ok(fonts.length && fonts.every((font) => font.isCustomFont), `${id} ${selector}: ${JSON.stringify(fonts)}`);
+    }
+  }
+  await page.js("document.getElementById('probe').remove()");
 });
 
 test("one button brings the first settings back", async () => {
@@ -75,7 +98,13 @@ test("nothing is wider than the window, from the smallest one to the biggest tex
     await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     await page.js(`(i => { i.value = ${size}; i.dispatchEvent(new Event("input", { bubbles: true })); })(document.getElementById("set-font_size"))`);
     await page.sleep(60);
-    assert.ok(await page.js("document.documentElement.scrollWidth <= innerWidth"), `${width} at ${size}`);
+    for (const font of ["lexend", "atkinson", "opendyslexic", "system"]) {       // each one has its own width
+      await page.js(`document.querySelector("input[value=${font}]").click()`);
+      await page.js("document.body.offsetHeight, document.fonts.ready.then(() => true)");
+      assert.ok(await page.js("document.documentElement.scrollWidth <= innerWidth"), `${width} at ${size} in ${font}`);
+      const wide = await page.js(`(() => { const panel = document.getElementById("comfort"); panel.showPopover(); const more = panel.scrollWidth - panel.clientWidth; panel.hidePopover(); return more; })()`);
+      assert.equal(wide, 0, `the settings, ${width} at ${size} in ${font}`);
+    }
   }
 });
 

@@ -74,7 +74,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 
 | # | Rule | Status | How |
 |---|---|---|---|
-| E1 | Lexend, Atkinson Hyperlegible and OpenDyslexic | **Partial** | Used when they are installed in Windows. Their files are not included yet: `ui/fonts/README.md`. Meanwhile, Verdana |
+| E1 | Lexend, Atkinson Hyperlegible and OpenDyslexic | **Holds** | The three travel with DYS-fr, regular and bold, with their licences (`ui/fonts/`). Lexend is the first choice; Verdana can also be chosen |
 | E2 | Size of the text | **Holds** | 14 to 40 px |
 | E3 | Space between lines | **Holds** | 1.2 to 3; also between letters and between words |
 | E4 | High contrast | **Holds** | One of four themes. The four meet WCAG AA, this one AAA for the text; the high contrast of Windows is respected |
@@ -147,6 +147,6 @@ Measured from source on a Ryzen 7 with 15.4 GB of RAM (`bench/results/e1/`). A m
 
 ## Summary
 
-Of the 71 rules, **39 hold** (7 of them in another way than they were written), 14 have been replaced, 8 only make sense with a model, 5 hold in part, 1 is missing (C2), 2 are measured and not met (H4 and H6), and 2 are not software.
+Of the 71 rules, **40 hold** (7 of them in another way than they were written), 14 have been replaced, 8 only make sense with a model, 4 hold in part, 1 is missing (C2), 2 are measured and not met (H4 and H6), and 2 are not software.
 
 The two gaps a client would notice are the model that was promised (D3) and the sentences that are not cut (C2, C10 and H6).

@@ -29,7 +29,7 @@ export function look({ theme, font, font_size, line_height, letter_spacing, word
   };
 }
 
-/** The reading fonts that this computer can really show. */
+/** The reading fonts whose files are there: one that is missing is not offered. */
 export async function loadable(fonts) {
   const loads = Object.entries(FONTS).map(([id, family]) => fonts.load(`20px "${family}"`).then((faces) => faces.length > 0 && id, () => false));
   return (await Promise.all(loads)).filter(Boolean);

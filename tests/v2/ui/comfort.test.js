@@ -88,6 +88,11 @@ test("only the fonts that load are offered", async () => {
 
 test("font files and their declarations go together", () => {
   const declared = [...css.matchAll(/url\("\.\.\/fonts\/([^"]+)"\)/g)].map(([, file]) => file).sort();
-  assert.deepEqual(readdirSync(new URL("../../../ui/fonts/", import.meta.url)).filter((file) => file.endsWith(".woff2")).sort(), declared);
-  for (const family of Object.values(FONTS)) assert.match(css, new RegExp(`@font-face \\{ font-family: "${family}"`));
+  const there = readdirSync(new URL("../../../ui/fonts/", import.meta.url), { recursive: true }).map((file) => file.replaceAll("\\", "/"));
+  assert.deepEqual(there.filter((file) => file.endsWith(".woff2")).sort(), declared);
+  for (const [folder, family] of Object.entries(FONTS)) {
+    for (const weight of [400, 700]) assert.match(css, new RegExp(`@font-face \\{ font-family: "${family}"; font-weight: ${weight}; src: url\\("\\.\\./fonts/${folder}/`));
+    assert.match(read(`ui/fonts/${folder}/OFL.txt`), /SIL Open Font License, Version 1\.1/);     // no font travels without its licence
+  }
+  assert.doesNotMatch(css, /local\("/);                 // the same letters in every computer
 });

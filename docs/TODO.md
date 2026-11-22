@@ -11,8 +11,7 @@ When something is finished, delete it here and update its row in [business-rules
 | P-1 | Java of Eclipse Temurin 21 in the engine, and the comparison again ([ADR-002](adr/ADR-002-P2.md)) | Permission to download it. The one used now may not be distributed |
 | P-2 | Choose a `LICENSE`, and ship the notices of LanguageTool (LGPL), its dictionary (MPL 2.0), Java, Python and pywebview | A decision of the authors |
 | P-3 | Sign the program and the installer | A decision and a payment. Without it, Windows shows a warning, which the guide explains |
-| P-4 | Files of the three reading fonts (E1) | Permission to download them. The steps are in `ui/fonts/README.md` |
-| P-5 | The whole [release checklist](release-checklist.md) | A clean machine |
+| P-4 | The whole [release checklist](release-checklist.md) | A clean machine |
 
 ## Decisions of the user
 
@@ -49,5 +48,5 @@ Found with the real engine on 2026-12-28.
 | TODO-19 (capitals the user wrote) | Fixed: «Luer fille» → «Leur fille», and «avon» is no longer a brand. What is left is C-2 |
 | TODO-20 (80 % with one set of texts only) | Replaced by the bench, which compares with the correct text (H4) |
 | REL-1 to REL-5 | Replaced by the release checklist |
-| E1, E4, C10, C11, G1, H8, H10, H11 | Built; E1 and C10 in part |
+| E1, E4, C10, C11, G1, H8, H10, H11 | Built; C10 in part |
 | C2, H6, H7 | Still open, above |
