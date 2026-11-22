@@ -1,0 +1,49 @@
+{
+ "app": "installed",
+ "machine": {
+  "system": "Windows-10-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "threads": 16,
+  "ram_gb": 15.4,
+  "free_ram_gb": 2.8
+ },
+ "openings": {
+  "shown_s": 0.98,
+  "ready_s": 2.25,
+  "first_result_s": 10.16,
+  "each": [
+   {
+    "shown_s": 2.14,
+    "ready_s": 3.41,
+    "first_result_s": 15.83
+   },
+   {
+    "shown_s": 0.93,
+    "ready_s": 2.22,
+    "first_result_s": 9.3
+   },
+   {
+    "shown_s": 0.93,
+    "ready_s": 2.13,
+    "first_result_s": 9.26
+   },
+   {
+    "shown_s": 0.98,
+    "ready_s": 2.27,
+    "first_result_s": 9.55
+   },
+   {
+    "shown_s": 0.98,
+    "ready_s": 2.24,
+    "first_result_s": 11.4
+   },
+   {
+    "shown_s": 0.98,
+    "ready_s": 2.4,
+    "first_result_s": 10.76
+   }
+  ]
+ },
+ "commit": "857fab8",
+ "note": "Built program, alone on the machine. The first start is right after the build: nothing of it was in the disk cache nor seen by the antivirus."
+}

@@ -192,7 +192,7 @@ def opening(exe: Path, env: dict[str, str]) -> dict[str, float]:
 def openings(exe: Path, env: dict[str, str], times: int) -> dict[str, Any]:
     """Medians. They share one profile, like the starts of a real day; the first one creates it."""
     rows = [opening(exe, env) for _ in range(times)]
-    return {**{name: statistics.median(row[name] for row in rows) for name in rows[0]}, "each": rows}
+    return {**{name: round(statistics.median(row[name] for row in rows), 2) for name in rows[0]}, "each": rows}
 
 
 # --- The report ----------------------------------------------------------------------------------
