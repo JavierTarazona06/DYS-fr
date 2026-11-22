@@ -10,6 +10,7 @@ import sys
 import threading
 from pathlib import Path
 from typing import Any, MutableMapping
+from wsgiref.simple_server import WSGIServer
 
 from dysfr.app.build import build
 from dysfr.app.paths import data_folder
@@ -143,6 +144,9 @@ def _import_webview() -> Any:
     # waits up to 3 s for it; ours stays in the data folder, and InPrivate keeps the text out of it.
     edgechromium.EdgeChrome.on_webview_ready = on_webview_ready
     edgechromium.EdgeChrome.clear_user_data = lambda self: None
+    # Its local server keeps 5 connections waiting and Windows refuses the rest: half a second lost each time,
+    # and a page without one of its files if Python is busy for long.
+    WSGIServer.request_queue_size = 128
     return webview
 
 
