@@ -2,10 +2,11 @@
 
     python packaging/v2/engine/verify_engine.py build/v2/engine [--every 8]
 
-Texts: the corpus in bench/cases and the ~19,000 example sentences of LanguageTool's own French
-rules, so that every rule, filter and dictionary is used at least once. One JVM at a time, about
-4 minutes each; `--every 8` samples the examples and takes under a minute. One request at a time,
-like the application: with two at once LanguageTool itself drops a match now and then.
+Texts: the corpus in bench/cases, every month with its seven weekdays, and the ~19,000 example
+sentences of LanguageTool's own French rules, so that every rule, filter and dictionary is used at
+least once. The dates are there because their names come from Java, and each version has its own table.
+One JVM at a time, about 4 minutes each; `--every 8` samples the examples and takes about a minute. One
+request at a time, like the application: with two at once LanguageTool itself drops a match now and then.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import os
 import re
 import sys
 import time
+from datetime import date
 from html import unescape
 from pathlib import Path
 from typing import Any
@@ -44,8 +46,26 @@ def rule_examples(lt_dir: Path, per_text: int = 40) -> list[str]:
     return ["\n\n".join(sentences[i:i + per_text]) for i in range(0, len(sentences), per_text)]
 
 
+DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+MONTHS = (("janvier", "janv."), ("février", "févr."), ("mars", "mars"), ("avril", "avr."), ("mai", "mai"),
+          ("juin", "juin"), ("juillet", "juill."), ("août", "août"), ("septembre", "sept."), ("octobre", "oct."),
+          ("novembre", "nov."), ("décembre", "déc."))
+
+
+def dates(year: int = 2027) -> list[str]:
+    """One text per month: its 28th with the right weekday and the six wrong ones, as people write it."""
+    texts = []
+    for month, (name, short) in enumerate(MONTHS, 1):
+        first = date(year, month, 28).weekday()
+        days = [DAYS[(first + k) % 7] for k in range(7)]
+        texts.append("\n\n".join(line for day in days for line in (
+            f"La réunion aura lieu le {day} 28 {name} {year}.", f"Rendez-vous {day[:3]}. 28 {short} {year}.",
+            f"On se voit {day} 28/{month:02}/{year}.")))
+    return texts
+
+
 def corpus() -> list[str]:
-    texts = list(EXTRA)
+    texts = [*EXTRA, *dates()]
     for path in sorted((ROOT / "bench" / "cases").glob("*.jsonl")):
         texts += [json.loads(line)["text"] for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     return texts

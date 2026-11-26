@@ -10,9 +10,16 @@ from pathlib import Path
 import pytest
 
 ENGINE = Path(__file__).resolve().parents[3] / "packaging" / "v2" / "engine"
-spec = importlib.util.spec_from_file_location("build_engine", ENGINE / "build_engine.py")
-build_engine = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(build_engine)
+
+
+def _script(name: str):
+    spec = importlib.util.spec_from_file_location(name, ENGINE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build_engine, verify_engine = _script("build_engine"), _script("verify_engine")
 
 
 @pytest.mark.parametrize("path, kept", [
@@ -27,6 +34,15 @@ spec.loader.exec_module(build_engine)
 ])
 def test_what_is_kept(path, kept):
     assert build_engine.keep(Path(path)) is kept
+
+
+def test_the_release_check_uses_every_name_of_the_calendar():
+    """Day and month names come from Java's own tables: another Java could change them."""
+    texts = verify_engine.dates(2027)
+    assert len(texts) == 12 and all(day in text for text in texts for day in verify_engine.DAYS)
+    assert all(name in text and short in text for text, (name, short) in zip(texts, verify_engine.MONTHS))
+    assert texts[11].startswith("La réunion aura lieu le mardi 28 décembre 2027.")       # the right one goes first
+    assert set(texts) <= set(verify_engine.corpus())
 
 
 def _fake_sources(tmp_path: Path, vendor: str) -> tuple[Path, Path]:

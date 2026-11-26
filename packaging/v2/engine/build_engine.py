@@ -1,6 +1,6 @@
 """Build `engine/`: a minimal Java plus a French-only LanguageTool. No downloads.
 
-    python packaging/v2/engine/build_engine.py --jdk "C:/Program Files/Java/jdk-25" --out build/v2/engine
+    python packaging/v2/engine/build_engine.py --release --jdk <Temurin 21> --out build/v2/engine
     python packaging/v2/engine/verify_engine.py build/v2/engine
 
 The recipe and its measurements are in docs/adr/ADR-002-P2.md. The source folders are never
