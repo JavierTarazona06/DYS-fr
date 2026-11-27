@@ -95,9 +95,13 @@ test("the person's words can be shown, but they are not part of the text to sele
 });
 
 test("Ctrl+A and Ctrl+C on the corrected text take only the text, without its look", async () => {
-  await page.js("document.getElementById('result').focus()");
+  const added = "document.getElementById('result').append('\\nEt\u00a0: deux lignes.')";
+  await page.js(`${added}, document.getElementById('result').focus()`);
   await page.press("Control+a");
-  assert.deepEqual(await copied(), { text: await page.js("document.getElementById('result').textContent"), types: ["text/plain"], handled: true });
+  const text = await page.js("document.getElementById('result').textContent");
+  assert.ok(text.includes("\nEt\u00a0:"));
+  assert.deepEqual(await copied(), { text: text.replaceAll("\n", "\r\n"), types: ["text/plain"], handled: true });
+  await page.js("document.getElementById('result').lastChild.remove()");
   await page.js("getSelection().collapseToStart()");
   assert.equal((await copied()).handled, false);         // nothing selected: what was on the clipboard stays
 });

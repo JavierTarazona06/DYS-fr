@@ -204,7 +204,7 @@ export function mount(app) {
       if (old.nextSibling?.data === " ") old.nextSibling.remove();
       old.remove();
     }
-    event.clipboardData.setData("text/plain", piece.textContent);
+    event.clipboardData.setData("text/plain", piece.textContent.replaceAll("\n", "\r\n"));   // as Windows writes them, and « Copier » too
     event.preventDefault();
   });
   result.addEventListener("keydown", (event) => {
