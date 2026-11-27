@@ -195,7 +195,24 @@ export function mount(app) {
     const index = marks.findIndex(({ element }) => element.contains(target));
     if (index >= 0 && getSelection().isCollapsed) openCard(index);
   });
+  // Only the text: with its look, Word would also paste the background, the size and the underlines.
+  result.addEventListener("copy", (event) => {
+    const selection = getSelection();
+    if (selection.isCollapsed) return;
+    const piece = selection.getRangeAt(0).cloneContents();
+    for (const old of piece.querySelectorAll("del")) {
+      if (old.nextSibling?.data === " ") old.nextSibling.remove();
+      old.remove();
+    }
+    event.clipboardData.setData("text/plain", piece.textContent);
+    event.preventDefault();
+  });
   result.addEventListener("keydown", (event) => {
+    if (event.ctrlKey && event.key.toLowerCase() === "a") {   // this text, not the whole page
+      getSelection().selectAllChildren(result);
+      event.preventDefault();
+      return;
+    }
     if (!marks.some(({ element }) => element === event.target)) return;
     const go = { ArrowRight: here + 1, ArrowDown: here + 1, ArrowLeft: here - 1, ArrowUp: here - 1, Home: 0, End: marks.length - 1 }[event.key];
     if (go !== undefined) focusMark(go);

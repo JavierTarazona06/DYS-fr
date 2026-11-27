@@ -5,6 +5,13 @@ import { openPage } from "./browser.mjs";
 
 let page;
 const result = () => page.js("document.getElementById('result').innerText.replaceAll('?', '')");
+// The event that Ctrl+C sends, with a clipboard of its own: a test never touches the one of the person.
+const copied = () => page.js(`(() => {
+  const result = document.getElementById("result"), clipboardData = new DataTransfer();
+  if (getSelection().isCollapsed && document.querySelector(".mark del")) getSelection().selectAllChildren(result);
+  const handled = !result.dispatchEvent(new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }));
+  return { text: clipboardData.getData("text/plain"), types: [...clipboardData.types], handled };
+})()`);
 const cardOpen = () => page.js("document.getElementById('card').matches(':popover-open')");
 before(async () => {
   page = await openPage();
@@ -83,7 +90,16 @@ test("the person's words can be shown, but they are not part of the text to sele
   await page.js("document.getElementById('originals').click()");
   assert.equal(await page.js("document.querySelector('.mark del').textContent"), "sui");
   assert.equal(await page.js("getComputedStyle(document.querySelector('.mark del')).userSelect"), "none");
+  assert.equal((await copied()).text, await page.js("[...document.getElementById('result').childNodes].map((n) => n.lastChild?.textContent ?? n.textContent).join('')"));
   await page.js("document.getElementById('originals').click()");
+});
+
+test("Ctrl+A and Ctrl+C on the corrected text take only the text, without its look", async () => {
+  await page.js("document.getElementById('result').focus()");
+  await page.press("Control+a");
+  assert.deepEqual(await copied(), { text: await page.js("document.getElementById('result').textContent"), types: ["text/plain"], handled: true });
+  await page.js("getSelection().collapseToStart()");
+  assert.equal((await copied()).handled, false);         // nothing selected: what was on the clipboard stays
 });
 
 test("a better sentence that arrives with the card open does not move it", async () => {
