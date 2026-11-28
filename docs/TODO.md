@@ -8,7 +8,7 @@ When something is finished, delete it here and update its row in [business-rules
 
 | # | What | Why it waits |
 |---|---|---|
-| P-1 | Java of Eclipse Temurin 21 in the engine, and the comparison again ([ADR-002](adr/ADR-002-P2.md)) | Permission to download it. The one used now may not be distributed |
+| P-1 | Java of Eclipse Temurin 21 in the engine, and the comparison again ([ADR-002](adr/ADR-002-P2.md)) | The engine is built and gives the same corrections. What is left is the final installer with it |
 | P-2 | Choose a `LICENSE`, and ship the notices of LanguageTool (LGPL), its dictionary (MPL 2.0), Java, Python and pywebview | A decision of the authors |
 | P-3 | Sign the program and the installer | A decision and a payment. Without it, Windows shows a warning, which the guide explains |
 | P-4 | The whole [release checklist](release-checklist.md) | A clean machine |
@@ -28,10 +28,10 @@ Found with the real engine on 2026-12-28.
 - **C-3. «ki» before a verb.** «Il m'a di ki vien demin» → «Il m'a dit qui viens demain»: it wanted «qu'il vient».
 - **C-4. A town in small letters.** «jhabite a bordeaux» → «J'habite à bordeaux», with the small letter and without a doubt.
 - **C-5. «ou» → «où»** cannot be told apart without understanding the sentence. Known since the plan.
+- **C-6. «Je suis contant»** is neither corrected nor offered. «contant» exists, so LanguageTool does not report it, and the words that sound alike are only looked for when the one written does not exist. Found by the user.
 
 ## To be checked
 
-- **V-1. Real clipboard.** Ctrl+C, Ctrl+V and «Copier» have been tried inside the page, not between programs.
 - **V-2. A modest computer**: 8 GB of RAM, 4 cores. All the times are from a fast one.
 - **V-3. Screen readers**: NVDA and Narrator. Names, roles and order have been looked at; nobody has listened to them.
 - **V-4. Windows 10 without WebView2.**
