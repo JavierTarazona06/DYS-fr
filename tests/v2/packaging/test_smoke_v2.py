@@ -52,6 +52,23 @@ def test_the_tree_includes_grandchildren():
     smoke.wait_for(lambda: not smoke.tree(parent.pid), 5, "still there")
 
 
+def test_an_older_process_is_nobody_s_child(monkeypatch):
+    """Seen for real: RadeonSoftware.exe, whose dead parent had the number that DYS-fr got later."""
+    monkeypatch.setattr(smoke, "processes", lambda: {7: (1, "DYS-fr.exe"), 8: (7, "java.exe"), 9: (7, "RadeonSoftware.exe"),
+                                                     10: (9, "cncmd.exe"), 11: (8, "secret.exe")})
+    monkeypatch.setattr(smoke, "born", {7: 100, 8: 101, 9: 50, 10: 51, 11: 0}.get)
+    assert smoke.tree(7) == {7: "DYS-fr.exe", 8: "java.exe", 11: "secret.exe"}      # unknown age: it counts
+
+
+def test_the_age_of_a_process_is_known():
+    child = subprocess.Popen([sys.executable, "-S", "-c", "input()"], stdin=subprocess.PIPE)
+    try:
+        assert 0 < smoke.born(os.getpid()) < smoke.born(child.pid)
+    finally:
+        child.stdin.close()
+        child.wait(10)
+
+
 def test_nothing_of_this_machine_helps_the_program(monkeypatch, tmp_path):
     monkeypatch.setenv("PYTHONPATH", "x")
     monkeypatch.setenv("JAVA_HOME", "x")

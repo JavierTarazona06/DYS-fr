@@ -47,11 +47,27 @@ def processes() -> dict[int, tuple[int, str]]:
     return found
 
 
+def born(pid: int) -> int:
+    """When a process started, in Windows time; 0 if it cannot be asked."""
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype, kernel.OpenProcess.argtypes = wintypes.HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(ctypes.c_int64)] * 4
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel.OpenProcess(0x1000, False, pid)                 # PROCESS_QUERY_LIMITED_INFORMATION
+    times = [ctypes.c_int64() for _ in range(4)]
+    if handle:
+        kernel.GetProcessTimes(handle, *map(ctypes.byref, times))
+        kernel.CloseHandle(handle)
+    return times[0].value
+
+
 def tree(root: int) -> dict[int, str]:
-    """The process and its descendants."""
+    """The process and its descendants. Windows gives the numbers of dead processes to new ones, so a "child"
+    older than its parent belongs to another program that had that number before."""
     everyone, inside = processes(), {root}
+    child_of = lambda pid, parent: parent in inside and not 0 < born(pid) < born(parent)
     while True:
-        more = {pid for pid, (parent, _) in everyone.items() if parent in inside} - inside
+        more = {pid for pid, (parent, _) in everyone.items() if pid not in inside and child_of(pid, parent)}
         if not more:
             return {pid: everyone[pid][1] for pid in inside if pid in everyone}
         inside |= more
