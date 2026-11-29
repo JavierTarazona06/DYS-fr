@@ -3,8 +3,8 @@
     python packaging/v2/windows/smoke_test_v2.py <folder or DYS-fr.exe>
 
 1. Without a window: correct a sentence, end with code 0.
-2. With the window: correct a sentence with the real page, undo one edit, close it with WM_CLOSE;
-   no process is left and nobody connected outside this computer.
+2. With the window, twice with the same profile: correct a sentence with the real page and close it with WM_CLOSE;
+   no process is left, nobody connected outside this computer and the sign-in of Edge was not loaded.
 """
 from __future__ import annotations
 
@@ -55,6 +55,25 @@ def tree(root: int) -> dict[int, str]:
         if not more:
             return {pid: everyone[pid][1] for pid in inside if pid in everyone}
         inside |= more
+
+
+def libraries(pid: int) -> set[str]:
+    """Names of the DLLs a process has loaded."""
+    class Entry(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("module", wintypes.DWORD), ("pid", wintypes.DWORD), ("a", wintypes.DWORD),
+                    ("b", wintypes.DWORD), ("base", ctypes.c_void_p), ("bytes", wintypes.DWORD), ("handle", wintypes.HMODULE),
+                    ("name", wintypes.WCHAR * 256), ("path", wintypes.WCHAR * 260)]
+
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    snapshot = wintypes.HANDLE(kernel.CreateToolhelp32Snapshot(8, pid))
+    entry, found = Entry(size=ctypes.sizeof(Entry)), set()
+    more = kernel.Module32FirstW(snapshot, ctypes.byref(entry))
+    while more:
+        found.add(entry.name.lower())
+        more = kernel.Module32NextW(snapshot, ctypes.byref(entry))
+    kernel.CloseHandle(snapshot)
+    return found
 
 
 def window_of(pid: int) -> int:
@@ -210,10 +229,12 @@ def window(exe: Path, env: dict[str, str]) -> dict[str, object]:
         watching.set()
         watcher.join(10)
         family = tree(app.pid)
+        signing_in = [pid for pid, name in family.items() if "webview" in name.lower() and "oneauth.dll" in libraries(pid)]
         user32.PostMessageW(wintypes.HWND(handle), 0x0010, 0, 0)    # WM_CLOSE
         app.wait(20)
         wait_for(lambda: not family.keys() & processes().keys(), 10, f"processes left: {family}")
         assert not outside, f"connections outside this computer: {outside}"
+        assert not signing_in, "Edge loaded its sign-in, which connects on its own: look at OFFLINE in window.py"
         return {"window_s": round(shown, 2), "ready_s": round(ready, 2), "window_first_result_s": round(first, 2),
                 "processes": len(family)}
     finally:
@@ -225,7 +246,9 @@ def window(exe: Path, env: dict[str, str]) -> dict[str, object]:
 def run(exe: Path) -> dict[str, object]:
     with tempfile.TemporaryDirectory(prefix="DYS-fr é ", ignore_cleanup_errors=True) as folder:
         env = clean_environment(Path(folder))
-        return {**headless(exe, env), **window(exe, env)}
+        report = {**headless(exe, env), **window(exe, env)}
+        window(exe, env)                    # Edge does more things when its profile already exists
+        return report
 
 
 def main() -> None:

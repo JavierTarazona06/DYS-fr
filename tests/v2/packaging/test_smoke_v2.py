@@ -36,6 +36,11 @@ def test_real_netstat_is_understood():
         assert smoke.outside_connections({os.getpid()}) == set()
 
 
+def test_the_libraries_of_a_process_are_seen():
+    assert {"kernel32.dll", f"python{sys.version_info[0]}{sys.version_info[1]}.dll"} <= smoke.libraries(os.getpid())
+    assert "oneauth.dll" not in smoke.libraries(os.getpid())
+
+
 def test_the_tree_includes_grandchildren():
     code = "import subprocess, sys; subprocess.run([sys.executable, '-S', '-c', 'input()'])"
     parent = subprocess.Popen([sys.executable, "-S", "-c", code], stdin=subprocess.PIPE)

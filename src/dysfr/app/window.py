@@ -21,9 +21,13 @@ TITLE = "DYS-fr"
 SIZE = (1100, 760)
 # --paper of each theme in ui/styles/comfort.css: what shows until the page is painted.
 BACKGROUNDS = {"creme": "#FBF5E6", "clair": "#F3F5F8", "sombre": "#1B1E23", "contraste": "#000000"}
-# WebView2 is a whole Edge: left alone, it calls Microsoft a few seconds after opening. Without name
-# resolution it cannot reach anything, whatever a future version of Edge decides to do.
-OFFLINE = ("--disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync "
+# WebView2 is a whole Edge: left alone, it calls Microsoft a few seconds after opening. Without name resolution
+# its network cannot reach anything. Its sign-in (oneauth.dll) uses the network of Windows instead, so it must not
+# load at all: that takes the two OneAuth names together. They are not documented: smoke_test_v2.py says if a new
+# Edge stops obeying them.
+# This list replaces the one of pywebview, which only holds ElasticOverscroll.
+OFFLINE = ("--disable-features=ElasticOverscroll,msOneAuthWAM,msForceOneAuthWAM --disable-background-networking "
+           "--disable-component-update --disable-domain-reliability --disable-sync "
            '--no-first-run --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"')
 ARGUMENTS = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"
 # Right click: only what serves to write. "Reload" would lose the text.
