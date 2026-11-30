@@ -89,7 +89,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 
 | # | Rule | Status | How |
 |---|---|---|---|
-| F1 | It works without Internet and sends nothing | **Holds** | Only `127.0.0.1`. WebView2, which calls Microsoft on its own, starts without name resolution (`OFFLINE` in `app/window.py`, `tests/v2/app/test_offline.py`) |
+| F1 | It works without Internet and sends nothing | **Holds** | Only `127.0.0.1`. WebView2, which calls Microsoft on its own, starts without name resolution and without the sign-in of Edge (`OFFLINE` in `app/window.py`, `smoke_test_v2.py`). To check again with each new WebView2: see ADR-001 |
 | F2 | No account | **Holds** | |
 | F3 | Nothing else to install | **Holds otherwise** | Java and LanguageTool travel inside. WebView2 comes with Windows 11 and with up-to-date Windows 10; when it is missing, the installer says so |
 | F4 | Downloads are never part of a correction | **Holds** | 2.0 downloads nothing |
