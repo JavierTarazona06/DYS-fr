@@ -13,8 +13,10 @@ What has to be true before an installer reaches a client. Nothing of this has be
 
 ## The build
 
+`build.py` puts the WebView2 setup in the installer if it finds it in `build/v2/vendor/MicrosoftEdgeWebview2Setup.exe`. Both installers must come from the same `freeze`: only the `--test` one can be tried on a computer that has DYS-fr.
+
 - [ ] `build.py freeze` and `build.py installer`; note size and SHA-256.
-- [ ] `smoke_test_v2.py` over the frozen folder, and `install_test.py` over the `--test` build.
+- [ ] `smoke_test_v2.py` over the frozen folder, with the newest WebView2, and `install_test.py` over the `--test` build.
 - [ ] Signed, or the client has been told about the warning of SmartScreen. The guide explains it.
 
 ## On a clean machine

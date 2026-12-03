@@ -8,10 +8,10 @@ When something is finished, delete it here and update its row in [business-rules
 
 | # | What | Why it waits |
 |---|---|---|
-| P-1 | Java of Eclipse Temurin 21 in the engine, and the comparison again ([ADR-002](adr/ADR-002-P2.md)) | The engine is built and gives the same corrections. What is left is the final installer with it |
 | P-2 | Choose a `LICENSE`, and ship the notices of LanguageTool (LGPL), its dictionary (MPL 2.0), Java, Python and pywebview | A decision of the authors |
 | P-3 | Sign the program and the installer | A decision and a payment. Without it, Windows shows a warning, which the guide explains |
-| P-4 | The whole [release checklist](release-checklist.md) | A clean machine |
+| P-4 | The whole [release checklist](release-checklist.md) | A clean machine. The installer without `--test` has been built, with Temurin 21, the fonts and the WebView2 setup inside, but never run: the computers of the project have 0.1 installed |
+| P-5 | The version without `.dev`, and build again | The day it is published |
 
 ## Decisions of the user
 
@@ -35,6 +35,7 @@ Found with the real engine on 2026-12-28.
 - **V-2. A modest computer**: 8 GB of RAM, 4 cores. All the times are from a fast one.
 - **V-3. Screen readers**: NVDA and Narrator. Names, roles and order have been looked at; nobody has listened to them.
 - **V-4. Windows 10 without WebView2.**
+- **V-6. Each new WebView2.** It updates itself, and what keeps its sign-in off is not documented by Microsoft. `smoke_test_v2.py` says if it comes back ([ADR-001](adr/ADR-001-P1.md)). Tried with 159.0.4402.78.
 - **V-5. People with dyslexia** (H7). No text of the bench was written by one.
 
 ## What became of the queue of 0.1
