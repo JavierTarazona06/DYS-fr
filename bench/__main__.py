@@ -1,12 +1,12 @@
 """Measure a pipeline over the corpus.
 
     python -m bench                                       the stand-in pipeline, every text file
-    python -m bench --pipeline bench.legacy_adapter:v01 --cases realista24 dev
+    python -m bench --pipeline dysfr.app.build:ready --cases realista24 dev      version 2, with its engine
     python -m bench --pipeline X --pairs trampas arreglos what the judge does with known proposals
     python -m bench --pipeline X --cases test --details --out result.json
 
 The JSON has no dates and no times: two runs of the same code give the same bytes.
-Times and memory are in `python -m bench.perf`.
+Times and memory are in `python -m bench.perf`; the installed program, in `python -m bench.audit`.
 """
 from __future__ import annotations
 

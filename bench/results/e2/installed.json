@@ -1,0 +1,276 @@
+{
+ "setup": "DYS-fr-prueba-62a18e1-Setup.exe",
+ "setup_mb": 104.5,
+ "elevated": false,
+ "install_s": 9.2,
+ "installed_mb": 175.9,
+ "openings": {
+  "shown_s": 0.98,
+  "ready_s": 2.32,
+  "first_result_s": 10.39,
+  "each": [
+   {
+    "shown_s": 1.21,
+    "ready_s": 2.82,
+    "first_result_s": 10.2
+   },
+   {
+    "shown_s": 0.98,
+    "ready_s": 2.33,
+    "first_result_s": 9.92
+   },
+   {
+    "shown_s": 0.98,
+    "ready_s": 2.28,
+    "first_result_s": 10.41
+   },
+   {
+    "shown_s": 0.98,
+    "ready_s": 2.31,
+    "first_result_s": 10.38
+   },
+   {
+    "shown_s": 0.98,
+    "ready_s": 2.32,
+    "first_result_s": 10.4
+   },
+   {
+    "shown_s": 0.93,
+    "ready_s": 2.32,
+    "first_result_s": 10.61
+   }
+  ]
+ },
+ "perf": {
+  "machine": {
+   "system": "Windows-10-10.0.26300-SP0",
+   "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+   "threads": 16,
+   "ram_gb": 15.4,
+   "free_ram_gb": 2.6
+  },
+  "start": {
+   "first_result_s": 8.97,
+   "status": "corrected"
+  },
+  "latency": {
+   "frase": {
+    "n": 60,
+    "words": 10,
+    "p50_ms": 95,
+    "p95_ms": 165,
+    "max_ms": 477,
+    "failed": 0
+   },
+   "parrafo": {
+    "n": 12,
+    "words": 114,
+    "p50_ms": 469,
+    "p95_ms": 850,
+    "max_ms": 850,
+    "failed": 0
+   },
+   "pagina": {
+    "n": 12,
+    "words": 345,
+    "p50_ms": 752,
+    "p95_ms": 898,
+    "max_ms": 898,
+    "failed": 0
+   }
+  },
+  "memory_mb": {
+   "peak_resident": 499,
+   "peak_private": 529,
+   "end_resident": 491,
+   "end_private": 519,
+   "end_by_process": [
+    [
+     "java.exe",
+     436,
+     478
+    ],
+    [
+     "DYS-fr.exe",
+     48,
+     40
+    ],
+    [
+     "conhost.exe",
+     7,
+     1
+    ]
+   ]
+  },
+  "processes_left": 0,
+  "goals": [
+   {
+    "goal": "Ventana lista para escribir",
+    "value": 2.32,
+    "unit": "s",
+    "limit": 3,
+    "target": 1.5,
+    "ok": true,
+    "target_met": false
+   },
+   {
+    "goal": "1–2 frases en caliente, p95",
+    "value": 165,
+    "unit": "ms",
+    "limit": 1000,
+    "target": 400,
+    "ok": true,
+    "target_met": true
+   },
+   {
+    "goal": "Página de ~300 palabras, mediana",
+    "value": 752,
+    "unit": "ms",
+    "limit": 2000,
+    "target": 1000,
+    "ok": true,
+    "target_met": true
+   },
+   {
+    "goal": "De abrir a la primera corrección",
+    "value": 8.97,
+    "unit": "s",
+    "limit": 12,
+    "target": 6,
+    "ok": true,
+    "target_met": false
+   },
+   {
+    "goal": "Procesos vivos al cerrar",
+    "value": 0,
+    "unit": "",
+    "limit": 0,
+    "target": 0,
+    "ok": true,
+    "target_met": true
+   }
+  ],
+  "window": {
+   "shown_s": 0.98,
+   "ready_s": 2.32,
+   "first_result_s": 10.39,
+   "each": [
+    {
+     "shown_s": 1.21,
+     "ready_s": 2.82,
+     "first_result_s": 10.2
+    },
+    {
+     "shown_s": 0.98,
+     "ready_s": 2.33,
+     "first_result_s": 9.92
+    },
+    {
+     "shown_s": 0.98,
+     "ready_s": 2.28,
+     "first_result_s": 10.41
+    },
+    {
+     "shown_s": 0.98,
+     "ready_s": 2.31,
+     "first_result_s": 10.38
+    },
+    {
+     "shown_s": 0.98,
+     "ready_s": 2.32,
+     "first_result_s": 10.4
+    },
+    {
+     "shown_s": 0.93,
+     "ready_s": 2.32,
+     "first_result_s": 10.61
+    }
+   ]
+  }
+ },
+ "privacy": {
+  "webview2": "159.0.4402.78",
+  "windows": {
+   "first": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 282,
+    "slowest_s": 0.09
+   },
+   "again": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 290,
+    "slowest_s": 0.07
+   },
+   "killed": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.1,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 242,
+    "slowest_s": 0.08
+   },
+   "after": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 287,
+    "slowest_s": 0.08
+   },
+   "long": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 4146,
+    "slowest_s": 0.09
+   }
+  },
+  "headless": {
+   "status": "corrected",
+   "left": 0
+  },
+  "disk": {
+   "found": [],
+   "read": 1635,
+   "control": 2,
+   "not_read": {
+    "of_dysfr": [],
+    "of_other_programs": 0
+   }
+  },
+  "written": [
+   "DYS-fr/",
+   "DYS-fr/.0-0",
+   "DYS-fr/.bak",
+   "DYS-fr/.dat",
+   "DYS-fr/.db",
+   "DYS-fr/.db-journal",
+   "DYS-fr/.db-wal",
+   "DYS-fr/.json",
+   "DYS-fr/.ldb",
+   "DYS-fr/.log",
+   "DYS-fr/.old",
+   "DYS-fr/.pma",
+   "temp/.properties"
+  ],
+  "ok": true
+ },
+ "uninstall_s": 1.7
+}
