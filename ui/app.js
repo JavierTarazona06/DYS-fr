@@ -1,4 +1,5 @@
 // Joins the page, the session and the bridge. Changes, comfort and speech hang from `app`.
+import { mount as mountAi } from "./ai.js";
 import { connect } from "./bridge.js";
 import { mount as mountChanges } from "./changes.js";
 import { mount as mountComfort } from "./comfort.js";
@@ -16,6 +17,8 @@ const SAY = {
   interrupted: "Votre texte a changé. Appuyez de nouveau sur « Corriger ».",
   stale: "Votre texte a changé depuis cette correction. Appuyez sur « Corriger » pour la mettre à jour.",
   clean: "Aucune erreur trouvée.",
+  reading: "L’IA relit votre texte…",
+  read: "L’IA a fini de relire.",
   partial: "Une partie du texte n’a pas pu être vérifiée.",
   copied: "Texte corrigé copié.",
   copiedStale: "Texte copié, mais sans vos derniers changements : appuyez d’abord sur « Corriger ».",
@@ -42,7 +45,7 @@ export function start(root = document) {
   const ready = connect();
   let engine = "starting";
   let lastError = "";
-  let told = "";                    // the last outcome: a screen reader says every change of the status
+  let advanced = "off";
 
   const app = {
     session, elements, ready,
@@ -92,19 +95,21 @@ export function start(root = document) {
   function onEvent(event) {
     if (event.type === "status") {
       const before = engine;
-      engine = event.engine;
+      const wasReading = advanced === "working";
+      ({ engine, advanced } = event);
       if (engine === "failed") app.say(SAY.broken);
       else if (before !== engine && session.phase === "idle" && !session.shown) app.say(SAY[engine]);
+      else if (session.phase === "done" && !session.stale && wasReading !== (advanced === "working")) {
+        const outcome = summary(session.counts(), session.shown.status);
+        app.say(wasReading ? `${SAY.read} ${outcome}` : `${outcome} ${SAY.reading}`);
+      }
     } else if (event.type === "error") {
       lastError = event.message;
       if (event.request_id === undefined) app.say(event.message);
     } else if (event.type === "result" && session.receive(event.result)) {
       if (session.phase === "failed") app.say(lastError || SAY.broken);
-      else if (event.result.stage === "base" || !session.stale) {
-        const outcome = summary(session.counts(), session.shown.status);
-        if (event.result.stage === "base" || outcome !== told) app.say(outcome);
-        told = outcome;
-      }
+      // What the AI adds is told once, when it ends: a screen reader says every change of the status.
+      else if (event.result.stage === "base") app.say(summary(session.counts(), session.shown.status));
     }
   }
 
@@ -130,7 +135,7 @@ export function start(root = document) {
     });
   }
 
-  for (const mount of [mountChanges, mountComfort, mountSpeech]) mount(app);
+  for (const mount of [mountChanges, mountComfort, mountAi, mountSpeech]) mount(app);
   app.say(SAY.starting);
   ready.then(async (bridge) => {
     bridge.onEvent(onEvent);

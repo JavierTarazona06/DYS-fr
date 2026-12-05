@@ -1,4 +1,4 @@
-"""Runs corrections in one worker thread and reports them as bridge events."""
+"""Runs corrections in a worker thread, the AI in another, and reports them as bridge events."""
 from __future__ import annotations
 
 import logging
@@ -16,7 +16,9 @@ Emit = Callable[[dict], None]
 class Service:
     """Only the newest request matters: a new one cancels whatever was running or waiting.
 
-    `emit` receives wire events and may be called from any thread.
+    `emit` receives wire events and may be called from any thread. The AI has its own thread, so a new
+    text never waits for a sentence it is still reading. `second` may say with `state()` that it is
+    "off" or "unavailable"; without that method it is always on.
     """
 
     def __init__(self, pipeline: Pipeline, emit: Emit, *, first: Proposer, second: Proposer | None = None,
@@ -24,10 +26,14 @@ class Service:
                  dictionary: Callable[[], Sequence[str]] = tuple) -> None:
         self._pipeline, self._emit, self._explain, self._dictionary = pipeline, emit, explain, dictionary
         self._first, self._second = first, second
-        self._state = {"engine": "starting", "advanced": "starting" if second else "off"}
+        self._ai_missing: Callable[[], str] = getattr(second, "state", lambda: "") if second else lambda: "off"
+        self._state = {"engine": "starting", "advanced": self._ai_missing() or "starting"}
         self._wake, self._waiting, self._current, self._closed = threading.Condition(), None, "", False
+        self._to_read: tuple[Result, str, frozenset[str]] | None = None     # a base result for the AI
+        self._ai_turn = threading.Lock()    # one start or stop of the AI at a time
         self._tried = threading.Event()     # the engine has started, or has failed to
         self._threads = [threading.Thread(target=self._work, name="corrections", daemon=True),
+                         threading.Thread(target=self._read, name="ai", daemon=True),
                          threading.Thread(target=self._prepare, name="prepare", daemon=True)]
 
     def start(self) -> None:
@@ -41,18 +47,22 @@ class Service:
         with self._wake:
             if self._closed:
                 return {"accepted": False}
-            self._waiting, self._current = dict(request), request["request_id"]
+            self._waiting, self._to_read, self._current = dict(request), None, request["request_id"]
             self._wake.notify_all()
         return {"accepted": True}
 
     def cancel(self, request_id: str) -> None:
         with self._wake:
             if self._current == request_id:
-                self._waiting, self._current = None, ""
+                self._waiting, self._to_read, self._current = None, None, ""
+
+    def ai_changed(self) -> None:
+        """The person turned the AI on or off, or its model has just arrived. Returns at once."""
+        threading.Thread(target=self._follow_ai, name="ai-switch", daemon=True).start()
 
     def close(self) -> None:
         with self._wake:
-            self._closed, self._waiting, self._current = True, None, ""
+            self._closed, self._waiting, self._to_read, self._current = True, None, None, ""
             self._wake.notify_all()
         self._tried.set()
         for proposer in filter(None, (self._first, self._second)):
@@ -63,8 +73,28 @@ class Service:
             self._start_up("engine", self._first)
         finally:
             self._tried.set()
-        if self._second is not None:
-            self._start_up("advanced", self._second)
+        if not self._ai_missing():
+            self._start_ai()
+
+    def _follow_ai(self) -> None:
+        missing = self._ai_missing()
+        if not missing:
+            self._start_ai()
+            return
+        if hasattr(self._second, "rest"):
+            self._second.rest()                 # also cuts short a model that is still loading
+        with self._ai_turn:
+            if self._ai_missing():
+                self._set("advanced", missing)
+
+    def _start_ai(self) -> bool:
+        with self._ai_turn:                     # who comes while it loads waits for the same start
+            if self._closed or self._ai_missing():
+                return False
+            if self._state["advanced"] in ("ready", "working"):
+                return True
+            self._set("advanced", "starting")
+            return self._start_up("advanced", self._second)
 
     def _start_up(self, name: str, proposer: Proposer) -> bool:
         try:
@@ -109,12 +139,39 @@ class Service:
         self._send(base)
         if base.status == "failed":
             return
-        for span in self._pipeline.sentences(base):
-            if self._current != base.request_id:
-                return
-            better = self._pipeline.advanced(base, span, level, words)
+        with self._wake:
+            if self._current == base.request_id and not self._ai_missing():
+                self._to_read = base, level, words
+                self._wake.notify_all()
+
+    def _read(self) -> None:
+        while True:
+            with self._wake:
+                self._wake.wait_for(lambda: self._closed or self._to_read)
+                if self._closed:
+                    return
+                (base, level, words), self._to_read = self._to_read, None
+            try:
+                self._improve(base, level, words)
+            except Exception:           # the first correction is already on the screen
+                log.exception("the AI failed")
+
+    def _improve(self, base: Result, level: str, words: frozenset[str]) -> None:
+        spans = self._pipeline.sentences(base)
+        if not spans or not self._start_ai():
+            return
+        wanted = lambda: self._current == base.request_id and not self._ai_missing()       # noqa: E731
+        if not wanted():
+            return
+        self._set("advanced", "working")
+        began = time.perf_counter()
+        for span in spans:
+            better = self._pipeline.advanced(base, span, level, words) if wanted() else None
             if better is not None:
                 self._send(better)
+        log.info("ai: %d sentences in %.0f ms", len(spans), (time.perf_counter() - began) * 1000)
+        if self._state["advanced"] == "working":
+            self._set("advanced", "ready")
 
     def _send(self, result: Result) -> None:
         if self._current != result.request_id:

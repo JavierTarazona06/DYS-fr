@@ -54,7 +54,7 @@ export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advance
 
   const emit = (event) => listeners.forEach((callback) => callback(event));
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const state = () => ({ engine: fail ? "failed" : "ready", advanced: advanced ? "ready" : "off" });
+  const state = (working = false) => ({ engine: fail ? "failed" : "ready", advanced: !advanced ? "off" : working ? "working" : "ready" });
 
   async function run({ request_id, revision, text }) {
     const result = (stage, status, edits, replaced_span = null) => emit({
@@ -70,15 +70,17 @@ export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advance
     }
     const base = findEdits(text, TABLE, "lt:FAKE");
     result("base", base.applied.length + base.doubtful.length ? "corrected" : "nothing_found", base);
-    if (!advanced) return;
+    if (!advanced || !(base.applied.length + base.doubtful.length)) return;
+    emit({ type: "status", ...state(true) });
     for (const sentence of text.matchAll(/[^.!?\s][^.!?\r\n]*[.!?]*/g)) {
       const span = [sentence.index, sentence.index + sentence[0].length];
       const touched = [...base.applied, ...base.doubtful].some((e) => e.start >= span[0] && e.end <= span[1]);
       if (!touched) continue;
       await wait(advancedDelayMs);
-      if (cancelled.has(request_id)) return;
+      if (cancelled.has(request_id)) break;
       result("advanced", "corrected", findEdits(text, ADVANCED, "llm:FAKE", span), span);
     }
+    emit({ type: "status", ...state() });
   }
 
   return {

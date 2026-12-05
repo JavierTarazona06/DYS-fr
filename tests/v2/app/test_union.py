@@ -124,7 +124,7 @@ def test_the_stand_in_engine_is_only_used_when_asked(monkeypatch, tmp_path):
     monkeypatch.delenv("DYSFR_FAKE", raising=False)
     monkeypatch.setenv("DYSFR_ASSETS", str(tmp_path))
     _, service = build.build(lambda event: None)
-    assert "Fake" not in type(service._pipeline).__name__ and service._second is None
+    assert "Fake" not in type(service._pipeline).__name__ and service.status()["advanced"] == "off"
 
 
 @needs_engine
@@ -147,13 +147,13 @@ def test_its_own_engine_comes_back_after_dying_and_ends_with_the_program(tmp_pat
     assert "java.exe" not in left
 
 
-def test_with_no_model_approved_the_ai_neither_starts_nor_is_looked_for(tmp_path):
-    """ADR-004. Not even with settings that ask for it."""
-    (tmp_path / "settings.json").write_text(json.dumps({"advanced_enabled": True, "model_id": "qwen-3b"}), encoding="utf-8")
+def test_settings_that_ask_for_the_ai_without_its_model_start_nothing(tmp_path):
+    """ADR-004: the model only arrives when the person downloads it."""
+    (tmp_path / "settings.json").write_text(json.dumps({"advanced_enabled": True, "model_id": "gemma-3-4b"}), encoding="utf-8")
     code = ("import json, sys; from dysfr.app.build import build; api, service = build(print); "
             "print(json.dumps([api.settings_get()['advanced_enabled'], service.status()['advanced'], "
-            "[m for m in sys.modules if m.startswith('dysfr.engines.llm')]]))")
+            "api.models_status()]))")
     clean = {k: v for k, v in os.environ.items() if not k.startswith("DYSFR_")}
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60, check=True,
                           env={**clean, "PYTHONPATH": str(ROOT / "src"), "DYSFR_DATA": str(tmp_path)})
-    assert json.loads(done.stdout) == [True, "off", []]
+    assert json.loads(done.stdout) == [True, "unavailable", []]

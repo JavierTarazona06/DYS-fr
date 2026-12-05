@@ -33,7 +33,7 @@
 /**
  * @typedef {Object} Status
  * @property {"starting"|"ready"|"failed"} engine
- * @property {"off"|"unavailable"|"starting"|"ready"|"failed"} advanced
+ * @property {"off"|"unavailable"|"starting"|"ready"|"working"|"failed"} advanced   working: it is reading the text
  */
 
 /**

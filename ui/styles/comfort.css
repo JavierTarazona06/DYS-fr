@@ -45,7 +45,7 @@ html { font-size: clamp(100%, calc(8px + var(--size) * .4), 150%); }
 #comfort fieldset, #comfort section { min-width: 0; margin: 1.1rem 0 0; padding: 0; border: 0; }
 #comfort legend, #comfort h3 { margin: 0 0 .5rem; padding: 0; font-size: 1.05rem; font-weight: 700; }
 #comfort input { accent-color: var(--accent); }
-#comfort input[type="radio"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
+#comfort input:is([type="radio"], [type="checkbox"]) { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .pick label {
   display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: .4rem .8rem; cursor: pointer;
@@ -55,6 +55,11 @@ html { font-size: clamp(100%, calc(8px + var(--size) * .4), 150%); }
 .pick.wide, #fonts .pick { grid-template-columns: 1fr; }       /* « OpenDyslexic » in its own letters does not fit in half */
 .pick.wide label { align-items: flex-start; }
 .pick small { display: block; font-size: 1rem; font-weight: 400; color: var(--soft); }
+#ai-get button, #ai-wait button { min-height: 48px; }
+#ai-wait { display: flex; align-items: center; gap: .8rem; }
+#ai-wait[hidden], #ai-on[hidden] { display: none; }
+#ai-wait progress { flex: 1; height: 1rem; accent-color: var(--accent); }
+#ai-note:empty { display: none; }
 .slide { display: grid; grid-template-columns: 1fr auto; margin-top: .5rem; }
 .slide input { grid-column: 1 / -1; width: 100%; height: 40px; margin: 0; cursor: pointer; }
 .slide output { color: var(--soft); }

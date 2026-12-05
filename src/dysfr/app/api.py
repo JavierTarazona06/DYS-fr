@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from dysfr.app.models import Ai
 from dysfr.app.service import Service
 from dysfr.app.settings import Store
 
@@ -10,8 +11,8 @@ from dysfr.app.settings import Store
 class Api:
     """pywebview publishes every public method, so anything else here starts with an underscore."""
 
-    def __init__(self, service: Service, store: Store) -> None:
-        self._service, self._store = service, store
+    def __init__(self, service: Service, store: Store, ai: Ai | None = None) -> None:
+        self._service, self._store, self._ai = service, store, ai
 
     def status(self) -> dict[str, str]:
         return self._service.status()
@@ -26,7 +27,11 @@ class Api:
         return dict(self._store.settings)
 
     def settings_set(self, patch: Mapping[str, Any]) -> dict[str, Any]:
-        return self._store.update(patch)
+        before = self._store.settings["advanced_enabled"]
+        settings = self._store.update(patch)
+        if settings["advanced_enabled"] != before:
+            self._service.ai_changed()
+        return settings
 
     def dictionary_list(self) -> list[str]:
         return list(self._store.words)
@@ -38,10 +43,11 @@ class Api:
         return self._store.remove(word)
 
     def models_status(self) -> list[dict[str, Any]]:
-        return []
+        return self._ai.models() if self._ai else []
 
     def models_download(self, model_id: str) -> dict[str, bool]:
-        return {"accepted": False}
+        return {"accepted": bool(self._ai and self._ai.download(model_id))}
 
     def models_cancel(self) -> None:
-        pass
+        if self._ai:
+            self._ai.cancel()
