@@ -27,7 +27,8 @@ HOST = "127.0.0.1"
 CONTEXT = 1024                      # one sentence at a time: more only takes memory
 IDLE_S = 7 * 60
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-_DEVICES = {"gpu": ("-ngl", "99"), "cpu": ("-ngl", "0", "--device", "none")}
+# Without `--no-repack` the processor keeps a second copy of the weights: 4.25 GB instead of 2.72, and no faster (ADR-004).
+_DEVICES = {"gpu": ("-ngl", "99"), "cpu": ("-ngl", "0", "--device", "none", "--no-repack")}
 
 
 def default_binary() -> Path:

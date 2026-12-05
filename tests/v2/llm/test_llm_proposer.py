@@ -87,6 +87,7 @@ def test_typography_is_not_a_correction_and_protected_spans_stay():
     assert propose("L’école est là, je l’aime.", "L'école est là, je l'aime.") == []
     assert propose("Il a 12 ans et un chat", "Il a douze ans et un chat") == []
     assert propose("Je suis\nlà.", "Je suis là.") == []
+    assert propose("Le cafe\u0301 est ferme\u0301.", "Le café est fermé.") == []       # the same letters, stored otherwise
 
 
 def test_the_start_of_the_prompt_never_changes():

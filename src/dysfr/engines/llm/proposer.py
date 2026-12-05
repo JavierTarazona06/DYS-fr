@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import difflib
 import re
+import unicodedata
 from typing import Mapping, Protocol, Sequence
 
 from dysfr.contracts import Edit
@@ -109,6 +110,6 @@ def _has_word(text: str) -> bool:
 
 
 def _only_typography(edit: Edit) -> bool:
-    """Models straighten apostrophes and join lines. That corrects nothing."""
-    old, new = (" ".join(s.translate(_SAME).split()) for s in (edit.original, edit.replacement))
+    """Models straighten apostrophes, join lines and store «é» as one character. That corrects nothing."""
+    old, new = (" ".join(unicodedata.normalize("NFC", s).translate(_SAME).split()) for s in (edit.original, edit.replacement))
     return old == new

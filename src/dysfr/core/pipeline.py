@@ -140,6 +140,8 @@ class CorePipeline:
         # A model that rewrites the sentence may leave «ne» where «sé» was, and the first stage had «sais».
         heard = [e for e in inside(base.applied) if _as_heard(e) and self._common_word(e.replacement)]
         judged = [(e, v) for e, v in judged if v.action != "apply" or _as_heard(e) or not any(overlaps(e, h) for h in heard)]
+        # One word made two has to sound as it was written: «sète année» is not «c'est année».
+        judged = [(e, Verdict("doubt", v.reason)) if v.action == "apply" and _splits(e) and not _as_heard(e) else (e, v) for e, v in judged]
         applied = [edit for edit, verdict in judged if verdict.action == "apply"]
         # What the first stage was sure of and the AI left alone still counts.
         kept = inside(base.applied)
@@ -150,6 +152,8 @@ class CorePipeline:
                 applied = [a for a in applied if a not in inner]
         earlier = [e for e in kept if not any(overlaps(e, a) for a in applied)]
         both = self._judge(sentence, in_order([*applied, *earlier]))
+        agreed = self._agreed(judged, [*kept, *inside(base.doubtful)], [e for e, v in both if v.action == "apply"])
+        both = [(e, v) for e, v in both if not any(overlaps(e, a) for a, _ in agreed)] + agreed
         settled = [edit for edit, _ in both]
         for edit, verdict in [*judged, *((e, Verdict("doubt", e.reason)) for e in inside(base.doubtful))]:
             if verdict.action == "refuse" or verdict.action == "doubt" and not any(overlaps(edit, s) for s in settled):
@@ -164,6 +168,15 @@ class CorePipeline:
         total = time.perf_counter() - began
         return Result(base.request_id, base.revision, "advanced", "corrected", text, replaced_span=span, **groups,
                       timings_ms={"engine": round(1000 * engine_s, 1), "core": round(1000 * (total - engine_s), 1)})
+
+    def _agreed(self, judged: Judged, first: Sequence[Edit], settled: Sequence[Edit]) -> Judged:
+        """Doubts that both engines propose on their own. The rules of one saw the word, the AI read the sentence:
+        together they settle what neither could alone («le bu et en panne»). A possible name stays a doubt, and so does
+        an accent that makes another word («ou», «où»): there LanguageTool is wrong too often to be a second opinion."""
+        offered = {(e.start, e.end, word) for e in first for word in (e.replacement, *e.alternatives)}
+        return [(edit, Verdict("apply", edit.reason)) for edit, verdict in judged
+                if verdict.action == "doubt" and verdict.reason not in ("name", "accent") and (edit.start, edit.end, edit.replacement) in offered
+                and not any(overlaps(edit, s) for s in settled)]
 
     # --- Shared pieces ----------------------------------------------------------------------------
 
@@ -241,6 +254,13 @@ class CorePipeline:
 def _as_heard(edit: Edit) -> bool:
     """The correction sounds as it was written, or only its accents change."""
     return norm(edit.original) == norm(edit.replacement) or same_sound(edit.original, edit.replacement)
+
+
+def _splits(edit: Edit) -> bool:
+    """«jai» → «j'ai», «parceque» → «parce que»: the correction has more words than the text."""
+    def words(text: str) -> int:
+        return sum(is_word(t.text) for t in tokenize(text.replace("'", " ").replace("’", " ")))
+    return words(edit.replacement) > words(edit.original)
 
 
 def _covers(wide: Edit, inner: Sequence[Edit]) -> bool:

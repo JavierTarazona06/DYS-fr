@@ -184,3 +184,21 @@ def test_the_suggestion_that_sounds_right_wins_over_the_first():
     script = Script({text: [(8, 12, "roi", ("foi", "froid", "frai"), 0.8)]})
     result = CorePipeline(script, lexicon()).base("a", 1, text)
     assert render(text, result.applied) == "Il fait froid ce soir."
+
+
+def test_a_doubt_that_both_engines_propose_is_applied_except_names_and_accents():
+    text = "Le bu et en panne chez Malo hier ou"
+    reasons = {"bus": "agreement", "est": "homophone", "Mal": "name", "ruse": "other_word", "où": "accent"}
+
+    def judge(text, edits, protected, lexicon):
+        return [Verdict("doubt", reasons[e.replacement]) for e in edits]
+    first = Script({text: [(3, 5, "bus", (), 0.9), (6, 8, "ait", ("est",), 0.9), (23, 27, "Mal", (), 0.9), (33, 35, "où", (), 0.9)]})
+    second = Script({text: [(3, 5, "bus", (), 0.9), (6, 8, "est", (), 0.9), (23, 27, "Mal", (), 0.9), (28, 32, "ruse", (), 0.9), (33, 35, "où", (), 0.9)]})
+    reasons["ait"] = "homophone"
+    p = pipeline(first, second, judge)
+    base = p.base("r", 1, text)
+    assert not base.applied                                     # each one alone only doubts
+    better = p.advanced(base, (0, len(text)))
+    check_result(better)
+    assert [e.replacement for e in better.applied] == ["bus", "est"]
+    assert [e.replacement for e in better.doubtful] == ["Mal", "ruse", "où"]
