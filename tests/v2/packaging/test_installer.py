@@ -34,6 +34,13 @@ def test_a_test_build_is_another_product():
     assert "8EFBD1E9" not in test + real        # the AppId of 0.1 is only looked up, never reused
 
 
+def test_a_test_build_keeps_its_data_apart():
+    name = (WINDOWS / "test-data-folder.txt").read_text(encoding="utf-8").strip()
+    assert f'#define DataFolder "{name}"' in SCRIPT and name != "DYS-fr"
+    only_test = SCRIPT.split('Source: "test-data-folder.txt"')[0].rsplit("#ifdef", 1)[1]
+    assert only_test.strip().startswith("TestBuild") and "#endif" not in only_test
+
+
 def test_the_file_list_is_relative_and_includes_itself(tmp_path):
     (tmp_path / "_internal").mkdir()
     (tmp_path / "_internal" / "a.dll").write_text("x")

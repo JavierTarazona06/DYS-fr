@@ -202,3 +202,16 @@ def test_a_doubt_that_both_engines_propose_is_applied_except_names_and_accents()
     check_result(better)
     assert [e.replacement for e in better.applied] == ["bus", "est"]
     assert [e.replacement for e in better.doubtful] == ["Mal", "ruse", "où"]
+
+
+def test_the_ai_only_cuts_a_word_in_two_when_it_sounds_as_written():
+    text = "sète année jai faim"
+
+    def judge(text, edits, protected, lexicon):
+        return [Verdict("apply", "") for _ in edits]
+    second = Script({text: [(0, 4, "c'est", (), 0.9), (11, 14, "j'ai", (), 0.9)]})
+    p = pipeline(Script({}), second, judge)
+    better = p.advanced(p.base("r", 1, text), (0, len(text)))
+    check_result(better)
+    assert [e.replacement for e in better.applied] == ["j'ai"]
+    assert [e.replacement for e in better.doubtful] == ["c'est"]

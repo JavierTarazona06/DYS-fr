@@ -63,6 +63,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+#ifdef TestBuild
+; Read by src/dysfr/app/paths.py: its settings and its AI model stay out of the real folder.
+Source: "test-data-folder.txt"; DestDir: "{app}"; DestName: "data-folder.txt"; Flags: ignoreversion
+#endif
 #ifdef WebView2Setup
 Source: "{#WebView2Setup}"; Flags: dontcopy
 #endif

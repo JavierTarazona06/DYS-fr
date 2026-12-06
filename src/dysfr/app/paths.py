@@ -12,5 +12,7 @@ def data_folder() -> Path:
     if os.environ.get("DYSFR_DATA"):
         return Path(os.environ["DYSFR_DATA"])
     if getattr(sys, "frozen", False):
-        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "DYS-fr"
+        mark = Path(sys.executable).with_name("data-folder.txt")        # only the test installer leaves it
+        name = mark.read_text(encoding="utf-8").strip() if mark.is_file() else "DYS-fr"
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / name
     return Path(__file__).resolve().parents[3] / "build" / "v2" / "data"

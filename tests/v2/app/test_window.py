@@ -138,7 +138,10 @@ def test_only_the_packaged_program_writes_in_the_real_data_folder(monkeypatch, t
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     assert paths.data_folder().parts[-3:] == ("build", "v2", "data")
     monkeypatch.setattr(paths.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(paths.sys, "executable", str(tmp_path / "DYS-fr.exe"))
     assert paths.data_folder() == tmp_path / "DYS-fr"
+    (tmp_path / "data-folder.txt").write_text("DYS-fr prueba\n", encoding="utf-8")       # left by the test installer
+    assert paths.data_folder() == tmp_path / "DYS-fr prueba"
     monkeypatch.setenv("DYSFR_DATA", str(tmp_path / "é"))
     assert paths.data_folder() == tmp_path / "é"
 
