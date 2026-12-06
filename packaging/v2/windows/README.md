@@ -13,5 +13,6 @@ install_test.py            installs, upgrades and removes the test build next to
 - **Test with `--test` builds only.** They have their own AppId, folder, data folder and mutex. A real build shares its identity with the DYS-fr the user has installed, and `install_test.py` refuses it.
 - The installer works per user, without an administrator. It never removes `{app}` as a whole: the uninstaller follows its own log, and an upgrade deletes only what the previous `installed-files.txt` lists.
 - If `build/v2/vendor/MicrosoftEdgeWebview2Setup.exe` exists, it travels inside and installs WebView2 when it is missing. Without it, the user is sent to Microsoft's page.
+- If `build/v2/vendor/llama/` holds the official build of llama.cpp for the processor, `llama-server.exe` and its libraries travel in `engine/llama/` and the window offers the optional AI. The model never travels.
 - **A public build needs Eclipse Temurin 21.** `build.py installer` refuses a bundle whose Java may not be distributed; `--test` accepts it.
 - The build stops if a retired dependency (Streamlit, pyarrow, spaCy, a full Java…) slips into the bundle.

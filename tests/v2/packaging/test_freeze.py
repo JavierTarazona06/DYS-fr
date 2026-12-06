@@ -73,3 +73,16 @@ def test_the_frozen_program_works():
     done = subprocess.run([sys.executable, "-X", "utf8", str(WINDOWS / "smoke_test_v2.py"), str(build.BUNDLE)],
                           capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert done.returncode == 0, done.stderr[-2000:]
+
+
+def test_the_program_of_the_ai_travels_with_its_licence_and_nothing_else(tmp_path):
+    source, target = tmp_path / "llama", tmp_path / "bundle" / "llama"
+    assert build.add_llama(source, target) is False and not target.exists()     # optional
+    source.mkdir()
+    for name in ("llama-server.exe", "ggml.dll", "llama-cli.exe", "llama-bench.exe"):
+        (source / name).write_bytes(b"MZ")
+    with pytest.raises(SystemExit, match="licence"):
+        build.add_llama(source, target)
+    (source / "LICENSE").write_text("MIT", encoding="utf-8")
+    assert build.add_llama(source, target) is True
+    assert sorted(p.name for p in target.iterdir()) == ["LICENSE", "ggml.dll", "llama-server.exe"]

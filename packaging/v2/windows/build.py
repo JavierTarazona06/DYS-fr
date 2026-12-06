@@ -6,7 +6,9 @@
 
 `freeze` needs a Python that has pywebview and PyInstaller, and the engine that
 packaging/v2/engine/build_engine.py leaves in build/v2/engine (or --engine). Nothing is installed or downloaded:
-if build/v2/vendor/MicrosoftEdgeWebview2Setup.exe exists, it travels inside the installer.
+if build/v2/vendor/MicrosoftEdgeWebview2Setup.exe exists, it travels inside the installer. If build/v2/vendor/llama/
+holds the official build of llama.cpp for the processor (llama-…-bin-win-cpu-x64.zip, unpacked), the program can
+run the optional AI; without it the window does not offer it. The model never travels: the person downloads it.
 """
 from __future__ import annotations
 
@@ -90,6 +92,19 @@ def engine_manifest(engine: Path) -> dict:
     return manifest
 
 
+def add_llama(source: Path, target: Path) -> bool:
+    """llama-server, the libraries beside it and their licences. The other programs of the zip stay out."""
+    if not (source / "llama-server.exe").is_file():
+        return False
+    if not any(source.glob("LICENSE*")):
+        sys.exit(f"{source} has no licence file: llama.cpp is MIT, and its text has to travel with it.")
+    target.mkdir(parents=True)
+    for path in sorted(source.iterdir()):
+        if path.name == "llama-server.exe" or path.suffix.lower() == ".dll" or path.name.startswith("LICENSE"):
+            shutil.copy2(path, target)
+    return True
+
+
 def freeze(engine: Path = BUILD / "engine") -> None:
     java = engine_manifest(engine)["java"]                  # before the long part
     began = time.perf_counter()
@@ -102,7 +117,8 @@ def freeze(engine: Path = BUILD / "engine") -> None:
     if found:
         sys.exit(f"The bundle holds what it must not: {', '.join(found[:20])}")
     shutil.copytree(engine, BUNDLE / "engine")
-    manifest = {"version": version(), "java": {k: java[k] for k in ("vendor", "version", "distributable")}, "python": sys.version.split()[0], "seconds": round(time.perf_counter() - began),
+    ai = add_llama(BUILD / "vendor" / "llama", BUNDLE / "engine" / "llama")
+    manifest = {"version": version(), "ai": ai, "java": {k: java[k] for k in ("vendor", "version", "distributable")}, "python": sys.version.split()[0], "seconds": round(time.perf_counter() - began),
                 "bytes": size(BUNDLE), "modules": modules,
                 "packages": {name: metadata.version(name) for name in ("pywebview", "pythonnet", "PyInstaller")}}
     (BUNDLE / MANIFEST).write_text(json.dumps(manifest, indent=1), encoding="utf-8")
