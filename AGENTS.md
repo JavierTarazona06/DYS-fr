@@ -14,7 +14,7 @@ DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` wind
 ## Layout
 - `src/dysfr/contracts.py`: the types everything hangs from, mirrored in `ui/contracts.js`; canonical examples in `contracts/fixtures/`
 - `src/dysfr/core/`: pure text logic. `guards.py` decides, `pipeline.py` orders the steps, `reasons.py` explains
-- `src/dysfr/engines/lt/`: LanguageTool as a `Proposer`, and the French lexicon. `engines/llm/` is the local AI, off until a model passes ([ADR-004](docs/adr/ADR-004-P4.md))
+- `src/dysfr/engines/lt/`: LanguageTool as a `Proposer`, and the French lexicon. `engines/llm/` is the optional local AI (Gemma 3 4B), off until the person downloads it and turns it on ([ADR-004](docs/adr/ADR-004-P4.md))
 - `src/dysfr/app/`: window, service, settings, bridge API; `build.py` puts the pieces together
 - `src/dysfr/platform/`: Windows only (job object, single instance)
 - `ui/`: HTML, CSS and ES modules. No dependencies, no bundler
@@ -26,7 +26,7 @@ DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` wind
 - **Read [docs/business-rules.md](docs/business-rules.md) before changing what is corrected**, and update its row when the change is in.
 - **Measure in both directions.** Run the bench before and after: `limpio` must stay at 0 changed texts, `trampas` at 0 applied, and no file may get worse. Do not tune with `test`. Do not open `bench/cases/reservado/`: whoever has seen it can no longer be examined with it ([ADR-003](docs/adr/ADR-003-P3.md)).
 - **The text of the person is never written**: not in logs, not in settings, not in an exception message that reaches a log.
-- **No network.** Only `127.0.0.1`. WebView2 is kept offline by `OFFLINE` in `app/window.py`; do not remove it.
+- **No network.** Only `127.0.0.1`, except the download of the AI model that the person starts (`app/models.py`). WebView2 is kept offline by `OFFLINE` in `app/window.py`; do not remove it.
 - `core/` and `contracts.py` import only the standard library. The gate checks it.
 - Python counts codepoints and JavaScript UTF-16 units. Only `ui/bridge.js` converts.
 - What the person reads is French, in short sentences without grammar terms. A new reason in the guard needs its sentence in `core/reasons.py`; a test fails otherwise.
@@ -34,7 +34,7 @@ DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` wind
 
 ## Environment
 - Python 3.11 or 3.12. `pyproject.toml` sets the import path for the tests: never `pip install -e` into a shared `.venv`.
-- `DYSFR_ASSETS` (default `resources/`), `DYSFR_JAVA`, `DYSFR_LT_URL` (borrow a running LanguageTool), `DYSFR_DATA` (settings folder), `DYSFR_FAKE=1` (no engine), `DYSFR_DEBUG=1` (developer tools).
+- `DYSFR_ASSETS` (default `resources/`), `DYSFR_JAVA`, `DYSFR_LT_URL` (borrow a running LanguageTool), `DYSFR_DATA` (settings folder), `DYSFR_LLAMA` (the `llama-server.exe` of the AI), `DYSFR_FAKE=1` (no engine), `DYSFR_DEBUG=1` (developer tools).
 - From source, settings go to `build/v2/data`, never to those of the installed program.
 - No linter, formatter, type checker or CI is configured. Don't introduce one as a side effect of another change.
 

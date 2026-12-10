@@ -33,6 +33,7 @@ python -m http.server -d ui 8000             # the page alone, in a browser, wit
 | `DYSFR_ENGINE` | a packaged engine (`jre/` and `lt/`) instead of the two above |
 | `DYSFR_LT_URL` | borrow a LanguageTool that is already running, such as the one of `python tools/dev_lt.py start` |
 | `DYSFR_DATA` | folder for the settings; from source, `build/v2/data` |
+| `DYSFR_LLAMA` | the `llama-server.exe` that runs the optional AI; the one inside Ollama will do. Without it the window does not offer the AI |
 | `DYSFR_FAKE` | no engine |
 | `DYSFR_DEBUG` | developer tools of the window (F12) |
 
@@ -43,7 +44,7 @@ python -m http.server -d ui 8000             # the page alone, in a browser, wit
 | Everything in Python | `python -m pytest tests/v2 -q` |
 | Without its own Java, real windows or packaging | `python -m pytest tests/v2 -q -m "not slow"` |
 | JavaScript | `node --test` |
-| The page in a real Edge, with the keyboard | `node tests/v2/ui/keyboard.browser.mjs`, and also `changes`, `comfort` and `editor` |
+| The page in a real Edge, with the keyboard | `node tests/v2/ui/keyboard.browser.mjs`, and also `ai`, `changes`, `comfort` and `editor` |
 | The real window | `python tests/v2/app/window_tour.py` |
 | What has to pass before joining anything | `python tools/gate_fast.py` |
 
@@ -56,7 +57,10 @@ python -m bench --pipeline dysfr.app.build:ready
 python -m bench --pipeline dysfr.app.build:ready --pairs trampas arreglos
 python -m bench --pipeline dysfr.app.build:ready --cases dev realista --details
 python -m bench.perf
+python -m bench --pipeline dysfr.app.build:with_ai --ai
 ```
+
+The last one measures the optional AI, on the processor: about 2.6 s for each sentence it reads. The model has to be in `models/` of the data folder, where the button of the window leaves it.
 
 The corpus is described in [bench/cases/README.md](../bench/cases/README.md) and the exam of the guard in [ADR-003](adr/ADR-003-P3.md). Save a run before a change and compare it afterwards: a rule that blocks harm usually refuses something legitimate too.
 

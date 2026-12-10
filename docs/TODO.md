@@ -16,8 +16,8 @@ When something is finished, delete it here and update its row in [business-rules
 ## Decisions of the user
 
 - **U-1. Sentences that are too long** (C2, C10, H6). Version 2 never cuts them. It could point them out without touching them, which keeps the promise of adding nothing.
-- **U-2. The model.** Trying more of them needs downloads: phase B of [ADR-004](adr/ADR-004-P4.md).
-- **U-3. Tell the client about D3.** The proposal promised Mistral, and Gemma as a second choice. 2.0 has no model, and corrects better and faster than 0.1.
+- **U-2. The conditions of Gemma.** Google's Gemma Terms of Use are not an open licence: they forbid some uses and have to reach whoever receives the model. DYS-fr does not ship it, it links to it and names the conditions before the download. The authors decide whether that is enough.
+- **U-3. Tell the client about D3.** The proposal promised Mistral, and Gemma as a second choice. Only Gemma stays, optional and off by default.
 
 ## Corrections
 
@@ -29,6 +29,7 @@ Found with the real engine on 2026-12-28.
 - **C-4. A town in small letters.** «jhabite a bordeaux» → «J'habite à bordeaux», with the small letter and without a doubt.
 - **C-5. «ou» → «où»** cannot be told apart without understanding the sentence. Known since the plan.
 - **C-6. «Je suis contant»** is neither corrected nor offered. «contant» exists, so LanguageTool does not report it, and the words that sound alike are only looked for when the one written does not exist. Found by the user.
+- **C-7. «Mon frer»** → «Mon fret», and the AI does not change it to «frère». A wrong word that exists, applied without asking.
 
 ## To be checked
 
@@ -37,6 +38,7 @@ Found with the real engine on 2026-12-28.
 - **V-4. Windows 10 without WebView2.**
 - **V-6. Each new WebView2.** It updates itself, and what keeps its sign-in off is not documented by Microsoft. `smoke_test_v2.py` says if it comes back ([ADR-001](adr/ADR-001-P1.md)). Tried with 159.0.4402.78.
 - **V-5. People with dyslexia** (H7). No text of the bench was written by one.
+- **V-7. The AI with its final files.** It was measured with the Gemma and the `llama-server` of Ollama. The official build of llama.cpp and the file of `ggml-org` have to pass the same bench ([release checklist](release-checklist.md)).
 
 ## What became of the queue of 0.1
 

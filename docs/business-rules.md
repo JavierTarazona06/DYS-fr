@@ -12,7 +12,7 @@ Checked on 2026-12-28 against the branch `v2` (`7017e66`), with the real engine.
 | **Holds otherwise** | Its aim is met in another way than the rule describes |
 | **Partial** | In some cases only |
 | **Replaced** | Another rule or decision covers its aim |
-| **With the AI** | Only makes sense with a language model, and 2.0 has none ([ADR-004](adr/ADR-004-P4.md)) |
+| **With the AI** | Only makes sense with the optional AI ([ADR-004](adr/ADR-004-P4.md)) |
 | **Missing** | Not built |
 | **Not met** | Measured, and it falls short |
 | **Not software** | A study or a budget |
@@ -64,9 +64,9 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 
 | # | Rule | Status | How |
 |---|---|---|---|
-| D1 | Fixed order: LanguageTool, model, LanguageTool | **With the AI** | The place is ready: sentence by sentence, over the first result, with the same guard (`core/pipeline.py`, `advanced`) |
-| D2 | If the model makes it worse, back to LanguageTool | **With the AI** | The first result is shown at once and stays when the second adds nothing or fails |
-| D3 | Mistral, or Gemma when memory is short, without asking | **With the AI** | No model passed. **It was promised to the client** (TODO, U-3) |
+| D1 | Fixed order: LanguageTool, model, LanguageTool | **Replaced** | LanguageTool first, on the screen at once. Then the AI, if the person turned it on, sentence by sentence and through the same guard (`core/pipeline.py`, `advanced`). It runs in its own thread, so a new text never waits for it |
+| D2 | If the model makes it worse, back to LanguageTool | **Holds** | The first result stays when the AI adds nothing, fails or is off. What only the AI proposes and the guard doubts is offered, never applied; what LanguageTool proposed as well is applied, except a possible name or an accent that makes another word |
+| D3 | Mistral, or Gemma when memory is short, without asking | **Replaced** | Gemma 3 4B, optional, off until the person downloads it and turns it on ([ADR-004](adr/ADR-004-P4.md)). Mistral was slower and worse. **It was promised to the client** (TODO, U-3) |
 | D4 | At most five hints for the model | **Replaced** | The model gets no hints |
 | D5 | A local journal of what the guard refused | **Partial** | The window receives how many and does not show it. The corrections themselves stay in memory, because they quote the text |
 
@@ -89,7 +89,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 
 | # | Rule | Status | How |
 |---|---|---|---|
-| F1 | It works without Internet and sends nothing | **Holds** | Only `127.0.0.1`. WebView2, which calls Microsoft on its own, starts without name resolution and without the sign-in of Edge (`OFFLINE` in `app/window.py`, `smoke_test_v2.py`). To check again with each new WebView2: see ADR-001 |
+| F1 | It works without Internet and sends nothing | **Holds** | Only `127.0.0.1`. WebView2, which calls Microsoft on its own, starts without name resolution and without the sign-in of Edge (`OFFLINE` in `app/window.py`, `smoke_test_v2.py`). To check again with each new WebView2: see ADR-001. One exception, and the person starts it: the button that downloads the AI asks huggingface.co for one file and says nothing about them (`app/models.py`) |
 | F2 | No account | **Holds** | |
 | F3 | Nothing else to install | **Holds otherwise** | Java and LanguageTool travel inside. WebView2 comes with Windows 11 and with up-to-date Windows 10; when it is missing, the installer says so |
 | F4 | Downloads are never part of a correction | **Holds** | 2.0 downloads nothing |
@@ -104,7 +104,7 @@ Measured from source on a Ryzen 7 with 15.4 GB of RAM (`bench/results/e1/`). A m
 | G2 | A paragraph with the model in 5–8 s | **With the AI** | Without it, 114 words take 0.5 s and 345 words 0.95 s |
 | G3 | Memory of Mistral | **Replaced** | Mistral is no longer used |
 | G4 | 6 GB of free memory and 5 GB of disk | **Replaced** | About 0.5 GB of memory without the window, and 155 MB of disk |
-| G5 | Length and temperature of the model | **With the AI** | |
+| G5 | Length and temperature of the model | **Holds** | Temperature 0 and a fixed seed; the answer may be half as long again as the sentence, and one cut short is thrown away |
 | G6 | Time limit of 120 s for Ollama | **Replaced** | Ollama is no longer used. LanguageTool has 30 s per request |
 | G7 | LanguageTool in 256 MB of heap | **Holds** | `engines/lt/server.py` |
 | G8 | As many threads as physical cores | **With the AI** | |
