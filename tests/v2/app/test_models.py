@@ -22,6 +22,10 @@ class Server:
         self.open, self.broken = threading.Event(), False
         self.open.set()
 
+    @property
+    def running(self):
+        return self.starts > 0 and not self.closed and not self.broken
+
     def start(self):
         if self.broken:
             raise EngineError("no memory")
@@ -30,6 +34,8 @@ class Server:
     def chat(self, messages, *, max_tokens, timeout_s):
         self.asked.append(messages[-1]["content"])
         self.open.wait(10)
+        if self.broken:
+            raise EngineError("no memory")
         return messages[-1]["content"].replace("bau", "beau")
 
     def close(self):
@@ -147,6 +153,32 @@ def test_an_ai_that_cannot_start_is_tried_again_with_the_next_text(room, monkeyp
     monkeypatch.undo()
     r.correct(1, "Il fait bau.")
     assert r.result(1, "base") and r.result(1, "advanced")
+
+
+def test_an_ai_that_falls_while_reading_does_not_say_that_it_has_finished(room):
+    r = room(on=True)
+    r.advanced("ready")
+    r.servers[0].broken = True          # as when it left the memory and there is no longer room for it
+    r.correct(1, "Il fait bau.")
+    r.advanced("working")
+    r.advanced("failed")
+    assert r.result(1, "base")["status"] == "corrected" and r.api.status()["advanced"] == "failed"
+    r.servers[0].broken = False
+    r.correct(2, "Il fait bau.")
+    assert r.result(2, "advanced")
+
+
+def test_turned_off_while_it_reads_it_ends_as_off(room):
+    r = room(on=True)
+    r.advanced("ready")
+    r.servers[0].open.clear()
+    r.correct(1, "Il fait bau.")
+    r.advanced("working")
+    r.api.settings_set({"advanced_enabled": False})
+    r.advanced("off")
+    time.sleep(0.1)
+    assert r.api.status()["advanced"] == "off"
+    assert not any(e["type"] == "result" and e["result"]["stage"] == "advanced" for e in r.events)
 
 
 def test_the_model_is_pinned():

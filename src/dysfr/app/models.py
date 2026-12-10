@@ -30,7 +30,7 @@ class Ai:
     def __init__(self, settings: Callable[[], Mapping[str, Any]], emit: Callable[[dict], None], *, model: Model = GEMMA,
                  folder: Path | None = None, binary: Path | None = None, server: Callable[..., Any] = LlamaServer) -> None:
         self._settings, self._model, self._binary, self._server = settings, model, binary or default_binary(), server
-        self._emit, self._proposer, self.on_ready = emit, None, lambda: None
+        self._emit, self._proposer, self._engine, self.on_ready = emit, None, None, lambda: None
         self._downloader = Downloader(folder or data_folder() / "models", self._progress)
 
     # --- What the service asks -------------------------------------------------------------------
@@ -46,8 +46,8 @@ class Ai:
             raise EngineError("llm: not available")
         if self._proposer is None:
             # The processor only: it is what was measured, and it already answers in time.
-            self._proposer = LLMProposer(self._server(self._downloader.path(self._model), self._binary, gpu=False),
-                                         self._model.id, timeout_s=TIMEOUT_S)
+            self._engine = self._server(self._downloader.path(self._model), self._binary, gpu=False)
+            self._proposer = LLMProposer(self._engine, self._model.id, timeout_s=TIMEOUT_S)
         self._proposer.prepare()
 
     def propose(self, passage: str, protected: Sequence[tuple[int, int]]) -> list[Edit]:
@@ -55,6 +55,10 @@ class Ai:
         if proposer is None or self.state():
             raise EngineError("llm: not available")
         return proposer.propose(passage, protected)
+
+    def fallen(self) -> bool:
+        """After asking it something: no longer there. No memory to come back, too slow, or it broke."""
+        return self._engine is not None and not self._engine.running
 
     def rest(self) -> None:
         """Turned off: give the memory back now."""

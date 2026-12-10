@@ -19,6 +19,7 @@ const SAY = {
   clean: "Aucune erreur trouvée.",
   reading: "L’IA relit votre texte…",
   read: "L’IA a fini de relire.",
+  unread: "L’IA n’a pas pu tout relire. Votre correction reste là.",
   partial: "Une partie du texte n’a pas pu être vérifiée.",
   copied: "Texte corrigé copié.",
   copiedStale: "Texte copié, mais sans vos derniers changements : appuyez d’abord sur « Corriger ».",
@@ -101,7 +102,8 @@ export function start(root = document) {
       else if (before !== engine && session.phase === "idle" && !session.shown) app.say(SAY[engine]);
       else if (session.phase === "done" && !session.stale && wasReading !== (advanced === "working")) {
         const outcome = summary(session.counts(), session.shown.status);
-        app.say(wasReading ? `${SAY.read} ${outcome}` : `${outcome} ${SAY.reading}`);
+        const end = { ready: SAY.read, failed: SAY.unread }[advanced] ?? "";      // "" when it was turned off meanwhile
+        app.say(wasReading ? `${end} ${outcome}`.trim() : `${outcome} ${SAY.reading}`);
       }
     } else if (event.type === "error") {
       lastError = event.message;

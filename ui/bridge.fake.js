@@ -41,7 +41,7 @@ function findEdits(text, table, source, [from, to] = [0, text.length]) {
 
 /**
  * @param {{delayMs?: number, advancedDelayMs?: number, advanced?: boolean, fail?: boolean}} [options]
- *   `fail`: the engine is down, every correction ends in "failed".
+ *   `fail`: the engine is down, every correction ends in "failed". A text with «(panne)» takes only the AI down.
  * @returns {import("./contracts.js").Bridge}
  */
 export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advanced = true, fail = false } = {}) {
@@ -72,6 +72,11 @@ export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advance
     result("base", base.applied.length + base.doubtful.length ? "corrected" : "nothing_found", base);
     if (!advanced || !(base.applied.length + base.doubtful.length)) return;
     emit({ type: "status", ...state(true) });
+    if (text.includes("(panne)")) {
+      await wait(advancedDelayMs);
+      emit({ type: "status", ...state(), advanced: "failed" });
+      return;
+    }
     for (const sentence of text.matchAll(/[^.!?\s][^.!?\r\n]*[.!?]*/g)) {
       const span = [sentence.index, sentence.index + sentence[0].length];
       const touched = [...base.applied, ...base.doubtful].some((e) => e.start >= span[0] && e.end <= span[1]);

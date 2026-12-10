@@ -19,6 +19,14 @@ test("the status says that the AI is reading, and then the end with the total", 
   assert.equal(await page.js(`document.getElementById("result").textContent`), "Il fait beau. Je suis content.");
 });
 
+test("an AI that falls does not say that it has finished", async () => {
+  await page.type(" (panne)");
+  await page.press("Control+Enter");
+  await page.until(`document.getElementById("status").textContent.includes("L’IA relit")`);
+  await page.until(`!document.getElementById("status").textContent.includes("L’IA relit")`);
+  assert.match(await status(), /^L’IA n’a pas pu tout relire\. Votre correction reste là\. \d corrections? faites?\./);
+});
+
 test("with the keyboard: download, and the box takes the place of the button, already on", async () => {
   await page.js(`document.getElementById("settings").click()`);
   await page.until(`document.getElementById("ai").hidden === false`);

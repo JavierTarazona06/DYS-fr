@@ -161,17 +161,19 @@ class Service:
         if not spans or not self._start_ai():
             return
         wanted = lambda: self._current == base.request_id and not self._ai_missing()       # noqa: E731
-        if not wanted():
-            return
-        self._set("advanced", "working")
+        with self._ai_turn:                     # against turning it off at this very moment
+            if not wanted():
+                return
+            self._set("advanced", "working")
         began = time.perf_counter()
         for span in spans:
             better = self._pipeline.advanced(base, span, level, words) if wanted() else None
             if better is not None:
                 self._send(better)
         log.info("ai: %d sentences in %.0f ms", len(spans), (time.perf_counter() - began) * 1000)
-        if self._state["advanced"] == "working":
-            self._set("advanced", "ready")
+        with self._ai_turn:
+            if self._state["advanced"] == "working":
+                self._set("advanced", "failed" if getattr(self._second, "fallen", lambda: False)() else "ready")
 
     def _send(self, result: Result) -> None:
         if self._current != result.request_id:
