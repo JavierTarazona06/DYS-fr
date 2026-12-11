@@ -35,7 +35,7 @@ const PANEL = `
   <h3 id="ai-title">Relecture par l’IA</h3>
   <p class="hint">Facultatif. Une IA relit votre texte phrase par phrase et trouve plus d’erreurs. Elle travaille sur votre ordinateur : votre texte n’est envoyé nulle part.</p>
   <div id="ai-get"><button type="button"></button>
-    <p class="hint">L’IA s’appelle Gemma 3 et vient de Google. En la téléchargeant, vous acceptez ses conditions : ai.google.dev/gemma/terms</p></div>
+    <p class="hint">L’IA s’appelle Gemma 4 et vient de Google. Elle est gratuite et libre (licence Apache 2.0).</p></div>
   <div id="ai-wait"><progress aria-labelledby="ai-title"></progress> <button type="button">Arrêter</button></div>
   <div id="ai-on" class="pick wide"><label><input type="checkbox"><span>Relire avec l’IA<small>La première correction arrive aussi vite. L’IA la complète ensuite.</small></span></label></div>
   <p id="ai-note" role="status"></p>`;

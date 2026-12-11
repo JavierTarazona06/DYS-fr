@@ -17,8 +17,8 @@ SMALL = Model("small", "Small", "small.gguf", "http://127.0.0.1:9/small.gguf", 4
 
 class Server:
     """Instead of llama-server. Answers what the table says, when it is allowed to."""
-    def __init__(self, model, binary, *, gpu):
-        self.model, self.gpu, self.starts, self.closed, self.asked = model, gpu, 0, False, []
+    def __init__(self, model, binary, *, gpu, spare_ram):
+        self.spare_ram, self.model, self.gpu, self.starts, self.closed, self.asked = spare_ram, model, gpu, 0, False, []
         self.open, self.broken = threading.Event(), False
         self.open.set()
 

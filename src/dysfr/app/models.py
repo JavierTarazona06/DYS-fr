@@ -11,15 +11,15 @@ from typing import Any, Callable, Mapping, Sequence
 from dysfr.app.paths import data_folder
 from dysfr.contracts import Edit, EngineError
 from dysfr.engines.llm.download import Downloader, Model, Progress
-from dysfr.engines.llm.proposer import LLMProposer
+from dysfr.engines.llm.proposer import EXAMPLES, LLMProposer
 from dysfr.engines.llm.server import LlamaServer, default_binary
 
 #: Chosen in ADR-004. The commit is part of the address: the file cannot change behind our back.
 GEMMA = Model(
-    id="gemma-3-4b", label="Gemma 3", filename="gemma-3-4b-it-Q4_K_M.gguf",
-    url="https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/d0976223747697cb51e056d85c532013931fe52e/gemma-3-4b-it-Q4_K_M.gguf",
-    size_bytes=2489757856, sha256="882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
-    licence="Gemma Terms of Use")
+    id="gemma-4-e2b", label="Gemma 4", filename="gemma-4-E2B-it-Q4_0.gguf",
+    url="https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/2a8538c2e2d4687953a86c422c7c623cfd022880/gemma-4-E2B-it-Q4_0.gguf",
+    size_bytes=2841481184, sha256="8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52",
+    licence="Apache-2.0", ram_bytes=2_200_000_000)      # it uses 1.7 GB: a good part of the file stays on the disk
 TIMEOUT_S = 30      # one long sentence on a slow processor; the first correction is already on the screen
 
 
@@ -46,8 +46,9 @@ class Ai:
             raise EngineError("llm: not available")
         if self._proposer is None:
             # The processor only: it is what was measured, and it already answers in time.
-            self._engine = self._server(self._downloader.path(self._model), self._binary, gpu=False)
-            self._proposer = LLMProposer(self._engine, self._model.id, timeout_s=TIMEOUT_S)
+            self._engine = self._server(self._downloader.path(self._model), self._binary, gpu=False,
+                                        spare_ram=self._model.needs_ram - self._model.size_bytes)
+            self._proposer = LLMProposer(self._engine, self._model.id, timeout_s=TIMEOUT_S, examples=EXAMPLES)
         self._proposer.prepare()
 
     def propose(self, passage: str, protected: Sequence[tuple[int, int]]) -> list[Edit]:

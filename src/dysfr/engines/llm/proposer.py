@@ -19,6 +19,10 @@ from dysfr.core.text import norm
 SYSTEM = ("Tu corriges l'orthographe et les accords d'un texte écrit par une personne dyslexique. "
           "Ne change aucun mot, n'ajoute rien, ne supprime rien, ne reformule pas. "
           "Réponds uniquement avec la phrase corrigée.")
+# Measured in ADR-004. The last one teaches that a correct sentence comes back as it is.
+EXAMPLES = (("Mé soulié son sale, je lé ai laissé dan lentré.", "Mes souliers sont sales, je les ai laissés dans l'entrée."),
+            ("Jai pas entendu le révey se matin.", "J'ai pas entendu le réveil ce matin."),
+            ("Lucas habite au 3 rue des Pins.", "Lucas habite au 3 rue des Pins."))
 _LABEL = re.compile(r"^\s*(?:voici |la |phrase |texte |version |correction)[^:\n]{0,40}:\s*", re.I)
 _QUOTES = (("«", "»"), ('"', '"'), ("“", "”"), ("`", "`"))
 _SAME = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "\u00a0": " ", "\u202f": " ", "\n": " ", "\r": " ", "\t": " "})

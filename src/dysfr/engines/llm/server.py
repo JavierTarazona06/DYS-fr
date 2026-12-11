@@ -91,7 +91,8 @@ class LlamaServer:
         """One deterministic answer. The common start of the messages is kept in the server's cache."""
         self.start()
         body = json.dumps({"messages": list(messages), "max_tokens": max_tokens, "temperature": 0, "seed": 1,
-                           "cache_prompt": True, "stream": False})
+                           "cache_prompt": True, "stream": False,
+                           "chat_template_kwargs": {"enable_thinking": False}})      # some would reason aloud first
         with self._lock:
             self._stop_timer()
             try:

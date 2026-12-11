@@ -178,6 +178,7 @@ def test_memory(server, monkeypatch):
     assert download.free_ram() > 0
     monkeypatch.setattr(download, "free_ram", lambda: 600 * 1024 * 1024)
     assert download.ram_ok(model(server)) and not download.ram_ok(model(server, size_bytes=3 * 1024**3))
+    assert download.ram_ok(model(server, size_bytes=3 * 1024**3, ram_bytes=1024**2))     # measured: it does not load the whole file
 
 
 @pytest.mark.parametrize("wrong", [{"filename": "../m1.gguf"}, {"sha256": "abc"}, {"size_bytes": 0}, {"url": "http://example.org/m1"}])

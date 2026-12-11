@@ -21,7 +21,7 @@ CHUNK = 1024 * 1024
 TIMEOUT_S = 60
 #: Room to leave free on the disk after the download.
 SPARE_DISK = 500 * 1024 * 1024
-#: What the engine needs beside the weights: context, buffers, the process itself.
+#: What the engine needs beside the weights, when it has not been measured: context, buffers, the process itself.
 SPARE_RAM = 500 * 1024 * 1024
 
 
@@ -35,6 +35,11 @@ class Model:
     size_bytes: int
     sha256: str
     licence: str = ""
+    ram_bytes: int = 0      # what has to be free, measured; some models leave a good part of the file on the disk
+
+    @property
+    def needs_ram(self) -> int:
+        return self.ram_bytes or self.size_bytes + SPARE_RAM
 
     def __post_init__(self) -> None:
         if Path(self.filename).name != self.filename or not self.filename or len(self.sha256) != 64 or self.size_bytes <= 0:
@@ -73,7 +78,7 @@ def free_ram() -> int:
 def ram_ok(model: Model) -> bool:
     """Whether the model fits in the memory that is free *now*. Unknown counts as yes: `prepare()` asks again."""
     free = free_ram()
-    return not free or free >= model.size_bytes + SPARE_RAM
+    return not free or free >= model.needs_ram
 
 
 class Downloader:
