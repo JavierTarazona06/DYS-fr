@@ -62,12 +62,15 @@ def uninstall(*options: str) -> float:
 
 
 def main() -> None:
+    if DATA.exists():
+        sys.exit(f"Somebody uses a test build: {DATA} has its settings, and maybe its AI model. Move it away first.")
     try:
         check()
     finally:
-        # A failed check must not leave the test build installed.
+        # A failed check must not leave the test build installed, nor what it wrote.
         if (APP / "unins000.exe").is_file():
             uninstall()
+        shutil.rmtree(DATA, ignore_errors=True)
 
 
 def check() -> None:
@@ -82,7 +85,6 @@ def check() -> None:
     before = others()
 
     shutil.rmtree(PLACE, ignore_errors=True)
-    shutil.rmtree(DATA, ignore_errors=True)
     (APP / "_internal").mkdir(parents=True)
     # Somebody else's files, in the folder the user chose.
     witnesses = {APP / "mémoire de stage.docx": "à moi", APP / "_internal" / "notes.txt": "aussi"}

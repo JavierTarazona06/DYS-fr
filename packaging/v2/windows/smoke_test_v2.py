@@ -239,7 +239,11 @@ def window(exe: Path, env: dict[str, str]) -> dict[str, object]:
             editor.value = {shot}; editor.dispatchEvent(new Event('input', {{bubbles: true}}));
             document.getElementById('correct').click(); }}""")
         text = "document.getElementById('result').textContent"
-        wait_for(lambda: "suis" in page.js(text), 60, "the window did not correct «sui»")
+        try:
+            wait_for(lambda: "suis" in page.js(text), 60, "the window did not correct «sui»")
+        except AssertionError as error:
+            raise AssertionError(f"{error}; it says: {page.js('document.getElementById(`status`).textContent')!r}; "
+                                 f"processes: {sorted(tree(app.pid).values())}") from None
         first = time.perf_counter() - began
         time.sleep(1.5)                                             # catch late connections too
         watching.set()
