@@ -109,7 +109,10 @@ def freeze(engine: Path = BUILD / "engine") -> None:
     java = engine_manifest(engine)["java"]                  # before the long part
     began = time.perf_counter()
     write_version_info()
-    shutil.rmtree(BUNDLE, ignore_errors=True)
+    if BUNDLE.exists():
+        for path in BUNDLE.rglob("*"):          # the class archive of Java is read-only, and Windows does not delete it so
+            path.chmod(0o666)
+        shutil.rmtree(BUNDLE)
     subprocess.run([sys.executable, "-m", "PyInstaller", str(HERE / "dysfr.spec"), "--noconfirm", "--log-level", "WARN",
                     "--distpath", str(DIST), "--workpath", str(BUILD / "pyinstaller")], check=True, cwd=ROOT)
     modules = bundled_modules(BUNDLE / "DYS-fr.exe")
