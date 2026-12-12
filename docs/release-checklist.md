@@ -36,9 +36,9 @@ What has to be true before an installer reaches a client. Nothing of this has be
 
 - [ ] `python -m bench --pipeline dysfr.app.build:with_ai --ai` with the very `llama-server.exe` and model that people will get: 0 words added, 0 of 104 in `limpio`, no file worse than without the AI.
 - [ ] From the button: the download ends, stops and goes on; the box turns the AI on and off, and off gives the memory back.
-- [ ] With less than 3 GB of free memory, the window says so and the first correction still works.
+- [ ] With less than 2 GB of free memory, the window says so and the first correction still works.
 - [ ] No connection other than the download the person started, and none while the AI reads.
-- [ ] The licence of llama.cpp (MIT) is in `engine/llama/`, and the conditions of Gemma have been accepted by the authors (TODO, U-2).
+- [ ] The licence of llama.cpp (MIT) is in `engine/llama/`.
 
 ## With people
 

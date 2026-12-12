@@ -16,8 +16,7 @@ When something is finished, delete it here and update its row in [business-rules
 ## Decisions of the user
 
 - **U-1. Sentences that are too long** (C2, C10, H6). Version 2 never cuts them. It could point them out without touching them, which keeps the promise of adding nothing.
-- **U-2. The conditions of Gemma.** Google's Gemma Terms of Use are not an open licence: they forbid some uses and have to reach whoever receives the model. DYS-fr does not ship it, it links to it and names the conditions before the download. The authors decide whether that is enough.
-- **U-3. Tell the client about D3.** The proposal promised Mistral, and Gemma as a second choice. Only Gemma stays, optional and off by default.
+- **U-3. Tell the client about D3.** The proposal promised Mistral, and Gemma 3 as a second choice. The AI is Gemma 4 E2B, optional and off by default: better in every measure, and with an open licence.
 
 ## Corrections
 
@@ -38,7 +37,7 @@ Found with the real engine on 2026-12-28.
 - **V-4. Windows 10 without WebView2.**
 - **V-6. Each new WebView2.** It updates itself, and what keeps its sign-in off is not documented by Microsoft. `smoke_test_v2.py` says if it comes back ([ADR-001](adr/ADR-001-P1.md)). Tried with 159.0.4402.78.
 - **V-5. People with dyslexia** (H7). No text of the bench was written by one.
-- **V-7. The AI with its final files.** It was measured with the Gemma and the `llama-server` of Ollama. The official build of llama.cpp and the file of `ggml-org` have to pass the same bench ([release checklist](release-checklist.md)).
+- **V-7. The AI with the official llama.cpp.** It was measured with the `llama-server` of Ollama ([release checklist](release-checklist.md)).
 
 ## What became of the queue of 0.1
 

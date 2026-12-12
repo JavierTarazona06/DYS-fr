@@ -14,7 +14,7 @@ DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` wind
 ## Layout
 - `src/dysfr/contracts.py`: the types everything hangs from, mirrored in `ui/contracts.js`; canonical examples in `contracts/fixtures/`
 - `src/dysfr/core/`: pure text logic. `guards.py` decides, `pipeline.py` orders the steps, `reasons.py` explains
-- `src/dysfr/engines/lt/`: LanguageTool as a `Proposer`, and the French lexicon. `engines/llm/` is the optional local AI (Gemma 3 4B), off until the person downloads it and turns it on ([ADR-004](docs/adr/ADR-004-P4.md))
+- `src/dysfr/engines/lt/`: LanguageTool as a `Proposer`, and the French lexicon. `engines/llm/` is the optional local AI (Gemma 4 E2B), off until the person downloads it and turns it on ([ADR-004](docs/adr/ADR-004-P4.md))
 - `src/dysfr/app/`: window, service, settings, bridge API; `build.py` puts the pieces together
 - `src/dysfr/platform/`: Windows only (job object, single instance)
 - `ui/`: HTML, CSS and ES modules. No dependencies, no bundler

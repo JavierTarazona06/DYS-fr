@@ -60,7 +60,7 @@ python -m bench.perf
 python -m bench --pipeline dysfr.app.build:with_ai --ai
 ```
 
-The last one measures the optional AI, on the processor: about 2.6 s for each sentence it reads. The model has to be in `models/` of the data folder, where the button of the window leaves it.
+The last one measures the optional AI, on the processor: about 1.4 s for each sentence it reads. The model has to be in `models/` of the data folder, where the button of the window leaves it.
 
 The corpus is described in [bench/cases/README.md](../bench/cases/README.md) and the exam of the guard in [ADR-003](adr/ADR-003-P3.md). Save a run before a change and compare it afterwards: a rule that blocks harm usually refuses something legitimate too.
 

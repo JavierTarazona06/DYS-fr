@@ -32,7 +32,7 @@ Measured on 28 December 2026 with `python -m bench` and the real engine. The sen
 | One or two sentences, p95 | about 3 s | 0.25 s |
 | Installer | 572 MB | 94 MB |
 
-The first correction has no artificial intelligence in it. From the settings, a person can download one that runs on the same computer (Gemma 3, 2.5 GB, about 3 GB of free memory): it reads the text again, sentence by sentence, and leaves about 40 % fewer mistakes. It is off by default ([ADR-004](docs/adr/ADR-004-P4.md)).
+The first correction has no artificial intelligence in it. From the settings, a person can download one that runs on the same computer (Gemma 4 E2B, a download of 2.8 GB, about 2 GB of free memory): it reads the text again, sentence by sentence, and leaves about half of the mistakes that the first correction missed. It is off by default ([ADR-004](docs/adr/ADR-004-P4.md)).
 
 ## For developers
 

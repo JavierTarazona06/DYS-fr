@@ -66,7 +66,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 |---|---|---|---|
 | D1 | Fixed order: LanguageTool, model, LanguageTool | **Replaced** | LanguageTool first, on the screen at once. Then the AI, if the person turned it on, sentence by sentence and through the same guard (`core/pipeline.py`, `advanced`). It runs in its own thread, so a new text never waits for it |
 | D2 | If the model makes it worse, back to LanguageTool | **Holds** | The first result stays when the AI adds nothing, fails or is off. What only the AI proposes and the guard doubts is offered, never applied; what LanguageTool proposed as well is applied, except a possible name or an accent that makes another word |
-| D3 | Mistral, or Gemma when memory is short, without asking | **Replaced** | Gemma 3 4B, optional, off until the person downloads it and turns it on ([ADR-004](adr/ADR-004-P4.md)). Mistral was slower and worse. **It was promised to the client** (TODO, U-3) |
+| D3 | Mistral, or Gemma when memory is short, without asking | **Replaced** | Gemma 4 E2B, optional, off until the person downloads it and turns it on ([ADR-004](adr/ADR-004-P4.md)). Mistral was slower and worse. **It was promised to the client** (TODO, U-3) |
 | D4 | At most five hints for the model | **Replaced** | The model gets no hints |
 | D5 | A local journal of what the guard refused | **Partial** | The window receives how many and does not show it. The corrections themselves stay in memory, because they quote the text |
 
