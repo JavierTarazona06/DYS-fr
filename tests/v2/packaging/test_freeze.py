@@ -77,12 +77,13 @@ def test_the_frozen_program_works():
 
 def test_the_program_of_the_ai_travels_with_its_licence_and_nothing_else(tmp_path):
     source, target = tmp_path / "llama", tmp_path / "bundle" / "llama"
-    assert build.add_llama(source, target) is False and not target.exists()     # optional
+    assert build.add_llama(source, target, "") is False and not target.exists()     # optional
     source.mkdir()
-    for name in ("llama-server.exe", "ggml.dll", "llama-cli.exe", "llama-bench.exe"):
+    for name in ("llama-server.exe", "ggml.dll", "ggml-cpu-x64.dll", "llama-server-impl.dll", "LICENSE-LLVM-OpenMP",
+                 "llama-cli.exe", "llama-bench.exe", "llama-bench-impl.dll", "ggml-rpc.dll"):
         (source / name).write_bytes(b"MZ")
     with pytest.raises(SystemExit, match="licence"):
-        build.add_llama(source, target)
-    (source / "LICENSE").write_text("MIT", encoding="utf-8")
-    assert build.add_llama(source, target) is True
-    assert sorted(p.name for p in target.iterdir()) == ["LICENSE", "ggml.dll", "llama-server.exe"]
+        build.add_llama(source, target, build.llama_licences(source))       # the licence of a library is not enough
+    assert build.add_llama(source, target, "MIT License\nCopyright (c) The ggml authors") is True
+    assert sorted(p.name for p in target.iterdir()) == ["LICENSE-LLVM-OpenMP", "LICENSES.txt", "ggml-cpu-x64.dll", "ggml.dll",
+                                                        "llama-server-impl.dll", "llama-server.exe"]

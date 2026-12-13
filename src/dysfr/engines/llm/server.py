@@ -154,7 +154,8 @@ class LlamaServer:
         # Without a key, any web page open in the browser could use the model: it answers every origin.
         self._key = secrets.token_hex(16)
         command = [*(self._command or [str(self.binary)]), "-m", str(self.model), "--host", HOST, "--port", str(self._port),
-                   "-c", str(CONTEXT), "-np", "1", "-t", str(physical_cores()), *_DEVICES[device], "--offline", "--no-webui"]
+                   "-c", str(CONTEXT), "-np", "1", "-t", str(physical_cores()), *_DEVICES[device], "--offline", "--no-webui",
+                   "--cache-ram", "0"]          # else it may keep up to 8 GB of earlier requests
         try:
             tie_children()
             self._process = subprocess.Popen(command, env={**os.environ, "LLAMA_API_KEY": self._key}, stdin=subprocess.DEVNULL,

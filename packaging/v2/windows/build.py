@@ -92,17 +92,26 @@ def engine_manifest(engine: Path) -> dict:
     return manifest
 
 
-def add_llama(source: Path, target: Path) -> bool:
-    """llama-server, the libraries beside it and their licences. The other programs of the zip stay out."""
+def add_llama(source: Path, target: Path, licences: str) -> bool:
+    """llama-server, the libraries it needs and their licences. The other programs of the zip stay out."""
     if not (source / "llama-server.exe").is_file():
         return False
-    if not any(source.glob("LICENSE*")):
-        sys.exit(f"{source} has no licence file: llama.cpp is MIT, and its text has to travel with it.")
+    if "The ggml authors" not in licences:          # the zip only holds the licence of OpenMP
+        sys.exit(f"{source} gives no licence of llama.cpp: it is MIT, and its text has to travel with it.")
     target.mkdir(parents=True)
     for path in sorted(source.iterdir()):
-        if path.name == "llama-server.exe" or path.suffix.lower() == ".dll" or path.name.startswith("LICENSE"):
+        other = path.name.endswith("-impl.dll") and path.name != "llama-server-impl.dll" or path.name == "ggml-rpc.dll"
+        if path.name == "llama-server.exe" or path.name.startswith("LICENSE") or path.suffix.lower() == ".dll" and not other:
             shutil.copy2(path, target)
+    (target / "LICENSES.txt").write_text(licences, encoding="utf-8")
     return True
+
+
+def llama_licences(source: Path) -> str:
+    """The official program prints its own licence and those of everything built into it."""
+    program = source / "llama.exe"
+    return subprocess.run([str(program), "licenses"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=60, check=True).stdout if program.is_file() else ""
 
 
 def freeze(engine: Path = BUILD / "engine") -> None:
@@ -120,7 +129,8 @@ def freeze(engine: Path = BUILD / "engine") -> None:
     if found:
         sys.exit(f"The bundle holds what it must not: {', '.join(found[:20])}")
     shutil.copytree(engine, BUNDLE / "engine")
-    ai = add_llama(BUILD / "vendor" / "llama", BUNDLE / "engine" / "llama")
+    llama = BUILD / "vendor" / "llama"
+    ai = add_llama(llama, BUNDLE / "engine" / "llama", llama_licences(llama))
     manifest = {"version": version(), "ai": ai, "java": {k: java[k] for k in ("vendor", "version", "distributable")}, "python": sys.version.split()[0], "seconds": round(time.perf_counter() - began),
                 "bytes": size(BUNDLE), "modules": modules,
                 "packages": {name: metadata.version(name) for name in ("pywebview", "pythonnet", "PyInstaller")}}

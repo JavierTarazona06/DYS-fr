@@ -80,6 +80,7 @@ def test_one_request_and_how_the_program_is_started(make):
     args, body = said["args"], said["body"]
     assert args[args.index("--host") + 1] == "127.0.0.1" and args[args.index("-c") + 1] == "1024"
     assert args[args.index("-t") + 1] == str(physical_cores()) and "--offline" in args and "--no-webui" in args
+    assert args[args.index("--cache-ram") + 1] == "0"
     assert body["temperature"] == 0 and body["cache_prompt"] is True and body["messages"] == ASK
     assert body["chat_template_kwargs"] == {"enable_thinking": False}
     server.close()
