@@ -18,7 +18,15 @@ from dysfr.core.reasons import explain
 log = logging.getLogger(__name__)
 
 
+def _find_engine() -> None:
+    """The packaged program carries its engine beside it, and may be opened from any folder. Before anything looks for it."""
+    beside = Path(sys.executable).parent / "engine"
+    if getattr(sys, "frozen", False) and beside.is_dir():
+        os.environ.setdefault("DYSFR_ENGINE", str(beside))
+
+
 def build(emit: Callable[[dict], None]) -> tuple[Api, Service]:
+    _find_engine()
     store, ai = Store(), None
     # Tests of everything around the engine: no Java, no wait. The packaged program does not carry it.
     if os.environ.get("DYSFR_FAKE") and not getattr(sys, "frozen", False):
@@ -42,9 +50,6 @@ def real(ai: Proposer | None = None) -> tuple[Pipeline, Proposer]:
     from dysfr.engines.lt.proposer import LTProposer
     from dysfr.engines.lt.server import LTServer
 
-    beside = Path(sys.executable).parent / "engine"
-    if getattr(sys, "frozen", False) and beside.is_dir():
-        os.environ.setdefault("DYSFR_ENGINE", str(beside))
     try:
         lexicon = load()
         # DYSFR_LT_URL: borrow a server that is already running, such as tools/dev_lt.py.

@@ -1,6 +1,6 @@
 """Installs, upgrades and removes a TEST build, and checks that nothing else is touched.
 
-    python packaging/v2/windows/install_test.py [dist/v2/DYS-fr-prueba-…-Setup.exe]
+    python packaging/v2/windows/install_test.py [dist/v2/DYS-fr-prueba-…-Setup.exe [the AI model, a .gguf]]
 
 It refuses any installer that is not a test build: those share their AppId with the user's DYS-fr.
 """
@@ -96,7 +96,7 @@ def check() -> None:
     report["install_s"] = install(setup)
     assert kept(), "the installation touched somebody else's files"
     report["installed_MiB"] = round(sum(s for s, _ in snapshot(APP).values()) / 2**20, 1)
-    report.update(smoke.run(APP / "DYS-fr.exe"))
+    report.update(smoke.run(APP / "DYS-fr.exe", Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None))
 
     # An upgrade: a file of the old version, on its list, that the new one no longer has.
     stale = APP / "_internal" / "retired" / "old.pyd"

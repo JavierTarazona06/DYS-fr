@@ -183,3 +183,18 @@ def test_turned_off_while_it_reads_it_ends_as_off(room):
 
 def test_the_model_is_pinned():
     assert "/resolve/main/" not in GEMMA.url and GEMMA.url.startswith("https://") and GEMMA.licence
+
+
+def test_the_packaged_program_finds_its_ai_wherever_it_is_opened_from(monkeypatch, tmp_path):
+    from dysfr.app import build
+    for name in ("DYSFR_ENGINE", "DYSFR_LLAMA", "DYSFR_FAKE"):
+        monkeypatch.setenv(name, "")            # so that what the program sets is undone as well
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("DYSFR_DATA", str(tmp_path / "data"))
+    program = tmp_path / "engine" / "llama" / "llama-server.exe"
+    program.parent.mkdir(parents=True)
+    program.write_bytes(b"MZ")
+    monkeypatch.setattr(build.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(build.sys, "executable", str(tmp_path / "DYS-fr.exe"))
+    api, _ = build.build(lambda event: None)
+    assert [model["state"] for model in api.models_status()] == ["absent"]

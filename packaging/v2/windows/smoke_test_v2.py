@@ -1,10 +1,12 @@
 """Checks a built or installed DYS-fr 2. Standard library only.
 
-    python packaging/v2/windows/smoke_test_v2.py <folder or DYS-fr.exe>
+    python packaging/v2/windows/smoke_test_v2.py <folder or DYS-fr.exe> [the AI model, a .gguf]
 
 1. Without a window: correct a sentence, end with code 0.
 2. With the window, twice with the same profile: correct a sentence with the real page and close it with WM_CLOSE;
    no process is left, nobody connected outside this computer and the sign-in of Edge was not loaded.
+3. With the model, once more: the AI is off at first, turns on from the settings, improves the correction, and
+   off gives the memory back; the text is in no file.
 """
 from __future__ import annotations
 
@@ -13,6 +15,8 @@ import ctypes
 import json
 import os
 import queue
+import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -20,6 +24,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+from contextlib import contextmanager
 from ctypes import wintypes
 from pathlib import Path
 
@@ -90,6 +95,25 @@ def libraries(pid: int) -> set[str]:
         more = kernel.Module32NextW(snapshot, ctypes.byref(entry))
     kernel.CloseHandle(snapshot)
     return found
+
+
+def memory(pids) -> float:
+    """GB in use by those processes together."""
+    class Counters(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("faults", wintypes.DWORD), ("peak", ctypes.c_size_t), ("now", ctypes.c_size_t),
+                    ("rest", ctypes.c_size_t * 6)]
+
+    kernel, total = ctypes.WinDLL("kernel32"), 0
+    kernel.OpenProcess.restype, kernel.OpenProcess.argtypes = wintypes.HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    for pid in pids:
+        handle, counters = kernel.OpenProcess(0x1000, False, pid), Counters(size=ctypes.sizeof(Counters))
+        if handle:
+            if kernel.K32GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.size):
+                total += counters.now
+            kernel.CloseHandle(handle)
+    return total / 1e9
 
 
 def window_of(pid: int) -> int:
@@ -217,7 +241,19 @@ def free_port() -> int:
         return probe.getsockname()[1]
 
 
-def window(exe: Path, env: dict[str, str]) -> dict[str, object]:
+STATUS = "document.getElementById('status').textContent"
+RESULT = "document.getElementById('result').textContent"
+
+
+def correct(page: Page, text: str) -> None:
+    page.js(f"""{{ const editor = document.getElementById('editor');
+        editor.value = {json.dumps(text)}; editor.dispatchEvent(new Event('input', {{bubbles: true}}));
+        document.getElementById('correct').click(); }}""")
+
+
+@contextmanager
+def opened(exe: Path, env: dict[str, str]):
+    """The window, ready to write. On the way out it is closed, and nothing may stay or have connected outside."""
     port, began = free_port(), time.perf_counter()
     app = subprocess.Popen([str(exe)], env={**env, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={port}"})
     outside, watching = set(), threading.Event()
@@ -230,50 +266,93 @@ def window(exe: Path, env: dict[str, str]) -> dict[str, object]:
     watcher.start()
     try:
         handle = wait_for(lambda: window_of(app.pid), 30, "no window")
-        shown = time.perf_counter() - began
+        report = {"window_s": round(time.perf_counter() - began, 2)}
         page = Page(port)
         wait_for(lambda: page.js("document.documentElement?.dataset.ready"), 20, "the page did not start")
-        ready = time.perf_counter() - began
-        shot = json.dumps(TEXT)
-        page.js(f"""{{ const editor = document.getElementById('editor');
-            editor.value = {shot}; editor.dispatchEvent(new Event('input', {{bubbles: true}}));
-            document.getElementById('correct').click(); }}""")
-        text = "document.getElementById('result').textContent"
+        report["ready_s"] = round(time.perf_counter() - began, 2)
         try:
-            wait_for(lambda: "suis" in page.js(text), 60, "the window did not correct «sui»")
+            yield app, page, began, report
         except AssertionError as error:
-            raise AssertionError(f"{error}; it says: {page.js('document.getElementById(`status`).textContent')!r}; "
-                                 f"processes: {sorted(tree(app.pid).values())}") from None
-        first = time.perf_counter() - began
+            raise AssertionError(f"{error}; it says: {page.js(STATUS)!r}; processes: {sorted(tree(app.pid).values())}") from None
         time.sleep(1.5)                                             # catch late connections too
         watching.set()
         watcher.join(10)
         family = tree(app.pid)
+        report["processes"] = len(family)
         signing_in = [pid for pid, name in family.items() if "webview" in name.lower() and "oneauth.dll" in libraries(pid)]
         user32.PostMessageW(wintypes.HWND(handle), 0x0010, 0, 0)    # WM_CLOSE
         app.wait(20)
         wait_for(lambda: not family.keys() & processes().keys(), 10, f"processes left: {family}")
         assert not outside, f"connections outside this computer: {outside}"
         assert not signing_in, "Edge loaded its sign-in, which connects on its own: look at OFFLINE in window.py"
-        return {"window_s": round(shown, 2), "ready_s": round(ready, 2), "window_first_result_s": round(first, 2),
-                "processes": len(family)}
     finally:
         watching.set()
         if app.poll() is None:
             app.kill()
 
 
-def run(exe: Path) -> dict[str, object]:
-    with tempfile.TemporaryDirectory(prefix="DYS-fr é ", ignore_cleanup_errors=True) as folder:
+def window(exe: Path, env: dict[str, str]) -> dict[str, object]:
+    with opened(exe, env) as (_, page, began, report):
+        correct(page, TEXT)
+        wait_for(lambda: "suis" in page.js(RESULT), 60, "the window did not correct «sui»")
+        report["window_first_result_s"] = round(time.perf_counter() - began, 2)
+    return report
+
+
+def with_ai(exe: Path, env: dict[str, str], model: Path) -> dict[str, object]:
+    """The model is put where the download would leave it: the download itself has its own tests."""
+    mark = exe.with_name("data-folder.txt")
+    data = Path(env["LOCALAPPDATA"]) / (mark.read_text(encoding="utf-8").strip() if mark.is_file() else "DYS-fr")
+    (data / "models").mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(model, data / "models" / model.name)
+    except OSError:                                                 # another disk
+        shutil.copyfile(model, data / "models" / model.name)
+    secret = "zy" + secrets.token_hex(5)
+    box, note = "document.querySelector('#ai-on input')", "document.getElementById('ai-note').textContent"
+    with opened(exe, env) as (app, page, _, report):
+        page.js("document.getElementById('settings').click()")
+        wait_for(lambda: page.js("document.getElementById('ai-on').checkVisibility()"), 10, "the AI is not offered")
+        assert page.js(box + ".checked") is False, "the AI was on without asking"
+        off, began = memory(tree(app.pid)), time.perf_counter()
+        page.js(box + ".click()")
+        wait_for(lambda: "llama-server.exe" in tree(app.pid).values() and page.js(note) == "", 60, "the AI did not start")
+        report["ai_ready_s"] = round(time.perf_counter() - began, 2)
+        page.js("document.getElementById('settings').click()")
+        began = time.perf_counter()
+        correct(page, f"On ira a pié. Ma voisine et tré gentil avec nous. Mon code est {secret}.")
+        wait_for(lambda: "très" in page.js(RESULT), 30, "no first correction")
+        report["ai_first_result_s"] = round(time.perf_counter() - began, 2)
+        wait_for(lambda: page.js(STATUS).startswith("L’IA a fini"), 60, "the AI did not finish")
+        report["ai_done_s"] = round(time.perf_counter() - began, 2)
+        said = page.js(RESULT)
+        assert "à pied" in said and "gentille" in said and secret in said, f"the AI improved nothing: {said}"
+        on = memory(tree(app.pid))
+        page.js("document.getElementById('settings').click()")
+        page.js(box + ".click()")
+        wait_for(lambda: "llama-server.exe" not in tree(app.pid).values(), 10, "off did not stop the AI")
+        report.update(memory_off_GB=round(off, 2), memory_on_GB=round(on, 2), memory_off_again_GB=round(memory(tree(app.pid)), 2))
+    for path in Path(env["LOCALAPPDATA"]).rglob("*"):
+        if path.is_file() and path.suffix != ".gguf":
+            content = path.read_bytes()
+            assert secret.encode() not in content and secret.encode("utf-16-le") not in content, f"the text is in {path}"
+    return report
+
+
+def run(exe: Path, model: Path | None = None) -> dict[str, object]:
+    # Beside the model, so that a link is enough and 3 GB are not copied.
+    with tempfile.TemporaryDirectory(prefix="DYS-fr é ", ignore_cleanup_errors=True, dir=model and model.parent) as folder:
         env = clean_environment(Path(folder))
         report = {**headless(exe, env), **window(exe, env)}
         window(exe, env)                    # Edge does more things when its profile already exists
-        return report
+        return {**report, "ai": with_ai(exe, env, model)} if model else report
 
 
 def main() -> None:
-    target = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else sys.exit(__doc__)
-    print(json.dumps(run(target if target.suffix.lower() == ".exe" else target / "DYS-fr.exe")))
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    target, model = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve() if len(sys.argv) == 3 else None
+    print(json.dumps(run(target if target.suffix.lower() == ".exe" else target / "DYS-fr.exe", model)))
 
 
 if __name__ == "__main__":
