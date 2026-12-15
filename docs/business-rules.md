@@ -4,7 +4,7 @@ What DYS-fr promises, rule by rule, and what version 2 really does. Where a rule
 
 The 71 rules (A1 to H16) keep the numbers they had in 0.1. Where each came from, and how 0.1 stood, is in [archive/business-rules-0.1.md](archive/business-rules-0.1.md). Section K is new. What is missing is in [TODO.md](TODO.md).
 
-Checked on 2026-12-28 against the branch `v2` (`7017e66`), with the real engine. Paths are relative to `src/dysfr/`, unless they start with another folder. «Bench» is `python -m bench --pipeline dysfr.app.build:ready`.
+Checked on 2026-12-28 against the branch `v2` (`2f5f5ae`), with the real engine. Paths are relative to `src/dysfr/`, unless they start with another folder. «Bench» is `python -m bench --pipeline dysfr.app.build:ready`.
 
 | Status | Meaning |
 |---|---|

@@ -2,7 +2,7 @@
 
 `v01.json` es la línea base: el modo ligero de 0.1 (LanguageTool, spaCy y la puerta final) medido con el mismo evaluador que la versión 2.
 
-El adaptador que la medía se retiró con el código de 0.1. Para repetirla hay que volver al commit `ad7f226`:
+El adaptador que la medía se retiró con el código de 0.1. Para repetirla hay que volver al commit `821b8a1`:
 
 ```
 python -m bench --pipeline bench.legacy_adapter:v01 --h4 --out bench/results/v01.json

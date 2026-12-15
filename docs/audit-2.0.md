@@ -6,7 +6,7 @@ The goals of the plan (its section 2.4) measured on the installed program, and w
 
 ## What was measured
 
-- **The installer.** `DYS-fr-prueba-62a18e1-Setup.exe` (SHA-256 `06a1067892628ea4…fbee9b28`), the test build of commit `62a18e1`, with Temurin 21. The public one (`DYS-fr-2.0.0.dev0-62a18e1-Setup.exe`, SHA-256 `33cf4e5eb44f1eb9…`) was packed by `coord` from the same frozen folder, under another product name (E7). **It has never been run**: this computer has the 0.1 of its user.
+- **The installer.** `DYS-fr-prueba-62a18e1-Setup.exe` (SHA-256 `06a1067892628ea4…fbee9b28`), the test build of commit `2ecde72`, with Temurin 21. The public one (`DYS-fr-2.0.0.dev0-62a18e1-Setup.exe`, SHA-256 `33cf4e5eb44f1eb9…`) was packed by `coord` from the same frozen folder, under another product name (E7). **It has never been run**: this computer has the 0.1 of its user.
 - **The computer.** Windows 11, 16 threads, 15.4 GB of RAM with about 2 GB free, WebView2 159.0.4402.78. Other programs were open.
 - **The commands.** `python -m bench.audit <Setup.exe>` for the program, twice with the same outcome; the second run is in `bench/results/e2/installed.json`. `python -m bench --pipeline dysfr.app.build:ready --pairs trampas arreglos --out …` with the engine that ships, in `bench/results/e2/quality.json`.
 
@@ -35,8 +35,8 @@ The known batteries (`trampas`, `realista24`…) were in sight while the correct
 
 | Guard | Harm | Applied | In doubt | Refused |
 |---|---|---|---|---|
-| `7108cfa`, the one of ADR-003 | 0 of 277 | 83.8 % | 15.8 % | 0.4 % |
-| **`7017e66` (N6), the one that ships** | **0 of 277** | **84.2 %** | 15.4 % | 0.4 % |
+| `e6ed1ab`, the one of ADR-003 | 0 of 277 | 83.8 % | 15.8 % | 0.4 % |
+| **`2f5f5ae` (N6), the one that ships** | **0 of 277** | **84.2 %** | 15.4 % | 0.4 % |
 
 Both are the same cases, run once per version by a script that only gives totals. The first version of all, `a768d3c`, failed by one name; see [ADR-003](adr/ADR-003-P3.md).
 

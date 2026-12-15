@@ -44,6 +44,6 @@
    }
   ]
  },
- "commit": "857fab8",
+ "commit": "805859d",
  "note": "Built program, alone on the machine. The first start is right after the build: nothing of it was in the disk cache nor seen by the antivirus."
 }
