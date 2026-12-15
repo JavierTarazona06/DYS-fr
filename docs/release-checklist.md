@@ -38,7 +38,8 @@ What has to be true before an installer reaches a client. Nothing of this has be
 - [ ] From the button: the download ends, stops and goes on; the box turns the AI on and off, and off gives the memory back.
 - [ ] With less than 2 GB of free memory, the window says so and the first correction still works.
 - [ ] No connection other than the download the person started, and none while the AI reads.
-- [ ] The licence of llama.cpp (MIT) is in `engine/llama/`.
+- [ ] `engine/llama/LICENSES.txt` has the licences of llama.cpp and of what is built into it. `build.py` asks the program for them, because the zip only brings the one of OpenMP.
+- [ ] `smoke_test_v2.py <folder> <model.gguf>`, or the same second argument in `install_test.py`: off at first, on from the settings, better after reading, off again, and the text in no file.
 
 ## With people
 

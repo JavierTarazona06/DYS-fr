@@ -37,7 +37,6 @@ Found with the real engine on 2026-12-28.
 - **V-4. Windows 10 without WebView2.**
 - **V-6. Each new WebView2.** It updates itself, and what keeps its sign-in off is not documented by Microsoft. `smoke_test_v2.py` says if it comes back ([ADR-001](adr/ADR-001-P1.md)). Tried with 159.0.4402.78.
 - **V-5. People with dyslexia** (H7). No text of the bench was written by one.
-- **V-7. The AI with the official llama.cpp.** It was measured with the `llama-server` of Ollama ([release checklist](release-checklist.md)).
 
 ## What became of the queue of 0.1
 

@@ -33,7 +33,7 @@ python -m http.server -d ui 8000             # the page alone, in a browser, wit
 | `DYSFR_ENGINE` | a packaged engine (`jre/` and `lt/`) instead of the two above |
 | `DYSFR_LT_URL` | borrow a LanguageTool that is already running, such as the one of `python tools/dev_lt.py start` |
 | `DYSFR_DATA` | folder for the settings; from source, `build/v2/data` |
-| `DYSFR_LLAMA` | the `llama-server.exe` that runs the optional AI; the one inside Ollama will do. Without it the window does not offer the AI |
+| `DYSFR_LLAMA` | the `llama-server.exe` that runs the optional AI; the official build or the one inside Ollama. Without it the window does not offer the AI |
 | `DYSFR_FAKE` | no engine |
 | `DYSFR_DEBUG` | developer tools of the window (F12) |
 
