@@ -25,7 +25,12 @@ CHOICES = {
     "level": LEVELS,
     "font": ("lexend", "atkinson", "opendyslexic", "system"),
     "theme": ("creme", "clair", "sombre", "contraste"),
+    # The same wardrobe as ui/minou.js.
+    "pet_glasses": ("none", "round", "square"),
+    "pet_hat": ("none", "beret", "magic"),
+    "pet_coat": ("violet", "blue", "green", "ginger"),
 }
+SWITCHES = ("advanced_enabled", "calm")
 # The sliders of ui/comfort.js have these same ends.
 RANGES = {"font_size": (14, 40), "line_height": (1.2, 3), "letter_spacing": (0, 0.3), "word_spacing": (0, 0.8)}
 LONGEST_WORD = 60
@@ -70,7 +75,7 @@ def valid(patch: Mapping[str, Any]) -> dict[str, Any]:
     """The part of the patch that makes sense: the file can be edited by hand and the window can be wrong."""
     out: dict[str, Any] = {}
     for key, value in patch.items():
-        if key in CHOICES and value in CHOICES[key] or key == "advanced_enabled" and isinstance(value, bool):
+        if key in CHOICES and value in CHOICES[key] or key in SWITCHES and isinstance(value, bool):
             out[key] = value
         elif key == "model_id" and isinstance(value, str) and re.fullmatch(r"[\w.:-]{0,80}", value):
             out[key] = value

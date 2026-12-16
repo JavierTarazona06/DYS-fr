@@ -53,6 +53,15 @@ def test_values_that_make_no_sense_are_ignored_one_by_one(tmp_path):
     assert settings.valid({"font_size": float("nan")}) == settings.valid({"font_size": float("inf")}) == {}
 
 
+def test_minou_is_kept_as_the_person_dressed_it(tmp_path):
+    chosen = {"pet_glasses": "square", "pet_hat": "beret", "pet_coat": "ginger", "calm": True}
+    assert Api(None, Store(tmp_path)).settings_set(chosen).items() >= chosen.items()
+    assert Store(tmp_path).settings == {**DEFAULT_SETTINGS, **chosen}
+    # Edited by hand, or left by a later version with more clothes: only that piece goes back to the first one.
+    (tmp_path / "settings.json").write_text(json.dumps({**chosen, "pet_hat": "couronne", "calm": "oui"}), encoding="utf-8")
+    assert Store(tmp_path).settings == {**DEFAULT_SETTINGS, "pet_glasses": "square", "pet_coat": "ginger"}
+
+
 def test_a_damaged_line_of_the_dictionary_costs_only_that_line(tmp_path):
     (tmp_path / "dictionary.txt").write_bytes("\ufeffZoé\r\n\r\nNaël\nnaël\nune phrase\n".encode() + b"cass\xe9\n" + b"Bibi")
     assert Store(tmp_path).words == ["Bibi", "Naël", "Zoé"]

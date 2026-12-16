@@ -32,6 +32,10 @@ DEFAULT_SETTINGS: Mapping[str, Any] = {
     "line_height": 1.8,
     "letter_spacing": 0.03,         # em
     "word_spacing": 0.12,           # em
+    "calm": False,                  # Minou, the cat of the window, does not move
+    "pet_glasses": "round",         # none | round | square
+    "pet_hat": "none",              # none | beret | magic
+    "pet_coat": "violet",           # violet | blue | green | ginger
 }
 
 

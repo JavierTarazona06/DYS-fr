@@ -93,6 +93,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   line_height: 1.8,
   letter_spacing: 0.03,      // em
   word_spacing: 0.12,        // em
+  calm: false,               // Minou does not move
+  pet_glasses: "round",      // none | round | square
+  pet_hat: "none",           // none | beret | magic
+  pet_coat: "violet",        // violet | blue | green | ginger
 });
 
 /** Every method of the bridge except onEvent: they are also the names on the Python side. */
