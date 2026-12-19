@@ -186,6 +186,15 @@ def test_the_suggestion_that_sounds_right_wins_over_the_first():
     assert render(text, result.applied) == "Il fait froid ce soir."
 
 
+def test_the_reason_of_dan_is_that_it_sounds_like_dans():
+    """A «dan» of judo has a plural too, but whoever writes «mon petit dan le ciel» did not forget an agreement."""
+    from tests.v2.core.batteries import lexicon
+
+    text = "Mon petit dan le ciel."
+    result = CorePipeline(Script({text: [(10, 13, "dans", (), 0.9)]}), lexicon()).base("a", 1, text)
+    assert [edit.reason for edit in (*result.applied, *result.doubtful)] == ["homophone"]
+
+
 def test_a_doubt_that_both_engines_propose_is_applied_except_names_and_accents():
     text = "Le bu et en panne chez Malo hier ou"
     reasons = {"bus": "agreement", "est": "homophone", "Mal": "name", "ruse": "other_word", "où": "accent"}

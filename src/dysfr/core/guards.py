@@ -300,6 +300,8 @@ class _Page:
                 return DOUBT, "heard_number"         # «mes habitude»: «mes» was heard, the mute «s» was forgotten
             if a.noun and b.noun and not a.finite and not a.adjective and not alike and not {g for g, _ in a.noun} & {g for g, _ in b.noun}:
                 return DOUBT, "heard_gender"         # «cousin» and «cousine» are two people
+            if alike and (a.n in _GRAMMAR_WORDS) != (b.n in _GRAMMAR_WORDS):
+                return EVIDENCE, "homophone"         # «dan» and «dans»: a rank in judo has a plural too
             return EVIDENCE, "agreement"
         if alike:
             if b.frequency < _UNCOMMON and not b.verb:
