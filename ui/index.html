@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-theme="creme" data-font="system">
+<html lang="fr" data-theme="creme" data-font="lexend">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,37 +7,145 @@
   <title>DYS-fr</title>
   <link rel="icon" href="data:,">
   <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./styles/themes.css">
   <link rel="stylesheet" href="./styles/base.css">
   <link rel="stylesheet" href="./styles/changes.css">
   <link rel="stylesheet" href="./styles/comfort.css">
+  <link rel="stylesheet" href="./styles/minou.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
+<a href="#editor" class="skip">Écrire mon texte</a>
+<div class="shell">
   <header class="top">
-    <h1>DYS-fr</h1>
-    <p id="privacy" class="hint">Votre texte reste sur votre ordinateur.</p>
-    <div id="toolbar"></div>
+    <div class="identity">
+      <h1 class="brand"><i data-pen></i>DYS-fr</h1>
+      <span class="privacy" id="privacy"><i data-icon="lock"></i>Ton texte reste sur ton ordinateur.</span>
+    </div>
+    <div class="toolbar">
+      <button class="btn" type="button" id="customize" aria-haspopup="dialog" aria-controls="wardrobe"><i data-icon="cat"></i>Mon Minou</button>
+      <button class="btn calm" type="button" id="calm" aria-pressed="false" aria-describedby="calm-info"><i data-icon="leaf"></i>Calme</button>
+      <button class="btn" type="button" id="settings" aria-haspopup="dialog" aria-controls="comfort"><i data-icon="settings"></i>Réglages</button>
+    </div>
   </header>
+  <aside class="panorama" aria-label="Minou">
+    <div class="speech"><h2 id="greet">On écrit ensemble ?</h2><p id="message"></p></div>
+    <div id="dawn" aria-hidden="true"></div>
+    <div class="character" id="mascot" aria-hidden="true"></div>
+  </aside>
   <main>
-    <section class="panel" aria-labelledby="editor-title">
-      <h2 id="editor-title"><label for="editor">Votre texte</label></h2>
-      <textarea id="editor" spellcheck="false" autocomplete="off" autofocus aria-describedby="editor-hint"
-        placeholder="Écrivez ou collez votre texte ici, sans penser aux fautes."></textarea>
+    <section class="sheet input" aria-labelledby="editor-title">
+      <div class="sheet-head">
+        <h2 id="editor-title"><span class="seal"><i data-icon="write"></i></span><label for="editor">Votre texte</label></h2>
+        <button class="text-btn" type="button" id="example"></button>
+      </div>
+      <textarea class="reader" id="editor" spellcheck="false" autocorrect="off" autocomplete="off" autofocus
+        aria-describedby="shortcut" aria-keyshortcuts="Control+Enter" placeholder="Écris ou colle ton texte ici. Prends ton temps."></textarea>
+      <div class="info"><span id="level"></span><span id="count"></span></div>
       <div class="actions">
-        <button id="correct" class="main" type="button">Corriger</button>
-        <span id="editor-hint" class="hint">ou <kbd>Ctrl</kbd> + <kbd>Entrée</kbd></span>
+        <button class="btn primary" type="button" id="correct" disabled><i data-icon="magic"></i>Corriger</button>
+        <span class="keys" id="shortcut"><kbd>Ctrl</kbd> + <kbd>Entrée</kbd></span>
       </div>
     </section>
-    <section class="panel" aria-labelledby="result-title">
-      <h2 id="result-title">Texte corrigé</h2>
-      <div id="result" class="empty">Votre texte corrigé apparaîtra ici.</div>
-      <div class="actions">
-        <button id="copy" class="main" type="button" disabled>Copier</button>
-        <div id="result-actions"></div>
+    <section class="sheet output" aria-labelledby="result-title">
+      <div class="sheet-head">
+        <h2 id="result-title"><span class="seal"><i data-icon="check"></i></span>Texte corrigé</h2>
+        <span id="review" role="status"></span>
       </div>
-      <div id="changes"></div>
+      <div class="reader empty" id="result" tabindex="-1" role="region" aria-labelledby="result-title" aria-describedby="legend"></div>
+      <div class="info" id="legend"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="copy" disabled><i data-icon="copy"></i>Copier</button>
+        <button class="btn" type="button" id="listen" disabled><i data-icon="listen"></i>Écouter</button>
+      </div>
     </section>
   </main>
-  <p id="status" role="status"></p>
+  <div class="notice" role="status" id="status"></div>
+</div>
+
+<dialog id="wardrobe" aria-labelledby="ward-title" closedby="any">
+  <div class="dialog-top">
+    <h2 id="ward-title"><i data-icon="cat"></i>Mon Minou</h2>
+    <button class="btn" type="button" id="cancel-look" aria-label="Fermer sans enregistrer" autofocus><i data-icon="close"></i></button>
+  </div>
+  <div class="dressing">
+    <figure>
+      <div id="portrait" aria-hidden="true"></div>
+      <figcaption>
+        <span id="pose-name" role="status"></span>
+        <button class="btn" type="button" id="pose"><i data-icon="next"></i>Autre pose</button>
+      </figcaption>
+    </figure>
+    <div class="outfit">
+      <fieldset><legend>Lunettes</legend><div class="items" id="glasses"></div></fieldset>
+      <fieldset><legend>Chapeau</legend><div class="items" id="hat"></div></fieldset>
+      <fieldset><legend>Pelage</legend><div class="items" id="coat"></div></fieldset>
+    </div>
+  </div>
+  <div class="finish-look">
+    <button class="text-btn" type="button" id="reset-look"><i data-icon="undo"></i>Minou d’origine</button>
+    <button class="btn primary" type="button" id="save-look"><i data-icon="check"></i>Garder ce Minou</button>
+  </div>
+  <span id="look-status" class="sr" role="status"></span>
+</dialog>
+
+<dialog id="comfort" aria-labelledby="comfort-title" closedby="any">
+  <div class="dialog-top">
+    <h2 id="comfort-title"><i data-icon="settings"></i>Réglages</h2>
+    <button class="btn" type="button" id="close" autofocus>Fermer<i data-icon="close"></i></button>
+  </div>
+  <fieldset><legend>Couleurs</legend><div class="choices" id="themes"></div></fieldset>
+  <fieldset><legend>Police</legend><div class="choices" id="fonts"></div></fieldset>
+  <fieldset>
+    <legend>Taille et espaces</legend>
+    <p id="sample" class="reader">Minou lit une histoire au clair de lune.</p>
+    <div id="ranges"></div>
+  </fieldset>
+  <label class="motion"><input type="checkbox" id="still" name="calm"><span>Calme<small id="calm-info"></small></span></label>
+  <fieldset>
+    <legend>Corrections</legend>
+    <div class="choices wide">
+      <label><input type="radio" name="level" value="equilibre"><span>Équilibré<small>Je vérifie aussi les accords et les mots qui se ressemblent.</small></span></label>
+      <label><input type="radio" name="level" value="fidele"><span>Fidèle<small>Je corrige seulement les mots qui n’existent pas. Pour les autres, c’est toi qui choisis.</small></span></label>
+    </div>
+    <p class="hint">Ton choix s’appliquera à la prochaine correction.</p>
+  </fieldset>
+  <section id="ai" aria-labelledby="ai-title" hidden>
+    <h3 id="ai-title"><i data-icon="review"></i>Relecture par l’IA</h3>
+    <p>Si tu veux, l’IA peut relire tes phrases et te proposer d’autres corrections. Ton texte reste sur ton ordinateur.</p>
+    <div id="ai-get">
+      <button class="btn" type="button" id="ai-download"><i data-icon="download"></i><span></span></button>
+      <p class="hint">Gemma&nbsp;4 de Google · Licence Apache&nbsp;2.0</p>
+    </div>
+    <div id="ai-wait" hidden>
+      <div class="transfer">
+        <progress id="ai-progress" aria-label="Téléchargement de l’IA"></progress>
+        <button class="btn" type="button" id="ai-stop"><i data-icon="stop"></i>Arrêter</button>
+      </div>
+      <p id="ai-percent"></p>
+    </div>
+    <div id="ai-on" class="choices wide" hidden>
+      <label><input type="checkbox" id="ai-enabled"><span>Relire avec l’IA<small>Tu vois d’abord la première correction. Ensuite, l’IA relit chaque phrase. À toi de choisir ce que tu gardes.</small></span></label>
+    </div>
+    <p id="ai-note" role="status"></p>
+  </section>
+  <section id="dictionary" aria-labelledby="words-title">
+    <h3 id="words-title" tabindex="-1"><i data-icon="book"></i>Mon dictionnaire</h3>
+    <p class="hint">Pour garder un mot, ouvre sa fiche dans le texte corrigé et choisis «&nbsp;Ne plus jamais corriger&nbsp;».</p>
+    <ul id="words-list" aria-labelledby="words-title"></ul>
+    <p id="comfort-status" role="status"></p>
+  </section>
+  <button class="btn" type="button" id="reset"><i data-icon="undo"></i>Remettre les réglages de départ</button>
+</dialog>
+
+<dialog id="card" aria-labelledby="card-title" aria-describedby="why" closedby="any">
+  <div class="dialog-top">
+    <h2 id="card-title"></h2>
+    <button class="btn" type="button" id="dismiss" aria-label="Fermer la fiche"><i data-icon="close"></i></button>
+  </div>
+  <p id="why"></p>
+  <div id="options" class="actions" role="group" aria-label="Choisis ton mot"></div>
+  <button class="text-btn" type="button" id="save"><i data-icon="book"></i><span></span></button>
+</dialog>
 </body>
 </html>

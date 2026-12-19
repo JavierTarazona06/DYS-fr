@@ -8,11 +8,10 @@ const result = () => page.js("document.getElementById('result').innerText.replac
 // The event that Ctrl+C sends, with a clipboard of its own: a test never touches the one of the person.
 const copied = () => page.js(`(() => {
   const result = document.getElementById("result"), clipboardData = new DataTransfer();
-  if (getSelection().isCollapsed && document.querySelector(".mark del")) getSelection().selectAllChildren(result);
   const handled = !result.dispatchEvent(new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }));
   return { text: clipboardData.getData("text/plain"), types: [...clipboardData.types], handled };
 })()`);
-const cardOpen = () => page.js("document.getElementById('card').matches(':popover-open')");
+const cardOpen = () => page.js("document.getElementById('card').open");
 before(async () => {
   page = await openPage();
   await page.type("Je sui contant. Naël mange un poisson. Il fait bau. Le bau est un tro.");
@@ -48,14 +47,14 @@ test("Enter opens the card, Escape closes it and the focus comes back to the wor
   assert.ok(!(await cardOpen()));
 });
 
-test("«Garder mon mot» undoes one correction and leaves the others", async () => {
+test("« Garder » undoes one correction and leaves the others", async () => {
   await page.press("Enter");
   await page.press("Tab");
-  assert.match(await page.focused(), /Garder mon mot : sui/);
+  assert.match(await page.focused(), /Garder « sui »/);
   await page.press("Enter");
   await page.until("document.activeElement.textContent === 'sui'");
   assert.match(await result(), /^Je sui content\./);
-  assert.match(await page.text("#status"), /Votre mot « sui » est gardé/);
+  assert.match(await page.text("#status"), /Ton mot « sui » est gardé/);
   await page.press("Enter");
   await page.js("document.querySelector('#card .word').click()");
   assert.match(await result(), /^Je suis content\./);
@@ -70,28 +69,33 @@ test("another word can be chosen", async () => {
   assert.match(await result(), /^Je suis comptant\./);
 });
 
-test("a doubt is answered from the tray and disappears from it", async () => {
-  assert.match(await page.text(".tray h3"), /1 mot à vérifier/);
-  await page.js("document.querySelector('.tray button.word').focus()");
+test("a doubt is a question: nothing changes until one answers, and Minou asks it", async () => {
+  assert.match(await page.text("#legend"), /À vérifier/);
+  assert.match(await result(), /mange un poisson\./);
+  await page.js("document.querySelector('.mark.doubt').click()");
+  assert.equal(await page.text("#card-title"), "Tu pensais à « poisson » ?");
+  assert.equal(await page.text("#greet"), "Un doute ?");
+  assert.equal(await page.js("document.querySelectorAll('#options [aria-pressed=true]').length"), 0);
   await page.press("Enter");
   assert.match(await result(), /mange un poison\./);
-  assert.ok(await page.js("document.querySelector('.tray').hidden"));
-  assert.equal(await page.focused(), "copy");
+  assert.equal(await page.focused(), "poison");
+  assert.doesNotMatch(await page.text("#legend"), /À vérifier/);
+  assert.equal(await page.text("#greet"), "Ton texte est prêt !");
+});
+
+test("a click outside the card closes it and changes nothing", async () => {
+  const before = await result();
+  await page.js("document.querySelector('.mark').click()");
+  for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, x: 20, y: 300, button: "left", clickCount: 1 });
+  await page.until("!document.getElementById('card').open");
+  assert.deepEqual([await result(), await page.text("#greet")], [before, "Ton texte est prêt !"]);
 });
 
 test("«Ne plus jamais corriger» keeps every copy of the word and saves it", async () => {
   await page.js("[...document.querySelectorAll('.mark')].at(-2).click()");
-  await page.js("document.querySelector('#card .quiet').click()");
+  await page.js("document.getElementById('save').click()");
   await page.until("document.getElementById('status').innerText.includes('dictionnaire')");
   assert.match(await result(), /Il fait bau\. Le bau est/);
-});
-
-test("the person's words can be shown, but they are not part of the text to select", async () => {
-  await page.js("document.getElementById('originals').click()");
-  assert.equal(await page.js("document.querySelector('.mark del').textContent"), "sui");
-  assert.equal(await page.js("getComputedStyle(document.querySelector('.mark del')).userSelect"), "none");
-  assert.equal((await copied()).text, await page.js("[...document.getElementById('result').childNodes].map((n) => n.lastChild?.textContent ?? n.textContent).join('')"));
-  await page.js("document.getElementById('originals').click()");
 });
 
 test("Ctrl+A and Ctrl+C on the corrected text take only the text, without its look", async () => {
@@ -114,7 +118,7 @@ test("a better sentence that arrives with the card open does not move it", async
   await page.js("document.querySelector('.mark').click()");
   await page.sleep(1300);
   assert.ok(await cardOpen());
-  assert.match(await page.text("#card h3"), /bal/);
+  assert.match(await page.text("#card-title"), /bal/);
   await page.press("Escape");
   await page.until("document.getElementById('result').innerText === 'Il fait beau temps.'");
 });

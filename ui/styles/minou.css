@@ -1,0 +1,162 @@
+.character { flex: none; pointer-events: none }
+.character svg { width: 100%; height: auto }
+.character > svg { animation: nod .42s cubic-bezier(.27,1.3,.52,1); transform-origin: 50% 92% }
+@keyframes nod { 0% { transform: translateY(2px) scale(1.015,.97) } 60% { transform: translateY(-3px) scale(.99,1.015) } }
+/* Minou peeks over the right-hand page, never into the text. */
+.panorama {
+  background: var(--sky); margin-bottom: -2rem; position: relative;
+  min-height: var(--panorama); border-radius: 1.65rem 1.65rem 0 0;
+  display: flex; align-items: center; padding: 1.4rem 0 3.4rem var(--pad)
+}
+.speech { width: 54%; position: relative; z-index: 1 }
+#dawn { position: absolute; inset: 0 0 0 auto; width: 46%; overflow: hidden; border-top-right-radius: 1.65rem }
+#dawn svg { position: absolute; left: 48%; bottom: 0; width: min(100%,760px); height: 100%; transform: translateX(-50%) }
+.character { position: absolute; bottom: calc(2rem - 1.1rem); width: clamp(176px,24dvh,261px); left: 76%; transform: translateX(-50%); z-index: 2 }
+.sheet { position: relative }
+#dawn, .character { pointer-events: none }
+/* The whole desk fits in the window, with the line of messages under it. */
+:root { --panorama: clamp(165px,21dvh,230px); --around: 23.2rem; --height: clamp(12rem,100dvh - var(--panorama) - var(--around),650px) }
+@media (max-width:1110px) { :root { --around: 22.9rem } }
+@media (max-height:740px) and (min-width:701px) {
+  :root { --panorama: 148px }
+  .shell { padding-bottom: .8rem }
+  .panorama { padding-block: .9rem 2.9rem }
+  .speech p { max-width: none; margin-top: .3rem }
+  .character { width: 158px }
+}
+@media (max-width:950px) {
+  .character { width: 172px }
+  .speech { width: 59% }
+}
+@media (max-width:700px) {
+  .character { left: auto; right: 2%; transform: none; width: min(36%,160px); bottom: 1.2rem }
+  .speech { width: 61% }
+  .speech h2 { font-size: 1.28rem }
+  .speech p { font-size: .96rem }
+  .panorama { min-height: 158px; padding-top: 1rem }
+}
+@media (max-width:430px) {
+  .character { width: min(41%,140px); right: 0; bottom: 1.45rem }
+  .speech { width: 58% }
+  .speech h2 { font-size: 1.12rem }
+}
+
+@media (max-width:950px) {
+  #dawn svg { display: none }
+  #dawn { inset: 0; width: auto }
+  #dawn::after { content: ''; position: absolute; inset: auto auto 2rem 76%; width: min(34%,13rem); aspect-ratio: 1; transform: translate(-50%,35%); border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 .85rem color-mix(in srgb,var(--paper) 50%,var(--sky)), 0 0 0 1.75rem color-mix(in srgb,var(--paper) 24%,var(--sky)) }
+  [data-theme=sombre] #dawn::after { background:#7b0db9; box-shadow: 0 0 0 .85rem #6609ad,0 0 0 1.75rem #510d92 }
+}
+@media (max-width:700px) { #dawn::after { left: 80% } }
+@media (max-width:550px) {
+  :is([data-font=opendyslexic],[data-large=true]) .panorama { padding-bottom: 9.2rem }
+  :is([data-font=opendyslexic],[data-large=true]) .speech { width: 96% }
+  :is([data-font=opendyslexic],[data-large=true]) #dawn::after { left: 60% }
+  :is([data-font=opendyslexic],[data-large=true]) .character { left: 60%; width: 144px; right: auto; transform: translateX(-50%) }
+}
+/* Preview accessories without changing the workshop until the child accepts. */
+body:has(#wardrobe[open]) #mascot { visibility: hidden }
+#wardrobe {
+  width: min(54rem, 100vw - 2rem); max-height: calc(100dvh - 2rem);
+  margin: auto; padding: 0 1.55rem 1.5rem; border: 2px solid var(--ink);
+  border-radius: 1.8rem; box-shadow: 7px 8px var(--night); scroll-padding-block: 6rem 1rem
+}
+#wardrobe .dialog-top { padding: 1.25rem 0 1rem; flex-wrap: nowrap }
+#ward-title { font-size: 1.5rem; flex-wrap: nowrap }
+#ward-title .icon { width: 1.45em; height: 1.45em; color: var(--accent) }
+#cancel-look { min-height: 44px; width: 44px; padding: 0; flex: none }
+.dressing { display: grid; align-items: center; grid-template-columns: minmax(0, .9fr) minmax(0, 1.28fr); gap: 1.6rem }
+.dressing figure { border-radius: 1.38rem; background: var(--tint) }
+#portrait { background: var(--sky); overflow: hidden; border-radius: 1.38rem 1.38rem 0 0 }
+#portrait svg { width: 100%; aspect-ratio: 1 }
+.dressing figcaption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: .85rem; gap: .6rem }
+@media (min-width:791px) {
+  #pose-name { flex: 1; min-width: 0 }
+  :is([data-font=opendyslexic],[data-large=true]) .dressing figcaption { flex-direction: column }
+}
+#pose-name { font-weight: 700; margin-inline: auto; text-align: center }
+#pose { font-size: .95rem; padding: .48rem .7rem; margin-inline: auto; min-height: 44px }
+.outfit { container-type: inline-size; display: grid; gap: 1.1rem; min-width: 0 }
+.outfit fieldset { margin: 0 }
+.outfit legend { margin-bottom: .48rem }
+.items { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem }
+#coat { grid-template-columns: repeat(4,minmax(0,1fr)) }
+.items label {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; min-width: 0; min-height: 5.4rem; border: 2px solid var(--line); border-radius: 1rem;
+  padding: .55rem .24rem .42rem; background: var(--field); text-align: center;
+}
+.items svg { width: 4.25rem; max-width: 85%; height: 2.75rem; margin-bottom: .18rem }
+.items label:hover { border-color: var(--accent); text-decoration: underline; text-underline-offset: .2em }
+.items input { position: absolute; right: .38rem; top: .38rem; width: 1.05rem; height: 1.05rem; background: var(--paper) }
+.items label:has(:checked) { background: var(--tint); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 700 }
+.items label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px }
+.items input:focus-visible { outline: none }
+@media (forced-colors:none) {
+  .items input[type=radio] { border-radius: 50%; width: 1.25rem; height: 1.25rem }
+  .items input[type=radio]:not(:checked) { opacity: 0 }
+  .items input[type=radio]:checked { background: var(--accent) }
+  .items input[type=radio]:checked::before {
+    background: none; width: .3rem; height: .58rem; border: solid var(--on);
+    border-width: 0 2.5px 2.5px 0; border-radius: 0; transform: translateY(-1px) rotate(45deg)
+  }
+}
+.finish-look {
+  margin-top: 1.35rem; padding-top: 1.12rem; border-top: 2px solid var(--tint);
+  display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center
+}
+#reset-look { font-size: 1rem }
+[data-theme=contraste] #wardrobe { box-shadow: none }
+[data-theme=contraste] .dressing figure { border: 2px solid var(--line) }
+[data-theme=contraste] .finish-look { border-color: var(--line) }
+@media (forced-colors:active) {
+  #portrait, .items svg { forced-color-adjust: none }
+  #portrait { background: Canvas }
+  #portrait .scenery { display: none }
+  .items label:has(:checked) { border: 3px solid Highlight }
+}
+@media (max-width: 790px) {
+  #wardrobe { width: min(32rem, 100vw - 1.2rem); padding: 0 1rem 1rem; max-height: calc(100dvh - 1.35rem); border-radius: 1.35rem }
+  #wardrobe .dialog-top { padding-block: .72rem }
+  #ward-title { font-size: 1.22rem }
+  .dressing { grid-template-columns: minmax(0,1fr); gap: .86rem }
+  .dressing figure { display: flex; align-items: center; padding: .45rem; gap: .45rem; border-radius: 1.1rem }
+  #portrait { width: min(40%,10rem); flex: none; border-radius: .88rem }
+  .dressing figcaption { flex: 1; padding: .2rem; flex-direction: column; gap: .28rem }
+  #pose { font-size: .92rem; gap: .3rem }
+  .outfit { gap: .78rem }
+  .items { gap: .5rem }
+  .items label { min-height: 4.7rem; padding-top:.35rem }
+  .items svg { height: 2.45rem }
+  .outfit legend { font-size: 1.05rem; margin-bottom: .38rem }
+  .finish-look { gap: .5rem; padding-top: .75rem; margin-top: 1rem; justify-content: space-evenly }
+  #save-look { font-size: 1rem; min-height: 48px; padding-inline: 1rem }
+}
+@media (max-width: 540px) {
+  .items label { font-size: .94rem }
+  .items input[type=radio] { top: .16rem; right: .16rem; width: 1.05rem; height: 1.05rem }
+  .items input[type=radio]:checked::before { width: .24rem; height: .48rem }
+  .items svg { width: 3.4rem; margin-top: .38rem }
+  #pose .icon { display: none }
+  #pose { font-size: .9rem; padding: .36rem .52rem }
+  .finish-look { flex-direction: column; padding-top:.35rem; margin-top:.7rem; gap:.3rem }
+  .finish-look button { width: 100% }
+  #portrait { max-width: 7.6rem }
+  .items label { padding-bottom: .3rem }
+  #coat { gap: .42rem }
+  #coat label svg { margin-top: .8rem; height: 2rem }
+}
+/* Wide letterforms can need a whole row even on a tablet. */
+@container (max-width: 22.5rem) {
+  :is([data-large=true],[data-font=opendyslexic]) .items { grid-template-columns: 1fr }
+  :is([data-large=true],[data-font=opendyslexic]) #coat { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  :is([data-large=true],[data-font=opendyslexic]) .items:not(#coat) label { flex-direction: row; gap: .45rem; min-height: 3.5rem; padding-inline:.65rem 1.55rem }
+  :is([data-large=true],[data-font=opendyslexic]) .items:not(#coat) svg { width: min(3.4rem, 19cqw); margin-block: 0 }
+  :is([data-large=true],[data-font=opendyslexic]) #coat svg { margin-top: .8rem }
+}
+@media (max-width: 370px) {
+  #wardrobe { padding-inline: .62rem }
+  .items label { font-size: .9rem }
+  #ward-title .icon { display:none }
+}
+@media (max-height:430px) { #wardrobe { scroll-padding: 1rem } }

@@ -9,7 +9,7 @@ from typing import Any, Callable, Mapping, Sequence
 from dysfr.contracts import Pipeline, Proposer, Result, result_to_wire
 
 log = logging.getLogger(__name__)
-FAILED = "Le correcteur ne répond pas. Votre texte n’a pas été modifié."
+FAILED = "Le correcteur ne répond pas. Ton texte n’a pas changé."
 Emit = Callable[[dict], None]
 
 

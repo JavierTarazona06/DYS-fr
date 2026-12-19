@@ -39,13 +39,13 @@ export function createSettings(ready, delayMs = 400, first = {}) {
       callback(value);
       return () => listeners.delete(callback);
     },
-    /** @param {Partial<Settings>} patch */
-    update(patch) {
+    /** @param {Partial<Settings>} patch  @param {number} [wait]  0 for what is chosen once and for all */
+    update(patch, wait = delayMs) {
       value = { ...value, ...patch };
       unsaved = { ...unsaved, ...patch };
       changed();
       clearTimeout(timer);
-      timer = setTimeout(save, delayMs);
+      timer = setTimeout(save, wait);
     },
   };
 }

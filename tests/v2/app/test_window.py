@@ -7,11 +7,13 @@ import threading
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import unquote
 
 import pytest
 
 from dysfr.app import paths, window
 from dysfr.app.settings import CHOICES
+from dysfr.contracts import DEFAULT_SETTINGS
 
 PYTHON = Path(os.environ.get("DYSFR_WEBVIEW_PYTHON", "Z:/Proyectos/Data/DYS-fr-pilots/P1/.venv/Scripts/python.exe"))
 
@@ -111,10 +113,17 @@ def test_the_window_fits_in_the_screen(screen, size):
     assert window.fit(window.SIZE, screen) == size
 
 
-def test_the_window_opens_with_the_paper_of_its_theme():
-    css = (window.ui_folder() / "styles" / "comfort.css").read_text(encoding="utf-8")
-    papers = re.findall(r"--paper: (#\w{6})", css)
-    assert [color.lower() for color in window.BACKGROUNDS.values()] == papers and tuple(window.BACKGROUNDS) == CHOICES["theme"]
+def test_the_window_opens_with_the_page_of_its_theme():
+    css = (window.ui_folder() / "styles" / "themes.css").read_text(encoding="utf-8")
+    pages = [f"{page:0<7}" for page in re.findall(r"--page: (#\w+)", css)]
+    assert [color.lower() for color in window.BACKGROUNDS.values()] == pages and tuple(window.BACKGROUNDS) == CHOICES["theme"]
+
+
+def test_the_page_takes_the_settings_with_it():
+    address, query = window.page_url({**DEFAULT_SETTINGS, "theme": "sombre", "pet_hat": "magic"}).split("?settings=")
+    assert address.endswith("index.html") and not set(query) & set("&#+ \"{}")
+    saved = json.loads(unquote(query))
+    assert (saved["theme"], saved["pet_hat"], saved["font_size"]) == ("sombre", "magic", 20)
 
 
 class Items(list):
@@ -160,13 +169,16 @@ def test_the_real_window_corrects_undoes_cancels_comes_back_and_closes(tmp_path)
         return seen
 
     seen = tour()
-    assert seen["theme"][:2] == ["creme", "rgb(251, 245, 230)"]
+    assert seen["look"] == ["creme", "rgb(255, 244, 217)", "round none violet"]
     assert seen["corrected"] == "👋 Je suis content. 👋👋 Il fait beau."
     assert seen["after_undo"] == "👋 Je sui content. 👋👋 Il fait beau."
     text, status = seen["after_cancel"]
     assert text == seen["after_undo"] and "a changé" in status
     assert seen["second"] == 0 and seen["restored"]
     assert seen["closed_s"] < 3
-    assert tour("--peek")["theme"] == ["sombre", "rgb(27, 30, 35)", "?theme=sombre"]     # chosen the last time
+    # Chosen the last time, and there from the first paint.
+    again = tour("--peek")
+    assert again["look"] == ["sombre", "rgb(33, 19, 69)", "square beret ginger"]
+    assert again["first"] == ["sombre", "ginger"]
     written = [f for f in data.rglob("*") if f.is_file()]
     assert written and not [f for f in written if b"contant" in (body := f.read_bytes()) or "contant".encode("utf-16-le") in body]

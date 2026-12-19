@@ -7,18 +7,17 @@ let page;
 before(async () => { page = await openPage(); });
 after(() => page?.close());
 const css = (name) => page.js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
-const opened = () => page.js(`document.getElementById("comfort").matches(":popover-open")`);
+const opened = () => page.js(`document.getElementById("comfort").open`);
 
 test("it opens, moves by Tab in the order of the page, and Esc gives the focus back", async () => {
   await page.type("Je sui contant de voir le maire.");
   await page.press("Control+Enter");
   await page.until(`document.querySelectorAll(".mark").length === 3`);
-  await page.press("Shift+Tab");
+  await page.press("Shift+Tab", 2);
   assert.equal(await page.focused(), "settings");
   await page.press("Enter");
   assert.equal(await opened(), true);
-  await page.press("Tab");
-  assert.equal(await page.focused(), "Fermer");
+  assert.equal(await page.focused(), "close");
   await page.press("Tab");
   assert.equal(await page.js("document.activeElement.value"), "creme");
   await page.press("Escape");
@@ -33,10 +32,10 @@ test("theme, font and sizes act at once, and touch neither the text nor the deci
   assert.match(before[1], /^Je sui content/);
   await page.js(`document.getElementById("settings").focus()`);
   await page.press("Enter");
-  await page.press("Tab", 2);
+  await page.press("Tab");
   await page.press("ArrowRight", 2);
   assert.equal(await page.js("document.documentElement.dataset.theme"), "sombre");
-  assert.equal(await css("--paper"), "#1b1e23");
+  assert.equal(await css("--page"), "#211345");
   await page.press("Tab");
   assert.equal(await page.js("document.activeElement.value"), "lexend");
   await page.press("ArrowRight");
@@ -46,7 +45,7 @@ test("theme, font and sizes act at once, and touch neither the text nor the deci
   assert.equal(await page.focused(), "set-font_size");
   await page.press("ArrowRight", 4);
   assert.equal(await css("--size"), "24px");
-  assert.equal(await page.js(`document.getElementById("set-font_size").getAttribute("aria-valuetext")`), "24");
+  assert.equal(await page.js(`document.getElementById("set-font_size").getAttribute("aria-valuetext")`), "24 px");
   await page.press("Tab");
   await page.press("ArrowRight");
   assert.equal(await css("--leading"), "1.9");
@@ -70,26 +69,40 @@ test("the three fonts are painted from ui/fonts, also in bold, with every letter
   await page.js("document.getElementById('probe').remove()");
 });
 
+test("calm: the same switch in the bar and in the settings, and nothing moves", async () => {
+  const state = () => page.js(`[document.getElementById("calm").getAttribute("aria-pressed"), document.getElementById("still").checked, document.documentElement.dataset.calm, getComputedStyle(document.querySelector("#mascot > svg")).animationName]`);
+  assert.deepEqual(await state(), ["false", false, "false", "nod"]);
+  await page.js(`document.getElementById("still").click()`);
+  assert.deepEqual(await state(), ["true", true, "true", "none"]);
+  await page.js(`document.getElementById("calm").click()`);
+  assert.deepEqual(await state(), ["false", false, "false", "nod"]);
+  await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await page.until(`document.getElementById("calm").disabled`);
+  assert.deepEqual(await state(), ["true", true, "true", "none"]);
+  await page.send("Emulation.setEmulatedMedia", { features: [] });
+  await page.until(`!document.getElementById("calm").disabled`);
+});
+
 test("one button brings the first settings back", async () => {
   await page.js(`document.getElementById("reset").click()`);
   assert.deepEqual([await css("--size"), await page.js("document.documentElement.dataset.theme")], ["20px", "creme"]);
-  assert.match(await page.text("#status"), /réglages de départ/);
+  assert.match(await page.text("#comfort-status"), /réglages de départ/);
 });
 
 test("words of the dictionary can be seen and removed", async () => {
   await page.press("Escape");
   await page.js(`document.querySelectorAll(".mark")[1].click()`);
-  await page.js(`[...document.querySelectorAll("#card button")].find((b) => b.textContent.startsWith("Ne plus")).click()`);
+  await page.js(`document.getElementById("save").click()`);
   await page.until(`document.getElementById("status").textContent.includes("dictionnaire")`);
   await page.js(`document.getElementById("settings").click()`);
   await page.until(`document.querySelectorAll("#words-list li").length === 1`);
-  assert.equal(await page.js(`document.getElementById("words-empty").hidden`), true);
+  assert.equal(await page.text("#comfort-status"), "");
   await page.js(`document.querySelector("#words-list button").focus()`);
-  assert.equal(await page.js(`document.activeElement.getAttribute("aria-label")`), "Enlever contant");
+  assert.equal(await page.js(`document.activeElement.getAttribute("aria-label")`), "Retirer « contant »");
   await page.press("Enter");
   await page.until(`document.querySelectorAll("#words-list li").length === 0`);
   assert.equal(await page.focused(), "words-title");
-  assert.match(await page.text("#status"), /n’est plus/);
+  assert.match(await page.text("#comfort-status"), /a été retiré/);
 });
 
 test("nothing is wider than the window, from the smallest one to the biggest text", async () => {
@@ -102,7 +115,7 @@ test("nothing is wider than the window, from the smallest one to the biggest tex
       await page.js(`document.querySelector("input[value=${font}]").click()`);
       await page.js("document.body.offsetHeight, document.fonts.ready.then(() => true)");
       assert.ok(await page.js("document.documentElement.scrollWidth <= innerWidth"), `${width} at ${size} in ${font}`);
-      const wide = await page.js(`(() => { const panel = document.getElementById("comfort"); panel.showPopover(); const more = panel.scrollWidth - panel.clientWidth; panel.hidePopover(); return more; })()`);
+      const wide = await page.js(`(() => { const panel = document.getElementById("comfort"); panel.showModal(); const more = panel.scrollWidth - panel.clientWidth; panel.close(); return more; })()`);
       assert.equal(wide, 0, `the settings, ${width} at ${size} in ${font}`);
     }
   }

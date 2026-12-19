@@ -106,6 +106,13 @@ export function createSession() {
       return abandoned;
     },
 
+    /** The person starts another text: the correction and the decisions of the previous one go away. */
+    clear() {
+      request = shown = null;
+      phase = "idle";
+      changed("result");
+    },
+
     /** @returns {{request_id: string, revision: number, text: string}|null} null without anything to correct */
     begin() {
       if (!text.trim()) return null;

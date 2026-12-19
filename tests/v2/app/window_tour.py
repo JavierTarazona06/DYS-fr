@@ -50,6 +50,12 @@ def write(text):
     js(f"(() => {{ {WRITE} write({json.dumps(text)}); }})()")
 
 
+def api_settings():
+    """What is on the disk already, not what the page believes."""
+    path = Path(os.environ["DYSFR_DATA"]) / "settings.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"pet_coat": None}
+
+
 SHOWN = "document.getElementById('result').innerText"
 STATUS = "document.getElementById('status').innerText"
 
@@ -61,7 +67,12 @@ def tour():
         webview.windows[0].events.loaded.wait(20)
         until("document.documentElement.dataset.ready")
         seen["ready_s"] = round(time.perf_counter() - began, 2)
-        seen["theme"] = js("[document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, location.search]")
+        seen["first"] = js("[window.savedSettings.theme, window.savedSettings.pet_coat]")
+        # What Minou wears is read where the person sees it: in its own dialog.
+        js("document.getElementById('customize').click()")
+        seen["look"] = js("""[document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor,
+            [...document.querySelectorAll('#wardrobe input:checked')].map((e) => e.value).join(' ')]""")
+        js("document.getElementById('cancel-look').click()")
         if PEEK:
             return
         seen["painted_ms"] = until("performance.getEntriesByName('first-contentful-paint')[0]?.startTime")
@@ -80,6 +91,11 @@ def tour():
         js("document.getElementById('correct').click()")
         until(f"{SHOWN} === 'Une pomme rouge.'")
         js("window.pywebview.api.settings_set({theme: 'sombre'})")
+        js("document.getElementById('customize').click()")
+        for value in ("square", "beret", "ginger"):
+            js(f"document.querySelector('#wardrobe input[value={value}]').click()")
+        js("document.getElementById('save-look').click()")
+        until_true(lambda: api_settings()["pet_coat"] == "ginger")
         seen["size"] = [webview.windows[0].width, webview.windows[0].height]
         # A second start while this one is open must bring it back and end by itself.
         user = ctypes.WinDLL("user32")

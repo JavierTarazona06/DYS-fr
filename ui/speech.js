@@ -1,8 +1,9 @@
 // « Écouter »: reads the corrected text aloud with a voice of Windows. It works without a connection.
+import { icon } from "./drawing.js";
 
 const SAY = {
   noVoice: "Aucune voix française n’est installée. Pour en ajouter une dans Windows : Paramètres, « Heure et langue », « Voix », puis « Ajouter des voix ».",
-  failed: "La lecture à voix haute n’a pas marché. Appuyez de nouveau sur « Écouter ».",
+  failed: "La lecture à voix haute n’a pas marché. Appuie de nouveau sur « Écouter ».",
 };
 const RATE = 0.9;                 // a little slower than normal: easier to follow with the eyes
 const VOICES_WAIT_MS = 2000;      // the list of voices arrives some time after the page
@@ -106,19 +107,18 @@ export function createReader(synth, makeUtterance, { onState = () => {}, onProbl
 
 /** @param {ReturnType<typeof import("./app.js").start>} app */
 export function mount(app, view = globalThis) {
-  const { session, elements } = app;
-  const root = elements.resultActions.ownerDocument;
-  const button = root.createElement("button");
-  button.id = "listen";
-  button.type = "button";
-  button.textContent = "Écouter";
-  button.disabled = true;
-  elements.resultActions.append(button);
+  const { session, elements: { listen: button } } = app;
+  const root = button.ownerDocument;
 
   const reader = createReader(view.speechSynthesis, (text) => new view.SpeechSynthesisUtterance(text), {
-    onState: (reading) => { button.textContent = reading ? "Arrêter" : "Écouter"; },
+    onState: (reading) => {
+      button.innerHTML = reading ? `${icon("stop")}Arrêter` : `${icon("listen")}Écouter`;
+      button.classList.toggle("playing", reading);
+      app.minou.set({ listening: reading });
+    },
     onProblem: (message) => app.say(message),
   });
+  app.stopReading = reader.stop;
   button.addEventListener("click", () => (reader.reading ? reader.stop() : reader.read(session.resultText())));
   session.subscribe(() => {
     button.disabled = !session.shown;

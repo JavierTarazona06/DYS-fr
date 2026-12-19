@@ -1,47 +1,188 @@
-/* Layout and controls. The colours and the font of each theme are in comfort.css. */
-:root { --size: 20px; --leading: 1.8; --letters: 0.03em; --words: 0.12em; }
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { height: 100%; }
-html { scroll-padding: 1rem 0 6.5rem; }     /* the status bar never covers what has the focus */
-body {
-  margin: 0; padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; flex-direction: column;
-  background: var(--paper); color: var(--ink);
-  font-family: var(--font); font-size: 1.0625rem; line-height: 1.5; letter-spacing: 0.01em;
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, figure, ul, ol { margin: 0 }
+body { font: 1rem/1.5 var(--font, "DYS Lexend", Verdana, sans-serif); color: var(--ink); background: var(--page); overflow-wrap: anywhere }
+button, input, textarea { font: inherit; color: inherit; margin: 0 }
+a { color: inherit; text-decoration: none }
+button, a, [type=range], label:has(input) { cursor: pointer; touch-action: manipulation }
+button, a { min-width: 44px; min-height: 44px; font-weight: 700 }
+button { padding: 0; border: 0; background: none; overflow-wrap: anywhere }
+button:disabled { cursor: default }
+a, button, .row, .brand { display: inline-flex; align-items: center; justify-content: center; gap: .55rem }
+.brand { font: 700 1.8rem/1.2 "DYS Lexend", Verdana, sans-serif; white-space: nowrap; letter-spacing: -.03em }
+svg { display: block }
+.icon, .logo, .planet { flex: none; width: 1.35em; height: 1.35em }
+.logo { width: 48px; height: 48px }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px }
+:focus-visible, section { scroll-margin-block: 1rem }
+.skip { position: absolute; z-index: 20; top: .7rem; left: 1rem; padding: .6rem 1rem; color: #2c0062; background: #ffee40; border-radius: 12px }
+.skip:not(:focus), .sr { position: absolute; width: 1px; min-width: 0; height: 1px; min-height: 0; margin: -1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%) }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 }
-h1 { margin: 0; font-size: 1.35rem; }
-h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .9rem 0; }
-#privacy { flex: 1 1 14rem; margin: 0; }
-main {
-  flex: 1; display: grid; gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem); align-items: start;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+.shell { width: min(94%, 1460px); margin-inline: auto; padding: 1.15rem 0 1.45rem }
+.top, .identity, .toolbar, .privacy, .sheet-head, .info, h2, h3, .actions, .dialog-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem
 }
-.panel { min-width: 0; display: flex; flex-direction: column; }
+.top, .sheet-head, .info, .dialog-top { justify-content: space-between }
+.top { margin-bottom: var(--gap); gap: 1rem }
+.identity { gap: .3rem 1.25rem }
+@media (max-width: 880px) {
+  .top { justify-content: center }
+}
+.privacy { color: var(--soft); gap: .4rem; font-size: .94rem }
+.privacy .icon { width: 1.1em }
+.sheet, #card { border-radius: 1.45rem }
+.btn, .text-btn { border-radius: 2rem }
+.btn { background: var(--paper); color: var(--ink); border: 2px solid var(--line) }
+.btn { min-height: 48px; padding: .62rem 1.12rem; box-shadow: 0 3px var(--shade); transition: transform .18s ease-out }
+.btn:not(:disabled):hover, .text-btn:hover { text-decoration: underline; text-underline-offset: .24em }
+.btn:not(:disabled):active { box-shadow: none; transform: translateY(2px) }
+.btn.primary, .btn[aria-pressed=true], .btn.playing {
+  color: var(--on); background: var(--accent); border-color: var(--accent)
+}
+.btn.primary { padding-inline: 1.7rem; font-size: 1.14rem; min-height: 56px; box-shadow: 0 5px var(--edge) }
+.btn:disabled { background: var(--off); color: var(--off-ink); border: 2px dashed var(--line); box-shadow: none }
+.btn[aria-pressed=true]::before { content: '✓' / '' }
+.calm[aria-pressed=true] .icon { display: none }
+.text-btn { gap: .45rem; color: var(--accent); font-size: .94rem; padding: .25rem .4rem }
+.text-btn .icon { width: 1.23em }
+h2 { line-height: 1.3; font-size: clamp(1.2rem, 1.48vw, 1.42rem); gap: .62rem }
+.speech h2 { font-size: clamp(1.65rem, 2.45vw, 2.3rem); line-height: 1.2; letter-spacing: -.025em }
+.speech p { margin-top: .48rem; max-width: 46ch; font-size: 1.06rem }
+main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap) }
+.sheet {
+  padding: var(--pad); background: var(--paper); box-shadow: 7px 8px var(--shade);
+  border: 2px solid transparent; min-width: 0
+}
+.sheet { display: flex; flex-direction: column; gap: .8rem }
+.sheet-head { min-height: 44px; gap: .2rem .5rem }
+.sheet-head h2 { flex-wrap: nowrap }
+.seal { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--chip-ink); background: var(--chip) }
+.seal .icon { width: 1.12em }
+.output .seal { background: var(--mint); color: var(--mint-ink) }
+.reader {
+  background: var(--field); width: 100%; min-width: 0; border: 2px solid var(--line); border-radius: 1rem;
+  padding: clamp(1rem,1.55vw,1.5rem); font: var(--size)/var(--leading) var(--font); color: var(--ink);
+  text-align: left; letter-spacing: var(--letters); word-spacing: var(--words);
+  white-space: pre-wrap; overflow-wrap: anywhere; hyphens: none; tab-size: 4;
+}
+.sheet .reader {
+  height: var(--height); overflow: auto; flex: 1 1 auto;
+  scroll-padding: 12px
+}
+#editor { resize: vertical; min-height: 12rem; caret-color: var(--accent) }
+#editor:focus { outline: 3px solid var(--focus); outline-offset: 3px }
+#editor::placeholder, #result.empty { color: var(--soft); opacity: 1 }
+#result { border-color: transparent; border-left: 4px solid var(--correct); border-radius: 0 1rem 1rem 0; user-select: text }
+#result.empty { border-left-color: var(--line) }
+.info, .keys, .hint, #comfort-status { color: var(--soft); font-size: .95rem }
+.info { gap: .5rem 1rem; min-height: 2rem }
+#legend { justify-content: start; column-gap: 1.45rem }
+.actions { gap: 1rem; min-height: 56px }
+.keys { display: inline-flex; gap: .32rem; align-items: center; flex-wrap: wrap; max-width: 100% }
+kbd { font: inherit; border-radius: .4rem; padding: .18rem .46rem; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--field); color: var(--soft) }
+.notice { color: var(--soft) }
+/* Always in sight, also when the desk is longer than the window. */
+.notice:not(:empty):not(.sr) { position: sticky; bottom: 0; z-index: 3; margin-top: .55rem; padding-block: .55rem .45rem; background: var(--page) }
+html { scroll-padding-block: 1rem 4.5rem }
+[data-calm=true] *, [data-calm=true] *::before, [data-calm=true] *::after { transition: none !important; animation: none !important }
+[data-calm=true] .btn:active { transform: none }
 
-/* What people read and write: their own measures. 60 zeros hold about 70 letters of French. */
-#editor, #result {
-  width: 100%; max-width: calc(60ch + 2.4rem); min-height: 15rem; margin: 0; padding: 1rem 1.2rem;
-  border: 2px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink);
-  font-family: var(--font); font-size: var(--size); line-height: var(--leading);
-  letter-spacing: var(--letters); word-spacing: var(--words); text-align: left; hyphens: none;
+@media(max-width:1110px) {
+  .identity { flex-direction: column; align-items: center }
+  .privacy { font-size: .88rem }
+  .sheet-head { font-size: .96rem }
+  .actions { gap: .75rem }
+  .actions .btn { padding-inline: .95rem }
+  .text-btn { padding-inline: .15rem }
 }
-#editor { height: calc(100vh - 17rem); resize: vertical; }
-#editor::placeholder { color: var(--soft); opacity: 1; }
-#result { border-style: solid; border-color: transparent; border-left-color: var(--change); border-radius: 0 10px 10px 0; white-space: pre-wrap; overflow-wrap: break-word; user-select: text; }
-#result.empty { color: var(--soft); border-left-color: var(--line); }
+@media(max-width:940px) {
+  .top { gap: .8rem 1rem }
+  .sheet { padding: 1rem }
+  .seal { width: 36px; height: 36px }
+}
+@media(max-width:760px) {
+  .shell { padding-top: .9rem; width: calc(100% - 2rem) }
+  .brand { font-size: 1.5rem }
+  .logo { width: 40px; height: 40px }
+  :root { --pad: 1rem; --gap: 1.25rem }
+  main { grid-template-columns: minmax(0,1fr) }
+  .sheet .reader { height: clamp(224px,34dvh,370px); flex: 0 0 auto }
+  .info { min-height: 0 }
+  .sheet { padding-block: .9rem 1.15rem }
+  #result { min-height: clamp(224px,34dvh,370px); height: auto; overflow: visible }
+  .actions { min-height: 0 }
+  .toolbar { gap: .55rem; margin-inline: auto }
+  .toolbar .btn { padding-inline: .85rem }
+  .sheet-head { min-height: auto }
+}
+@media(max-width:630px) {
+  .top { display: grid; grid-template-columns: minmax(0,1fr) }
+  .top .identity { flex-direction: row; justify-content: center; gap: .45rem .85rem }
+  .privacy { flex-wrap: nowrap }
+  .toolbar { justify-content:center }
+  .top .btn { min-height: 44px; padding: .5rem .7rem; font-size: .94rem }
+  .toolbar .icon { width: 1.1em }
+  .sheet-head, .sheet-head h2, .actions, .toolbar, .top { min-width: 0 }
+  .reader { padding: .85rem }
+  .sheet .btn { min-height: 48px; padding-inline: .82rem }
+  .keys { font-size: .89rem }
+}
+@media(max-width:425px) {
+  .toolbar .icon { display: none }
+  .toolbar { gap: .42rem }
+  .brand { font-size: 1.28rem; gap: .32rem }
+  .logo { width: 33px; height: 33px }
+  .keys { font-size: .85rem }
+  .top .btn { padding-inline: .48rem; gap: .23rem }
+  .sheet { padding-inline: .9rem }
+  .sheet-head { gap: .35rem }
+  .reader { padding: .8rem }
+  .sheet .btn { padding-inline: .73rem }
+  .text-btn { font-size: .91rem }
+  #count { font-size: .9rem }
+}
+@media(max-width:370px) {
+  .top .btn { padding-inline: .37rem; font-size: .88rem }
+  .shell { width: calc(100% - 1.6rem) }
+}
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: .9rem; }
-button {
-  min-height: 44px; padding: .45rem 1.1rem; border: 2px solid var(--accent); border-radius: 8px;
-  background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer;
+[data-theme=contraste] :is(.sheet,#result,#sample) { border: 2px solid white; box-shadow: none }
+[data-theme=contraste] #dawn { display:none }
+[data-theme=contraste] .btn.primary { box-shadow: none }
+[data-theme=contraste] .seal { border: 2px solid white }
+[data-theme=contraste] .btn:disabled { border-style: dashed }
+@media(forced-colors:active) {
+  body, .reader, .btn, .mark { forced-color-adjust:auto }
+  .character, .logo, .planet { forced-color-adjust: none }
+  .sheet, .btn, #result, .mark { border: 2px solid ButtonText }
+  .btn[aria-pressed=true], button[aria-pressed=true] { border: 3px solid Highlight }
+  .doubt, .doubt::after { border: 2px dashed ButtonText }
+  #dawn { display:none }
 }
-button.main { min-height: 52px; padding: .55rem 1.9rem; background: var(--accent); color: var(--on-accent); font-size: 1.1rem; }
-button:disabled { border-color: var(--line); background: transparent; color: var(--soft); cursor: default; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.hint { color: var(--soft); }
-kbd { padding: .05rem .4rem; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
-#status {
-  position: sticky; bottom: 0; margin: 1rem calc(-1 * clamp(1rem, 3vw, 2.5rem)) 0; min-height: 3rem;
-  padding: .7rem clamp(1rem, 3vw, 2.5rem); border-top: 2px solid var(--line); background: var(--paper);
+/* Keep controls and words on their own lines when the reading font needs extra room. */
+:is([data-large=true],[data-font=opendyslexic]) .top { align-items: center }
+:is([data-large=true],[data-font=opendyslexic]) .privacy { flex-wrap: nowrap }
+:is([data-large=true],[data-font=opendyslexic]) .speech h2 { letter-spacing: normal }
+[data-font=opendyslexic] .sheet-head { align-content: start; gap: .55rem }
+[data-large=true] .sheet .reader { min-height: 16rem }
+@media (max-width:1320px) {
+  :is([data-large=true],[data-font=opendyslexic]) main { grid-template-columns: minmax(0,1fr) }
+  :is([data-large=true],[data-font=opendyslexic]) .sheet .reader { height: clamp(14rem,40dvh,25rem); flex: 0 0 auto }
+  :is([data-large=true],[data-font=opendyslexic]) #result { height:auto; overflow: visible }
+  :is([data-large=true],[data-font=opendyslexic]) .input .info { min-height:0 }
 }
+@media(max-width:500px) {
+  :is([data-large=true],[data-font=opendyslexic]) .character { max-width: 170px }
+  :is([data-large=true],[data-font=opendyslexic]) .speech { text-wrap: pretty }
+  :is([data-large=true],[data-font=opendyslexic]) .shell { width:calc(100% - 1.5rem) }
+  :is([data-large=true],[data-font=opendyslexic]) .sheet { padding-inline:.65rem }
+}
+@media(min-width:761px) {
+  .sheet-head { align-content: center }
+}
+
+/* Let large print extend the paper rather than masking part of a line. */
+[data-large=true] #result { height: auto; overflow: visible }
+[data-large=true] #editor { max-height: 85dvh }

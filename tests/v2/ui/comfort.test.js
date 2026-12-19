@@ -7,9 +7,11 @@ import { createSession } from "../../../ui/session.js";
 import { createSettings } from "../../../ui/settings.js";
 
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
-const css = read("ui/styles/comfort.css");
-const themes = Object.fromEntries([...css.matchAll(/\[data-theme="(\w+)"\] \{([^}]+)\}/g)]
-  .map(([, name, body]) => [name, Object.fromEntries([...body.matchAll(/--([\w-]+): (#[0-9a-f]{6})/g)].map(([, key, value]) => [key, value]))]));
+const css = read("ui/styles/themes.css");
+const colours = (body) => Object.fromEntries([...body.matchAll(/--([\w-]+): ?(#[0-9a-f]{3,6}|transparent)\b/g)]
+  .map(([, key, value]) => [key, value.length === 4 ? value.replace(/[0-9a-f]/g, "$&$&") : value]));
+const first = colours(css.match(/\n:root \{([^}]+)\}/)[1]);        // « Crème »; the others say what changes
+const themes = { creme: first, ...Object.fromEntries([...css.matchAll(/\[data-theme=(\w+)\] \{([^}]+)\}/g)].map(([, name, body]) => [name, { ...first, ...colours(body) }])) };
 
 const channels = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
 function luminance(rgb) {
@@ -20,41 +22,45 @@ function contrast(one, other) {
   const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b);
   return (high + 0.05) / (low + 0.05);
 }
-const mix = (over, under, share) => channels(over).map((v, i) => v * share + channels(under)[i] * (1 - share));
-
 test("the measure of contrast is the one of WCAG", () => {
   assert.equal(contrast([0, 0, 0], [255, 255, 255]), 21);
   assert.equal(contrast(channels("#767676"), channels("#ffffff")).toFixed(2), "4.54");
 });
 
-test("four themes, and all define the same variables", () => {
+test("four themes, and none invents a name that the first one does not have", () => {
   assert.deepEqual(Object.keys(themes), ["creme", "clair", "sombre", "contraste"]);
-  for (const theme of Object.values(themes)) assert.deepEqual(Object.keys(theme), Object.keys(themes.creme));
-  assert.equal(Object.keys(themes.creme).length, 10);
+  for (const theme of Object.values(themes)) assert.deepEqual(Object.keys(theme), Object.keys(first));
 });
+
+// What is written on what, as the styles use them.
+const TEXTS = {
+  ink: ["paper", "field", "page", "tint", "sky"], soft: ["paper", "field", "page", "tint"], accent: ["paper", "tint"], on: ["accent"],
+  correct: ["correct-bg"], doubt: ["doubt-bg"], "correct-bg": ["correct"], "doubt-bg": ["doubt"], "chip-ink": ["chip"], "mint-ink": ["mint"], "off-ink": ["off"],
+};
+const SHAPES = { line: ["paper", "field"], focus: ["paper", "field", "page", "tint"], accent: ["field", "paper"], correct: ["field"], doubt: ["field"] };
 
 for (const [name, theme] of Object.entries(themes)) {
   test(`WCAG 2.2 in ${name}`, () => {
-    const least = name === "contraste" ? 7 : 4.5;       // AAA or AA
     const weak = [];
-    const check = (what, ratio, limit) => { if (ratio < limit) weak.push(`${what}: ${ratio.toFixed(2)} < ${limit}`); };
-    for (const under of ["paper", "field"]) {
-      for (const text of ["ink", "soft", "accent", "doubt"]) check(`${text} on ${under}`, contrast(channels(theme[text]), channels(theme[under])), least);
-      for (const shape of ["line", "focus", "change"]) check(`${shape} on ${under}`, contrast(channels(theme[shape]), channels(theme[under])), 3);
-    }
-    check("text of a full button", contrast(channels(theme["on-accent"]), channels(theme.accent)), least);
-    for (const hover of ["change", "doubt"]) {          // .mark:hover tints the field 14 %
-      for (const text of ["ink", "soft"]) check(`${text} on a hovered ${hover}`, contrast(channels(theme[text]), mix(theme[hover], theme.field, 0.14)), 4.5);
-    }
+    const check = (pairs, least) => {
+      for (const [over, unders] of Object.entries(pairs)) for (const under of unders) {
+        const ratio = contrast(channels(theme[over]), channels(theme[under]));
+        if (ratio < least) weak.push(`${over} on ${under}: ${ratio.toFixed(2)} < ${least}`);
+      }
+    };
+    check(TEXTS, name === "contraste" ? 7 : 4.5);           // AAA or AA
+    check(SHAPES, 3);
     assert.deepEqual(weak, []);
   });
 }
 
 test("what the page wears comes only from the settings", () => {
   assert.deepEqual(look({ ...DEFAULT_SETTINGS, theme: "sombre", font_size: 28, word_spacing: 0.2 }), {
-    data: { theme: "sombre", font: "lexend" },
+    data: { theme: "sombre", font: "lexend", large: false, calm: false },
     variables: { "--size": "28px", "--leading": "1.8", "--letters": "0.03em", "--words": "0.2em" },
   });
+  const big = look({ ...DEFAULT_SETTINGS, font_size: 32, calm: true }).data;
+  assert.deepEqual([big.large, big.calm, look(DEFAULT_SETTINGS, true).data.calm], [true, true, true]);     // Windows can ask for calm too
 });
 
 test("the sliders reach the defaults, WCAG 1.4.12 and the ends that Python accepts", () => {
@@ -65,7 +71,7 @@ test("the sliders reach the defaults, WCAG 1.4.12 and the ends that Python accep
     assert.ok(DEFAULT_SETTINGS[key] <= max && Math.abs(steps - Math.round(steps)) < 1e-9, key);
   }
   assert.ok(SLIDERS.line_height.max >= 1.5 && SLIDERS.letter_spacing.max >= 0.12 && SLIDERS.word_spacing.max >= 0.16);
-  assert.deepEqual([SLIDERS.line_height.show(1.8), SLIDERS.word_spacing.show(0.12), SLIDERS.font_size.show(20)], ["1,8", "12 %", "20"]);
+  assert.deepEqual([SLIDERS.line_height.show(1.8), SLIDERS.word_spacing.show(0.12), SLIDERS.font_size.show(20)], ["1,8", "12 %", "20 px"]);
 });
 
 test("a setting changes neither the text nor the decisions", () => {

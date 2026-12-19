@@ -15,16 +15,26 @@ test("first the download with its size, then the box", () => {
   assert.equal(before.button, "Télécharger l’IA (2,5 Go)");
   assert.ok(before.get && !before.ready && before.note === "");
   const half = view({ ...model, state: "downloading" }, { ...off, received: 1_244_878_928 });
-  assert.ok(half.downloading && !half.get && half.note.includes("50 %"));
+  assert.ok(half.downloading && !half.get && half.progress.includes("50 %"));
+  assert.ok(!half.note.includes("%"));                     // a screen reader is not told every step
   assert.match(view({ ...model, state: "downloading" }, { ...off, verifying: true }).note, /Vérification/);
   const after = view({ ...model, state: "ready" }, off);
-  assert.ok(after.ready && !after.get && after.note === "");
+  assert.ok(after.ready && !after.get && /désactivée/.test(after.note));
+  assert.match(view({ ...model, state: "ready" }, { enabled: true, advanced: "ready" }).note, /est prête/);
+});
+
+test("a download that was stopped says how far it got, and goes on from there", () => {
+  const stopped = view(model, { ...off, received: 1_000_000_000, end: "cancelled" });
+  assert.deepEqual([stopped.note, stopped.button], ["Téléchargement en pause à 40 %. Tu peux le reprendre ici.", "Reprendre le téléchargement"]);
+  const lost = view(model, { ...off, end: "failed" });
+  assert.match(lost.note, /n’a pas marché/);
+  assert.match(lost.button, /^Télécharger/);
 });
 
 test("short of memory it is said, but not while the AI is already working", () => {
   const tight = { ...model, state: "ready", ram_ok: false };
   assert.match(view(tight, off).note, /mémoire/);
-  assert.equal(view(tight, { enabled: true, advanced: "ready" }).note, "");
+  assert.match(view(tight, { enabled: true, advanced: "ready" }).note, /est prête/);
   assert.match(view({ ...tight, ram_ok: true }, { enabled: true, advanced: "failed" }).note, /pas pu démarrer/);
 });
 

@@ -5,67 +5,68 @@
 
 const SAY = {
   starting: "L’IA se prépare.",
-  failed: "L’IA n’a pas pu démarrer. Fermez d’autres programmes pour libérer de la mémoire, puis corrigez de nouveau.",
-  memory: "Il n’y a pas assez de mémoire libre en ce moment. Fermez d’autres programmes avant d’utiliser l’IA.",
-  got: "L’IA est prête. Elle relira votre prochaine correction.",
-  stopped: "Téléchargement arrêté. Il reprendra au même endroit.",
-  lost: "Le téléchargement n’a pas marché. Vérifiez la connexion et la place sur le disque, puis réessayez.",
+  ready: "L’IA est prête pour ta prochaine correction.",
+  off: "La relecture par l’IA est désactivée.",
+  failed: "L’IA n’a pas pu démarrer. Ferme d’autres programmes pour libérer de la mémoire, puis corrige de nouveau.",
+  memory: "Il n’y a pas assez de mémoire libre en ce moment. Ferme d’autres programmes avant d’utiliser l’IA.",
+  going: "Téléchargement en cours.",
+  paused: (done) => `Téléchargement en pause à ${done} %. Tu peux le reprendre ici.`,
+  lost: "Le téléchargement n’a pas marché. Vérifie la connexion et la place sur le disque, puis réessaie.",
   checking: "Vérification du fichier…",
+  again: "Reprendre le téléchargement",
 };
 const size = (bytes) => `${(bytes / 1e9).toFixed(1).replace(".", ",")} Go`;
 
 /**
  * What to show. No DOM, so that it can be tested.
  * @param {ModelInfo|undefined} model
- * @param {{enabled: boolean, advanced: string, received?: number, verifying?: boolean}} now
+ * @param {{enabled: boolean, advanced: string, received?: number, verifying?: boolean, end?: "cancelled"|"failed"}} now
+ *   `end`: how the last download finished, if it did not get to the end
  */
-export function view(model, { enabled, advanced, received = 0, verifying = false }) {
+export function view(model, { enabled, advanced, received = 0, verifying = false, end }) {
   if (!model) return { hidden: true };
   const downloading = model.state === "downloading";
   const ready = model.state === "ready";
+  const get = !downloading && !ready;
+  const done = Math.floor(100 * received / model.size_bytes);
+  const working = enabled && ["ready", "working"].includes(advanced);
   let note = "";
-  if (downloading) note = verifying ? SAY.checking : `Téléchargement : ${Math.floor(100 * received / model.size_bytes)} %`;
+  if (downloading) note = verifying ? SAY.checking : SAY.going;
+  else if (get && end) note = end === "failed" ? SAY.lost : SAY.paused(done);
   else if (ready && enabled && advanced === "starting") note = SAY.starting;
   else if (ready && enabled && advanced === "failed") note = SAY.failed;
-  else if (!model.ram_ok && !(enabled && ["ready", "working"].includes(advanced))) note = SAY.memory;
-  return { hidden: false, get: model.state === "absent", downloading, ready, note, button: `Télécharger l’IA (${size(model.size_bytes)})` };
+  else if (!model.ram_ok && !working) note = SAY.memory;
+  else if (ready) note = working ? SAY.ready : enabled ? "" : SAY.off;
+  return {
+    hidden: false, get, downloading, ready, note,
+    progress: downloading ? (verifying ? SAY.checking : `Téléchargement : ${done} %`) : "",
+    button: get && end && received ? SAY.again : `Télécharger l’IA (${size(model.size_bytes)})`,
+  };
 }
-
-const PANEL = `
-  <h3 id="ai-title">Relecture par l’IA</h3>
-  <p class="hint">Facultatif. Une IA relit votre texte phrase par phrase et trouve plus d’erreurs. Elle travaille sur votre ordinateur : votre texte n’est envoyé nulle part.</p>
-  <div id="ai-get"><button type="button"></button>
-    <p class="hint">L’IA s’appelle Gemma 4 et vient de Google. Elle est gratuite et libre (licence Apache 2.0).</p></div>
-  <div id="ai-wait"><progress aria-labelledby="ai-title"></progress> <button type="button">Arrêter</button></div>
-  <div id="ai-on" class="pick wide"><label><input type="checkbox"><span>Relire avec l’IA<small>La première correction arrive aussi vite. L’IA la complète ensuite.</small></span></label></div>
-  <p id="ai-note" role="status"></p>`;
 
 /** @param {ReturnType<typeof import("./app.js").start>} app */
 export function mount(app) {
-  const panel = document.getElementById("comfort");
-  const section = Object.assign(document.createElement("section"), { id: "ai", hidden: true, innerHTML: PANEL });
-  section.setAttribute("aria-labelledby", "ai-title");
-  panel.querySelector("#words-title").closest("section").before(section);
-  const $ = (selector) => section.querySelector(selector);
-  const get = $("#ai-get button");
-  const stop = $("#ai-wait button");
-  const box = $("#ai-on input");
+  const $ = (id) => document.getElementById(id);
+  const section = $("ai");
+  const [get, stop, box, note] = ["ai-download", "ai-stop", "ai-enabled", "ai-note"].map($);
   /** @type {ModelInfo|undefined} */
   let model;
-  const now = { enabled: false, advanced: "off", received: 0, verifying: false };
+  const now = { enabled: false, advanced: "off", received: 0, verifying: false, end: undefined };
 
   function show() {
     const seen = view(model, now);
     section.hidden = seen.hidden;
     if (seen.hidden) return;
     const focused = section.contains(document.activeElement);
-    $("#ai-get").hidden = !seen.get;
-    $("#ai-wait").hidden = !seen.downloading;
-    $("#ai-on").hidden = !seen.ready;
-    get.textContent = seen.button;
-    Object.assign($("progress"), { max: model.size_bytes, value: now.received });
+    $("ai-get").hidden = !seen.get;
+    $("ai-wait").hidden = !seen.downloading;
+    $("ai-on").hidden = !seen.ready;
+    get.querySelector("span").textContent = seen.button;
+    Object.assign($("ai-progress"), { max: model.size_bytes, value: now.received });
+    $("ai-percent").textContent = seen.progress;
     box.checked = now.enabled;
-    if ($("#ai-note").textContent !== seen.note) $("#ai-note").textContent = seen.note;
+    note.classList.toggle("sr", seen.downloading);           // the bar already shows it
+    if (note.textContent !== seen.note) note.textContent = seen.note;
     // The button that was pressed goes away: the keyboard goes to the one that takes its place.
     if (focused && document.activeElement?.closest("[hidden]")) (seen.get ? get : seen.downloading ? stop : box).focus();
   }
@@ -80,19 +81,18 @@ export function mount(app) {
   }
 
   get.addEventListener("click", async () => {
-    Object.assign(now, { received: 0, verifying: false });
+    Object.assign(now, { verifying: false, end: undefined });
     const { accepted } = await (await app.ready).models_download(model.id);
-    if (!accepted) app.say(SAY.lost);
+    if (!accepted) now.end = "failed";
     await refresh();
   });
   stop.addEventListener("click", async () => (await app.ready).models_cancel());
-  box.addEventListener("input", (event) => event.stopPropagation());       // comfort.js saves its own inputs by name
-  box.addEventListener("change", () => app.settings.update({ advanced_enabled: box.checked }));
+  box.addEventListener("change", () => app.settings.update({ advanced_enabled: box.checked }, 0));
   app.settings.subscribe((settings) => {
     now.enabled = settings.advanced_enabled;
     show();
   });
-  panel.addEventListener("beforetoggle", ({ newState }) => { if (newState === "open") refresh(); });
+  $("settings").addEventListener("click", refresh);
   app.ready.then(async (bridge) => {
     bridge.onEvent((event) => {
       if (event.type === "status") {
@@ -104,9 +104,11 @@ export function mount(app) {
           show();
           return;
         }
+        now.end = event.state === "done" ? undefined : event.state;
         // Whoever downloads it wants it: it is on from now, and the box is there to turn it off.
-        if (event.state === "done") app.settings.update({ advanced_enabled: true });
-        app.say({ done: SAY.got, cancelled: SAY.stopped }[event.state] ?? SAY.lost);
+        if (event.state === "done") app.settings.update({ advanced_enabled: true }, 0);
+        // With the panel closed nobody hears its note.
+        if (!$("comfort").open) app.say(event.state === "done" ? SAY.ready : view({ ...model, state: "absent" }, now).note);
         refresh();
       }
     });

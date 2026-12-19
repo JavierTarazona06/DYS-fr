@@ -1,4 +1,4 @@
-// Draws the corrections: marks in the text, a card for each word and the tray of doubts.
+// Draws the corrections: marks in the text and a card for each word.
 import { overlaps } from "./session.js";
 
 /** @typedef {import("./session.js").Item} Item */
@@ -12,19 +12,19 @@ const WHY = {
   segmentacion: "Les mots sont mal séparés.",
 };
 const SAY = {
-  hint: "Cliquez sur un mot souligné pour le changer.",
-  hintKeys: "Flèches : mot suivant. Entrée : changer ce mot.",
-  keys: "Flèches gauche et droite : passer d’un mot souligné à l’autre. Entrée : ouvrir.",
-  originals: "Montrer aussi mes mots d’origine",
-  choose: "Choisissez le mot :",
+  empty: "Ton texte corrigé apparaîtra ici.",
+  later: "Tu pourras choisir les mots à garder.",
+  busy: "Je relis ton texte…",
+  soon: "Encore un petit instant…",
+  nothing: "Aucun mot à changer.",
+  legend: { corrected: "Corrigé", doubt: "À vérifier", kept: "Gardé" },
+  hintKeys: "Flèches : mot suivant. Entrée : ouvrir sa fiche.",
+  keys: "Flèches gauche et droite : passer d’un mot souligné à l’autre. Entrée : ouvrir sa fiche.",
   always: (word) => `Ne plus jamais corriger « ${word} »`,
-  close: "Fermer",
-  doubts: (n) => (n === 1 ? "1 mot à vérifier" : `${n} mots à vérifier`),
-  doubtsHelp: "Ces mots existent, mais ce n’est peut-être pas ceux que vous vouliez. Rien ne change sans vous.",
-  kept: (word) => (word ? `Votre mot « ${word} » est gardé.` : "Rien n’est ajouté."),
-  put: (word) => (word ? `« ${word} » est dans le texte.` : "Le mot est enlevé."),
-  moved: "Cette correction vient de changer. Regardez-la de nouveau.",
-  learnt: (word) => `« ${word} » est dans votre dictionnaire. Il ne sera plus corrigé.`,
+  kept: (word) => (word ? `Ton mot « ${word} » est gardé.` : "Rien n’est ajouté."),
+  put: (word) => (word ? `Tu as choisi « ${word} ».` : "Le mot est enlevé."),
+  moved: "Cette correction vient de changer. Regarde-la de nouveau.",
+  learnt: (word) => `« ${word} » est dans ton dictionnaire. Il ne sera plus corrigé.`,
   notLearnt: "Le mot est gardé ici, mais le dictionnaire n’a pas pu être enregistré.",
 };
 const MOST = 5;     // more words to choose from is harder, not better
@@ -37,7 +37,7 @@ export function options({ edit, group, choice }) {
   return [
     ...words.filter((word) => word !== original).slice(0, MOST).map((word) => (
       { choice: word, label: word || `Enlever « ${original} »`, pressed: word === now })),
-    { choice: null, label: original ? `Garder mon mot : ${original}` : "Ne rien ajouter", pressed: now === original },
+    { choice: null, label: original ? `Garder « ${original} »` : "Ne rien ajouter", pressed: now === original },
   ];
 }
 
@@ -50,24 +50,20 @@ export function kindOf({ group, choice }) {
 export function describe(item) {
   const { original } = item.edit;
   return {
-    corrected: original ? `corrigé, vous aviez écrit ${original}` : "ajouté",
+    corrected: original ? `corrigé, tu avais écrit ${original}` : "ajouté",
     doubt: "à vérifier",
-    kept: "votre mot, gardé",
+    kept: "ton mot, gardé",
   }[kindOf(item)];
 }
 
-/** The words around a doubt, cut between words. */
-export function around(text, { start, end }, room = 28) {
-  const line = [text.lastIndexOf("\n", start - 1) + 1, text.indexOf("\n", end)];
-  if (line[1] < 0) line[1] = text.length;
-  let from = Math.max(line[0], start - room);
-  let to = Math.min(line[1], end + room);
-  if (from > line[0]) from = Math.min(start, text.indexOf(" ", from) + 1 || start);
-  if (to < line[1]) to = Math.max(end, text.lastIndexOf(" ", to));
-  return {
-    before: (from > line[0] ? "… " : "") + text.slice(from, start),
-    after: text.slice(end, to) + (to < line[1] ? " …" : ""),
-  };
+/** The heading of its card. A comma can be missing and a word can be too many. */
+export function title(item) {
+  const { original, replacement } = item.edit;
+  const kind = kindOf(item);
+  if (kind === "doubt") return original ? `Tu pensais à « ${original} » ?` : `Il manque « ${replacement} » ?`;
+  if (kind === "kept") return original ? `Tu as gardé « ${original} »` : "Rien n’est ajouté";
+  const word = item.choice ?? replacement;
+  return !original ? `Ajouté : « ${word} »` : !word ? `Enlevé : « ${original} »` : `${original} → ${word}`;
 }
 
 /** Single words can go to the dictionary; "par ce que" or a comma cannot. */
@@ -78,6 +74,17 @@ export function current(items, item, choice) {
   return items.find((i) => i === item)
     ?? items.find((i) => i.edit.start === item.edit.start && i.edit.end === item.edit.end)
     ?? (choice === null ? items.find((i) => overlaps(i.edit, item.edit)) : undefined);
+}
+
+/**
+ * What stays on the line of the word before, the text itself, and what stays with the word after: a line never begins
+ * with the full stop of a corrected word, nor ends with its « l’ ».
+ */
+export function touching(text, before = true, after = true) {
+  const head = before ? text.match(/^[\u00a0\u202f]?[^\s\p{L}\p{N}«(“]{0,3}/u)[0] : "";
+  const rest = text.slice(head.length);
+  const tail = after ? rest.match(/(?:(?<!\p{L})\p{L}{1,2}['’]|[«“][\u00a0\u202f]?|\(|)$/u)[0] : "";
+  return [head, rest.slice(0, rest.length - tail.length), tail];
 }
 
 function make(tag, props = {}, ...children) {
@@ -91,44 +98,31 @@ function make(tag, props = {}, ...children) {
 
 /** @param {ReturnType<typeof import("./app.js").start>} app */
 export function mount(app) {
-  const { session, elements: { result, changes } } = app;
+  const { session, elements: { result, legend } } = app;
+  const $ = (id) => document.getElementById(id);
+  const card = $("card");
   let marks = [];             // [{item, element}] in reading order
   let here = 0;               // the only mark that Tab reaches; the arrows move it
   let opened = null;          // item of the open card
   let late = false;           // something arrived while the card was open
 
-  const hint = make("p", { className: "hint", id: "changes-hint", textContent: SAY.hint, hidden: true });
-  const originals = make("input", { type: "checkbox", id: "originals" });
-  const originalsLine = make("label", { className: "check", hidden: true }, originals, ` ${SAY.originals}`);
-  const tray = make("section", { className: "tray", hidden: true, aria: { labelledby: "tray-title" } });
-  const card = make("div", { id: "card", popover: "auto", aria: { role: "dialog", labelledby: "card-title" } });
-  result.before(hint);
-  result.tabIndex = -1;
-  result.setAttribute("role", "group");
-  result.setAttribute("aria-labelledby", "result-title");
-  changes.append(originalsLine, tray);
-  document.body.append(card);
-
-  const buttons = (item, done) => options(item).map(({ choice, label, pressed }) => make("button", {
-    type: "button", className: choice === null ? "own" : "word", textContent: label, aria: { pressed },
-    onclick: () => decide(item, choice, done),
-  }));
-
-  function decide(item, choice, done) {
+  function decide(item, choice) {
+    closeCard();
     const target = session.shown && current(session.shown.items, item, choice);
     if (target) {
+      app.stopReading();
       app.say(choice === null ? SAY.kept(item.edit.original) : SAY.put(choice));
       session.decide(target, choice);
     } else if (choice !== null) {
       app.say(SAY.moved);
     }
-    done();
   }
 
-  async function learn(item, done) {
+  async function learn(item) {
     const word = item.edit.original;
+    closeCard();
+    app.stopReading();
     for (const other of session.shown.items.filter((i) => i.edit.original.toLowerCase() === word.toLowerCase())) session.decide(other, null);
-    done();
     try {
       await (await app.ready).dictionary_add(word);
       app.say(SAY.learnt(word));
@@ -146,50 +140,54 @@ export function mount(app) {
 
   function openCard(index) {
     const { item, element } = marks[index];
-    const { original, replacement, kind, explanation } = item.edit;
+    const { original, kind, explanation } = item.edit;
+    const doubt = kindOf(item) === "doubt";
     here = index;
     opened = item;
-    const done = () => { card.hidePopover(); focusMark(here); };
-    const head = make("h3", { id: "card-title" });
-    if (original) head.append(make("del", { textContent: original }));
-    if (original && replacement) head.append(make("span", { textContent: " → ", aria: { hidden: "true" } }));
-    if (replacement) head.append(make("ins", { textContent: replacement }));
-    const more = learnable(original)
-      ? [make("button", { type: "button", className: "quiet", textContent: SAY.always(original), onclick: () => learn(item, done) })] : [];
-    card.replaceChildren(head, make("p", { textContent: explanation || WHY[kind] || "" }), make("p", { className: "hint", textContent: SAY.choose }),
-      make("div", { className: "words" }, ...buttons(item, done)),
-      make("div", { className: "more" }, ...more, make("button", { type: "button", className: "quiet", textContent: SAY.close, onclick: done })));
-    card.showPopover();
+    app.stopReading();
+    app.minou.set({ asking: doubt });
+    card.dataset.question = doubt;
+    $("card-title").textContent = title(item);
+    $("why").textContent = explanation || WHY[kind] || "";
+    $("options").replaceChildren(...options(item).map(({ choice, label, pressed }) => make("button", {
+      type: "button", className: choice === null ? "btn own" : "btn word", textContent: label, aria: { pressed },
+      onclick: () => decide(item, choice),
+    })));
+    $("save").hidden = !learnable(original);
+    $("save").querySelector("span").textContent = SAY.always(original);
+    $("save").onclick = () => learn(item);
+    element.focus({ preventScroll: true });                 // where the dialog gives the focus back
+    card.showModal();
+    card.scrollTop = 0;
     place(element);
-    card.querySelector("[aria-pressed=true], button").focus();
+    card.querySelector("#options [aria-pressed=true], #options button").focus({ preventScroll: true });
   }
 
-  /** Under the word, or over it when there is no room. */
+  /** Under the text if there is room, so that the sentence can still be read; if not under the word, or over it. */
   function place(element) {
-    const word = element.getClientRects()[0] ?? element.getBoundingClientRect();
+    const word = element.getBoundingClientRect();
     const { width, height } = card.getBoundingClientRect();
-    const below = word.bottom + 8;
-    card.style.left = `${Math.max(8, Math.min(word.left, document.documentElement.clientWidth - width - 8))}px`;
-    card.style.top = `${below + height <= innerHeight - 8 ? below : Math.max(8, word.top - height - 8)}px`;
+    const lines = document.createRange();
+    lines.selectNodeContents(result);
+    const fits = (top) => top + height < innerHeight - 16;
+    const [end, below, above] = [lines.getBoundingClientRect().bottom + 12, word.bottom + 12, word.top - height - 12];
+    const top = fits(end) ? end : fits(below) ? below : above >= 12 ? above : (innerHeight - height) / 2;
+    card.style.left = `${Math.max(12, Math.min(word.left - 12, document.documentElement.clientWidth - width - 18))}px`;
+    card.style.top = `${Math.max(10, top)}px`;
   }
 
-  card.addEventListener("toggle", (event) => {
-    if (event.newState !== "closed") return;
-    const inside = card.contains(document.activeElement) || document.activeElement === document.body;
+  function closeCard() {
+    if (!opened) return;
     opened = null;
+    card.close();
+    app.minou.set({ asking: false });
     if (late) draw();
-    if (inside) focusMark(here);
-  });
-  addEventListener("resize", () => opened && card.hidePopover());
-  // Tab past either end goes back to the word, instead of leaving the card open over the page.
-  card.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") return;
-    const all = card.querySelectorAll("button");
-    if (document.activeElement !== all[event.shiftKey ? 0 : all.length - 1]) return;
-    event.preventDefault();
-    card.hidePopover();
     focusMark(here);
-  });
+  }
+  $("dismiss").addEventListener("click", closeCard);
+  // Escape, or a click outside. The event comes a moment later, and the card may be open again on another word.
+  card.addEventListener("close", () => { if (!card.open) closeCard(); });
+  addEventListener("resize", () => opened && marks[here] && place(marks[here].element));
 
   result.addEventListener("click", ({ target }) => {
     const index = marks.findIndex(({ element }) => element.contains(target));
@@ -200,10 +198,7 @@ export function mount(app) {
     const selection = getSelection();
     if (selection.isCollapsed) return;
     const piece = selection.getRangeAt(0).cloneContents();
-    for (const old of piece.querySelectorAll("del")) {
-      if (old.nextSibling?.data === " ") old.nextSibling.remove();
-      old.remove();
-    }
+    for (const old of piece.querySelectorAll("del")) old.remove();
     event.clipboardData.setData("text/plain", piece.textContent.replaceAll("\n", "\r\n"));   // as Windows writes them, and « Copier » too
     event.preventDefault();
   });
@@ -223,60 +218,54 @@ export function mount(app) {
   result.addEventListener("focusin", ({ target }) => {
     const index = marks.findIndex(({ element }) => element === target);
     if (index >= 0) here = index;
-    hint.textContent = target.matches(".mark:focus-visible") ? SAY.hintKeys : SAY.hint;
   });
-  result.addEventListener("focusout", () => { hint.textContent = SAY.hint; });
-  originals.addEventListener("change", () => draw());
 
   function mark(item, original, word) {
-    const kind = kindOf(item);
-    const element = make("span", { className: `mark ${kind}`, tabIndex: -1, aria: { role: "button", haspopup: "dialog", description: describe(item) } });
-    if (original && word !== original && (originals.checked || !word)) element.append(make("del", { textContent: original }), word && originals.checked ? " " : "");
-    if (word) element.append(word);
+    const element = make("span", { className: `mark ${kindOf(item)}`, tabIndex: -1, aria: { role: "button", haspopup: "dialog", description: describe(item) } });
+    element.append(word || make("del", { textContent: original }));       // a word that goes away is still there to click
     return element;
   }
 
   function draw() {
     late = false;
-    const focused = result.contains(document.activeElement);
+    const { shown, phase } = session;
+    const busy = phase === "correcting";
+    result.setAttribute("aria-busy", busy);
+    result.classList.toggle("empty", !shown);
     marks = [];
-    result.replaceChildren(...session.segments().map((piece) => {
-      if (piece.type === "text") return piece.text;
+    if (!shown) {
+      result.textContent = busy ? SAY.busy : SAY.empty;
+      legend.textContent = busy ? SAY.soon : SAY.later;
+      result.tabIndex = -1;
+      result.removeAttribute("aria-description");
+      return;
+    }
+    const focused = result.contains(document.activeElement);
+    const { scrollTop } = result;
+    const pieces = session.segments();
+    const around = pieces.map((piece, i) => (piece.type === "text" ? touching(piece.text, i > 0, i < pieces.length - 1) : null));
+    result.replaceChildren(...pieces.map((piece, i) => {
+      if (piece.type === "text") return around[i][1];
       const element = mark(piece.item, piece.original, piece.current);
       marks.push({ item: piece.item, element });
-      return element;
+      return make("span", { className: "together" }, around[i - 1]?.[2] ?? "", element, around[i + 1]?.[0] ?? "");
     }));
+    result.scrollTop = scrollTop;
     here = Math.max(0, Math.min(here, marks.length - 1));
     if (marks.length) marks[here].element.tabIndex = 0;
+    result.tabIndex = marks.length ? -1 : 0;                // without words to stop at, the keyboard still has to scroll it
     result.setAttribute("aria-description", marks.length ? SAY.keys : "");
-    hint.hidden = originalsLine.hidden = !marks.length;
     if (focused) focusMark(here);
-    drawTray();
+    const kinds = new Set(marks.map(({ item }) => kindOf(item)));
+    const names = Object.entries(SAY.legend).filter(([kind]) => kinds.has(kind));
+    legend.replaceChildren(...names.map(([kind, label]) => make("span", { className: `key ${kind}`, textContent: label })),
+      marks.length ? make("span", { className: "with-keys", textContent: SAY.hintKeys }) : SAY.nothing);
   }
 
-  function drawTray() {
-    const doubts = session.shown.items.filter((item) => kindOf(item) === "doubt");
-    const at = [...tray.querySelectorAll("li")].findIndex((line) => line.contains(document.activeElement));
-    tray.hidden = !doubts.length;
-    tray.replaceChildren(
-      make("h3", { id: "tray-title", tabIndex: -1, textContent: SAY.doubts(doubts.length) }),
-      make("p", { className: "hint", textContent: SAY.doubtsHelp }),
-      make("ul", {}, ...doubts.map((item) => {
-        const { before, after } = around(session.shown.text, item.edit);
-        return make("li", {}, make("p", { className: "context" }, before, make("strong", { textContent: item.edit.original }), after),
-          make("p", { className: "why", textContent: item.edit.explanation || WHY[item.edit.kind] || "" }),
-          make("div", { className: "words", aria: { role: "group", label: `${SAY.choose} ${item.edit.original}` } }, ...buttons(item, () => {})));
-      })));
-    if (at < 0) return;                                     // after answering one, the next one is ready
-    const next = tray.querySelectorAll("li")[Math.min(at, doubts.length - 1)];
-    (next?.querySelector("button") ?? app.elements.copy).focus();
-  }
-
-  app.drawResult = () => {};                                // app.js calls it on every keystroke
   session.subscribe((what) => {
-    if (what !== "result" && what !== "decision") return;
-    if (!session.shown) return;
+    if (what === "text" && (session.shown || result.getAttribute("aria-busy") !== "true")) return;     // nothing to draw on each letter
     if (opened && what === "result") late = true;           // never move a button under the pointer
     else draw();
   });
+  draw();
 }

@@ -1,0 +1,51 @@
+/* The three reading fonts travel with DYS-fr (ui/fonts/README.md). Never `local()`: a copy installed in
+   Windows may be another version. Without `swap`, the text does not jump from Verdana to its own font. */
+@font-face { font-family: "DYS Lexend"; font-weight: 400; src: url("../fonts/lexend/Lexend-Regular.woff2") format("woff2"); }
+@font-face { font-family: "DYS Lexend"; font-weight: 700; src: url("../fonts/lexend/Lexend-Bold.woff2") format("woff2"); }
+@font-face { font-family: "DYS Atkinson"; font-weight: 400; src: url("../fonts/atkinson/AtkinsonHyperlegible-Regular.woff2") format("woff2"); }
+@font-face { font-family: "DYS Atkinson"; font-weight: 700; src: url("../fonts/atkinson/AtkinsonHyperlegible-Bold.woff2") format("woff2"); }
+@font-face { font-family: "DYS OpenDyslexic"; font-weight: 400; src: url("../fonts/opendyslexic/OpenDyslexic-Regular.woff2") format("woff2"); }
+@font-face { font-family: "DYS OpenDyslexic"; font-weight: 700; src: url("../fonts/opendyslexic/OpenDyslexic-Bold.woff2") format("woff2"); }
+
+/* Colours, fonts and measures. tests/v2/ui/comfort.test.js measures the contrast of every theme:
+   WCAG 2.2 AA in all of them, AAA for the text of « Contraste fort ». */
+:root {
+  --font: "DYS Lexend", Verdana, sans-serif;
+  --size: 20px; --leading: 1.8; --letters: .03em; --words: .12em;
+  --gap: clamp(1.15rem, 1.85vw, 2rem); --pad: clamp(1.1rem, 1.7vw, 1.8rem);
+  --paper: #fffdf6; --field: #fffcf3; --page: #fff4d9; --ink: #2e145c; --soft: #584674;
+  --line: #887298; --accent: #5314b5; --on: #fff; --edge: #340471; --focus: #0649ac;
+  --correct: #054b95; --correct-bg: #dcf2ff; --doubt: #793800; --doubt-bg: #ffebbf;
+  --tint: #f0e5ff; --chip: #ede3ff; --chip-ink: #441681; --mint: #bcf6e5; --mint-ink: #075748;
+  --shade: #efc46e; --sky: #ffd54c; --tray-shadow: #f4afe8;
+  --night: #2c0062; --off: #ece5d7; --off-ink: #5d5069;
+  color-scheme: light;
+}
+[data-theme=clair] {
+  --paper: #fff; --field: #fff; --page: #e8f7ff; --ink: #19285e; --soft: #394d76;
+  --line: #657ba2; --accent: #2343af; --edge: #122872; --focus: #5126b2;
+  --sky: #98e9ed; --shade: #a4d5ef; --tint: #e1f3ff; --chip: #dce8ff; --chip-ink:#182f8d;
+  --off: #eff3fb;
+}
+[data-theme=sombre] {
+  --page: #211345; --field: #241846; --paper: #35215e; --ink: #fff7e8; --soft: #e2d6ff;
+  --line: #ac9ecd; --accent: #ffe067; --on: #281051; --edge: #e89426; --focus: #91faff;
+  --correct: #aef5ff; --correct-bg: #163761; --doubt: #ffe381; --doubt-bg: #512e41;
+  --tint: #452c72; --chip: #5a3891; --chip-ink: #faf3ff; --mint: #12505c; --mint-ink: #adffef;
+  --shade: #150930; --sky: #32116b; --tray-shadow:#280f3c;
+  --off: #3a2b56; --off-ink: #cabbde;
+  color-scheme: dark;
+}
+[data-theme=contraste] {
+  --page: #000; --paper: #000; --field: #000; --ink: #fff; --soft: #fff; --line: #fff;
+  --accent: #ffe14d; --on: #000; --edge: #000; --focus: #72f6ff;
+  --correct: #85f1ff; --correct-bg: #000; --doubt: #ffe14d; --doubt-bg: #000;
+  --tint: #000; --chip: #000; --chip-ink: #fff; --mint: #000; --mint-ink: #fff;
+  --shade: transparent; --sky: #000; --tray-shadow: transparent;
+  --off: #000; --off-ink: #eee;
+  color-scheme: dark;
+}
+[data-font=atkinson] { --font: "DYS Atkinson", Verdana, sans-serif }
+[data-font=opendyslexic] { --font: "DYS OpenDyslexic", Verdana, sans-serif }
+[data-font=system] { --font: Verdana, sans-serif }
+html { min-height: 100%; font-size: clamp(100%, calc(11px + .25 * var(--size)), 135%) }

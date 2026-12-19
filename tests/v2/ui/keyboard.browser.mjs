@@ -7,6 +7,8 @@ import { openPage } from "./browser.mjs";
 const INIT = `
   navigator.clipboard.writeText = async (t) => { window.copied = t; };
   window.said = []; window.spoken = [];
+  // Where the line of messages begins: nothing with the focus may be under it.
+  window.bar = () => document.querySelector("#status:not(:empty):not(.sr)")?.getBoundingClientRect().top ?? innerHeight;
   addEventListener("DOMContentLoaded", () => {
     const status = document.getElementById("status");
     new MutationObserver(() => { if (status.textContent) window.said.push(status.textContent); }).observe(status, { childList: true, characterData: true, subtree: true });
@@ -23,12 +25,12 @@ after(() => page?.close());
 const focus = () => page.js(`(() => {
   const e = document.activeElement;
   if (!e || e === document.body) return { name: "", shown: true, free: true };
-  const box = [...e.getClientRects()].at(-1), style = getComputedStyle(e), bar = document.getElementById("status").getBoundingClientRect();
+  const box = [...e.getClientRects()].at(-1), style = getComputedStyle(e);
   const over = document.elementFromPoint(box.left + box.width / 2, box.top + Math.min(box.height / 2, 10));
   return {
     name: e.id || e.name || e.textContent.trim().slice(0, 40), mark: e.classList.contains("mark"), text: e.textContent.trim(),
     shown: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2,
-    free: box.top >= 0 && box.bottom <= innerHeight && (e.id === "editor" || !!over && (e.contains(over) || over.contains(e))) && (e.closest("[popover]") || e.id === "editor" || box.bottom <= bar.top + 1),
+    free: box.top >= 0 && box.bottom <= innerHeight && (e.id === "editor" || !!over && (e.contains(over) || over.contains(e))) && (e.closest("dialog") || e.id === "editor" || box.bottom <= window.bar() + 1),
   };
 })()`);
 
@@ -49,11 +51,11 @@ const said = () => page.js("window.said.splice(0)");
 
 test("before any correction Tab only finds what works", async () => {
   const seen = [];
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 8 && seen.at(-1) !== "editor"; i += 1) {
     await page.press("Tab");
     seen.push((await focus()).name);
   }
-  assert.deepEqual(seen.filter(Boolean), ["correct", "settings", "editor", "correct", "settings"].slice(0, seen.filter(Boolean).length));
+  assert.deepEqual(seen.filter(Boolean), ["Écrire mon texte", "customize", "calm", "settings", "example", "editor"]);
   await page.js("document.getElementById('editor').focus()");
 });
 
@@ -85,27 +87,27 @@ test("Tab reaches the corrected words once, and the arrows go through them", asy
 test("a card opens with Enter, Escape brings back the word, and a decision is told", async () => {
   const word = (await focus()).text;
   await page.press("Enter");
-  assert.ok(await page.js("document.getElementById('card').matches(':popover-open') && document.getElementById('card').contains(document.activeElement)"));
+  assert.ok(await page.js("document.getElementById('card').open && document.getElementById('card').contains(document.activeElement)"));
   assert.ok((await focus()).free);
   await page.press("Escape");
-  assert.deepEqual([(await focus()).text, await page.js("document.getElementById('card').matches(':popover-open')")], [word, false]);
+  assert.deepEqual([(await focus()).text, await page.js("document.getElementById('card').open")], [word, false]);
   await page.press("Enter");
   await said();
-  await go("Tab", (f) => f.name.startsWith("Garder mon mot"));
+  await go("Tab", (f) => f.name.startsWith("Garder «"));
   await page.press("Enter");
   await page.until("window.said.some((s) => /est gardé/.test(s))");
   assert.ok((await focus()).mark);
 });
 
-test("leaving an open card with Tab, either way, closes it and goes back to the word", async () => {
+test("Tab stays inside an open card, and closing it goes back to the word", async () => {
   const word = (await focus()).text;
-  for (const [way, last] of [["Tab", "Fermer"], ["Shift+Tab", ""]]) {
-    await page.press("Enter");
-    if (last) await go(way, (f) => f.name === last);
-    else await page.js("document.querySelector('#card button').focus()");
+  await page.press("Enter");
+  for (const way of ["Tab", "Shift+Tab"]) for (let i = 0; i < 6; i += 1) {
     await page.press(way);
-    assert.deepEqual([(await focus()).text, await page.js("document.getElementById('card').matches(':popover-open')")], [word, false]);
+    assert.ok(await page.js("document.activeElement === document.body || document.getElementById('card').contains(document.activeElement)"));
   }
+  await page.js("document.getElementById('dismiss').click()");
+  assert.deepEqual([(await focus()).text, await page.js("document.getElementById('card').open")], [word, false]);
 });
 
 test("copy and listen; copying twice is told twice", async () => {
@@ -127,8 +129,8 @@ test("copy and listen; copying twice is told twice", async () => {
 test("the settings open, change with the arrows and give the focus back", async () => {
   await go("Shift+Tab", (f) => f.name === "settings");
   await page.press("Enter");
-  await go("Tab", () => true, 1);
-  await page.js("document.querySelector('#comfort input[name=theme]:checked').focus()");
+  assert.equal(await page.focused(), "close");
+  await page.press("Tab");
   const before = await page.js("document.documentElement.dataset.theme");
   await page.press("ArrowRight");
   assert.notEqual(await page.js("document.documentElement.dataset.theme"), before);
@@ -142,8 +144,12 @@ test("the settings open, change with the arrows and give the focus back", async 
   assert.equal(await page.focused(), "settings");
   await page.press("Enter");
   await go("Tab", (f) => f.name === "reset");
-  await page.press("Tab");
-  assert.deepEqual([await page.focused(), await page.js("document.getElementById('comfort').matches(':popover-open')")], ["editor", false]);
+  for (let i = 0; i < 3; i += 1) {                          // round and round inside, never on the page behind
+    await page.press("Tab");
+    assert.ok(await page.js("document.activeElement === document.body || document.getElementById('comfort').contains(document.activeElement)"));
+  }
+  await page.press("Escape");
+  assert.equal(await page.focused(), "settings");
 });
 
 test("Tab goes round the whole page and never gets stuck", async () => {
@@ -152,26 +158,28 @@ test("Tab goes round the whole page and never gets stuck", async () => {
     await page.press("Tab");
     seen.add((await focus()).name);
   }
-  for (const id of ["settings", "editor", "correct", "copy", "listen"]) assert.ok(seen.has(id), `${id} not in ${[...seen].join(", ")}`);
+  for (const id of ["customize", "calm", "settings", "example", "editor", "correct", "copy", "listen"]) assert.ok(seen.has(id), `${id} not in ${[...seen].join(", ")}`);
 });
 
 test("the doubts are answered one after another without going back to look for them", async () => {
   await page.js("document.getElementById('editor').focus(); document.getElementById('editor').select()");
   await page.type("Le poisson est dans le champ. Il est tro loin.");
   await page.press("Control+Enter");
-  await page.until("document.querySelectorAll('.tray li').length === 2");
+  await page.until("document.querySelectorAll('.mark.doubt').length === 2");
   await page.sleep(1500);                                  // the improved sentences are in
-  await go("Tab", (f) => f.name === "poison");
+  await go("Tab", (f) => f.text === "poisson");
   await said();
   await page.press("Enter");
-  await page.until("document.querySelectorAll('.tray li').length === 1");
-  const next = await focus();
-  assert.ok(next.free && next.shown);
-  assert.equal(next.name, "chant");
-  await go("Tab", (f) => f.name.startsWith("Garder mon mot"), 1);
+  assert.equal((await focus()).name, "poison");
   await page.press("Enter");
-  await page.until("document.querySelector('.tray').hidden");
-  assert.equal(await page.focused(), "copy");
+  const chosen = await focus();
+  assert.ok(chosen.free && chosen.shown && chosen.mark);
+  assert.equal(chosen.text, "poison");
+  assert.equal((await go("ArrowRight", (f) => f.mark, 1)).text, "champ");
+  await page.press("Enter");
+  await go("Tab", (f) => f.name.startsWith("Garder «"), 1);
+  await page.press("Enter");
+  assert.equal(await page.js("document.querySelector('.mark.doubt')"), null);
   assert.deepEqual((await said()).map((s) => s.match(/« (.+) »/)[1]), ["poison", "champ"]);
   assert.match(await page.text("#result"), /Le poison est dans le champ/);
 });
@@ -207,42 +215,43 @@ test("nothing is lost at 200 % and 400 % of zoom, nor with the colours of Window
 test("in every size, each stop of Tab has a name, a visible ring, and nothing over it", async () => {
   await page.js(`(() => { const e = document.getElementById("editor"); e.value = "Hier je sui contant de voir le maire. Il mange du poisson. ".repeat(3); e.dispatchEvent(new Event("input")); })()`);
   await page.press("Control+Enter");
-  await page.until(`document.querySelectorAll(".tray li").length === 6`);
+  await page.until(`document.querySelectorAll(".mark.doubt").length === 6`);
   for (const [width, height, size] of [[1000, 620, 20], [500, 480, 20], [1100, 760, 40]]) {
     await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     await page.js(`(i => { i.value = ${size}; i.dispatchEvent(new Event("input", { bubbles: true })); })(document.getElementById("set-font_size"))`);
-    await page.js(`scrollTo(0, 0); document.getElementById("settings").focus()`);
+    await page.js(`scrollTo(0, 0); document.querySelector(".skip").focus()`);
     const wrong = [];
     let stops = 0;
     for (; stops < 40; stops += 1) {
       await page.press("Tab");
       const stop = await page.js(`(() => {
         const e = document.activeElement;
-        if (e === document.body || e.id === "settings") return null;
+        if (e === document.body) return null;
         const box = (e.type === "checkbox" ? e.closest("label") : e).getBoundingClientRect();
         const over = document.elementFromPoint(box.left + 6, Math.min(box.bottom, innerHeight) - 6);
         return { name: (e.labels?.[0]?.innerText ?? e.getAttribute("aria-label") ?? e.innerText).trim(), ring: getComputedStyle(e).outlineStyle !== "none",
-          free: box.top >= 0 && (e.id === "editor" || (box.bottom <= document.getElementById("status").getBoundingClientRect().top && (e.contains(over) || over?.contains(e)))),
+          free: box.top >= 0 && (e.id === "editor" || (box.bottom <= window.bar() + 1 && (e.contains(over) || over?.contains(e)))),
           big: box.width >= 24 && box.height >= 24 };
       })()`);
       if (!stop) break;
       if (!(stop.name && stop.ring && stop.free && stop.big)) wrong.push({ width, size, ...stop });
     }
     assert.deepEqual(wrong, []);
-    assert.ok(stops >= 12 && stops < 40, `${stops} stops at ${width}`);
+    assert.ok(stops >= 8 && stops < 40, `${stops} stops at ${width}`);
   }
 });
 
 test("the marks say what they are, without the « ? » that one sees", async () => {
   await page.js(`document.querySelector(".mark").focus()`);
   await page.press("ArrowRight");
-  assert.match(await page.text("#changes-hint"), /^Flèches/);
+  const hint = () => page.js(`document.querySelector(".with-keys").checkVisibility()`);
+  assert.equal(await hint(), true);
   const { nodes } = await page.send("Accessibility.getFullAXTree");
   const buttons = nodes.filter((n) => !n.ignored && n.role?.value === "button").map((n) => `${n.name.value}, ${n.description?.value ?? ""}`);
-  assert.ok(buttons.includes("suis, corrigé, vous aviez écrit sui"), buttons.join(" | "));
+  assert.ok(buttons.includes("suis, corrigé, tu avais écrit sui"), buttons.join(" | "));
   assert.ok(buttons.includes("maire, à vérifier"), buttons.join(" | "));
   await page.press("Tab");
-  assert.match(await page.text("#changes-hint"), /^Cliquez/);
+  assert.equal(await hint(), false);
 });
 
 test("no errors in the console", () => assert.deepEqual(page.errors, []));

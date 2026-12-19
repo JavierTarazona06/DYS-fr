@@ -108,30 +108,33 @@ test("a failure of the voice is told once", async () => {
 
 test("the button: off without a result, reads what is shown, becomes « Arrêter » and obeys Escape", async () => {
   const root = new EventTarget();
-  root.createElement = () => new EventTarget();
-  const buttons = [];
+  const button = Object.assign(new EventTarget(), { ownerDocument: root, disabled: true, innerHTML: "", classList: { toggle() {} } });
+  const label = () => button.innerHTML.replace(/<svg.+<\/svg>/, "");
   const said = [];
+  const listening = [];
   const session = {
     shown: null, phase: "idle", callback: null,
     subscribe(callback) { this.callback = callback; }, resultText: () => "Je suis là. Et toi ?",
   };
   const synth = new FakeSynth([FR]);
   const view = { speechSynthesis: synth, SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } } };
-  mount({ session, say: (message) => said.push(message), elements: { resultActions: { ownerDocument: root, append: (b) => buttons.push(b) } } }, view);
-  const [button] = buttons;
-  assert.deepEqual([button.disabled, button.textContent, button.type], [true, "Écouter", "button"]);
+  const app = { session, say: (message) => said.push(message), elements: { listen: button }, minou: { set: (now) => listening.push(now.listening) } };
+  mount(app, view);
   Object.assign(session, { shown: {}, phase: "done" }).callback();
   assert.equal(button.disabled, false);
 
   const click = async () => { button.dispatchEvent(new Event("click")); await tick(); };
   await click();
-  assert.deepEqual([button.textContent, synth.now.text], ["Arrêter", "Je suis là."]);
+  assert.deepEqual([label(), synth.now.text], ["Arrêter", "Je suis là."]);
   await click();
-  assert.deepEqual([button.textContent, synth.now], ["Écouter", null]);
+  assert.deepEqual([label(), synth.now, listening], ["Écouter", null, [true, false]]);
+  await click();
+  app.stopReading();                                     // a card or the settings open
+  assert.equal(label(), "Écouter");
   await click();
   root.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
-  assert.equal(button.textContent, "Écouter");
+  assert.equal(label(), "Écouter");
   await click();
   Object.assign(session, { phase: "correcting" }).callback();
-  assert.deepEqual([button.textContent, said], ["Écouter", []]);
+  assert.deepEqual([label(), said], ["Écouter", []]);
 });

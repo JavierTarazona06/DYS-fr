@@ -9,7 +9,8 @@ import socket
 import sys
 import threading
 from pathlib import Path
-from typing import Any, MutableMapping
+from typing import Any, Mapping, MutableMapping
+from urllib.parse import quote
 from wsgiref.simple_server import WSGIServer
 
 from dysfr.app.build import build
@@ -19,8 +20,8 @@ from dysfr.platform.instance import SingleInstance, bring_to_front
 log = logging.getLogger(__name__)
 TITLE = "DYS-fr"
 SIZE = (1100, 760)
-# --paper of each theme in ui/styles/comfort.css: what shows until the page is painted.
-BACKGROUNDS = {"creme": "#FBF5E6", "clair": "#F3F5F8", "sombre": "#1B1E23", "contraste": "#000000"}
+# --page of each theme in ui/styles/themes.css: what shows until the page is painted.
+BACKGROUNDS = {"creme": "#FFF4D9", "clair": "#E8F7FF", "sombre": "#211345", "contraste": "#000000"}
 # WebView2 is a whole Edge: left alone, it calls Microsoft a few seconds after opening. Without name resolution
 # its network cannot reach anything. Its sign-in (oneauth.dll) uses the network of Windows instead, so it must not
 # load at all: that takes the two OneAuth names together. They are not documented: smoke_test_v2.py says if a new
@@ -35,7 +36,7 @@ MENU = frozenset({"undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", 
 # Edge refuses to open pages on these, and pywebview picks a port at random without looking.
 FORBIDDEN_PORTS = frozenset({1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, *range(6665, 6670), 6679, 6697, 10080})
 NO_WEBVIEW2 = ("Il manque un composant de Windows : « WebView2 ».\n\n"
-               "Installez « Microsoft Edge WebView2 Runtime », puis ouvrez DYS-fr de nouveau.")
+               "Installe « Microsoft Edge WebView2 Runtime », puis ouvre DYS-fr de nouveau.")
 
 
 def stay_offline(environment: MutableMapping[str, str] = os.environ) -> None:
@@ -48,6 +49,11 @@ def ui_folder() -> Path:
     """`ui/` next to the packaged program, or in the repository."""
     bundled = getattr(sys, "_MEIPASS", None)
     return Path(bundled) / "ui" if bundled else Path(__file__).resolve().parents[3] / "ui"
+
+
+def page_url(settings: Mapping[str, Any]) -> str:
+    """The page with the settings in it: the right theme and the right Minou are there from the first paint."""
+    return f"{ui_folder() / 'index.html'}?settings={quote(json.dumps(settings))}"
 
 
 def page_port() -> int:
@@ -173,12 +179,12 @@ def open_window() -> int:
     webview.settings["ALLOW_FILE_URLS"] = False
     api, service = build(host.emit)
     service.start()                                 # Java needs seconds: it starts while the window is being made
-    theme = api.settings_get()["theme"]
+    settings = api.settings_get()
     screen = webview.screens[0]
     width, height = fit(SIZE, (screen.width, screen.height))
     host.window = window = webview.create_window(
-        TITLE, f"{ui_folder() / 'index.html'}?theme={theme}", js_api=api, width=width, height=height, min_size=(480, 480),
-        text_select=True, zoomable=True, background_color=BACKGROUNDS[theme])
+        TITLE, page_url(settings), js_api=api, width=width, height=height, min_size=(480, 480),
+        text_select=True, zoomable=True, background_color=BACKGROUNDS[settings["theme"]])
     window.events.shown += host.shown
     window.events.loaded += host.loaded
     window.events.closing += instance.release       # first: whoever opens DYS-fr now gets a new window

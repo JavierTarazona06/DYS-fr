@@ -1,42 +1,37 @@
-/* The shape of the line says what each word is; the colour only helps. */
-.mark {
-  cursor: pointer; border-radius: 3px; padding: 0 .08em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
-  text-decoration: underline 3px var(--change); text-underline-offset: .28em; text-decoration-skip-ink: none;
+.mark, .key {
+  display: inline-block; font: inherit; letter-spacing: inherit; word-spacing: inherit; border-radius: .28em;
+  text-decoration: underline solid 3px; text-underline-offset: .22em; text-decoration-skip-ink: none;
+  color: var(--correct); background: var(--correct-bg);
 }
-.mark.doubt { text-decoration: underline dashed 3px var(--doubt); }
-.mark.doubt::after { content: "?"; content: "?" / ""; margin-left: .1em; color: var(--doubt); font-weight: 700; }
-.mark.kept { text-decoration: underline dotted 2px var(--line); }
-.mark:hover { background: color-mix(in srgb, var(--change) 14%, transparent); }
-.mark.doubt:hover { background: color-mix(in srgb, var(--doubt) 14%, transparent); }
-del { color: var(--soft); text-decoration: line-through 2px; user-select: none; }
-ins { text-decoration: none; }
-.mark del { display: inline-block; }
-
-.words { display: flex; flex-wrap: wrap; gap: .6rem; }
-.words button { font-family: var(--font); font-size: 1.05rem; letter-spacing: var(--letters); }
-.words .own { font-weight: 400; }
-.words [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.words [aria-pressed="true"]::before { content: "✓ "; }
-button.quiet { border-color: transparent; padding-inline: .6rem; font-weight: 400; text-decoration: underline; text-underline-offset: .2em; }
-
+.mark { cursor: pointer; vertical-align: baseline; min-height: 44px; padding: .14em .14em .26em; max-width: 100%; line-height: 1.42; white-space: normal; text-align: center }
+.together { white-space: nowrap }
+.key { padding: .02rem .28rem .3rem }
+.doubt { color: var(--doubt); background: var(--doubt-bg); text-decoration-style: dashed }
+.doubt::after { content: '?' / ''; display: inline-block; margin-left: .18em; vertical-align: .12em; font-weight: 700; font-size: .82em; line-height: 1.27; text-align: center; width: 1.27em; background: var(--doubt); color: var(--doubt-bg); border-radius: 50%; letter-spacing: normal }
+.mark:focus-visible, .mark:hover { outline: 3px solid var(--focus); outline-offset: 1px }
+.mark del { text-decoration: line-through 2px; user-select: none }
+#review:not(:empty) { color: var(--accent); font-size: .94rem }
+/* Whoever goes with the keyboard is told how: Tab stops once at the words, the arrows go through them. */
+.with-keys { display: none }
+#result:has(.mark:focus-visible) ~ #legend .with-keys { display: inline }
+:is(.mark,.key).kept { color: var(--soft); text-decoration-style: dotted; background: transparent }
 #card {
-  position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); padding: 1.1rem 1.2rem;
-  border: 2px solid var(--accent); border-radius: 12px; background: var(--field); color: var(--ink);
-  box-shadow: 0 8px 28px rgb(0 0 0 / .22);
+  width: min(26rem, 100vw - 32px); max-height: calc(100dvh - 34px); margin: 0; position: fixed; inset: auto;
+  padding: 0 1.25rem 1.1rem; border: 2px solid var(--accent); box-shadow: 6px 7px var(--shade); scroll-padding: 6rem 0 1rem
 }
-#card h3 { margin: 0 0 .4rem; font-family: var(--font); font-size: 1.3rem; letter-spacing: var(--letters); }
-#card p { margin: 0 0 .7rem; }
-#card .more { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: .8rem; }
-
-.tray { max-width: calc(60ch + 2.4rem); margin-top: 1.6rem; }
-.tray h3 { margin: 0; font-size: 1.05rem; }
-.tray p { margin: .25rem 0 0; }
-.tray ul { margin: .9rem 0 0; padding: 0; list-style: none; }
-.tray li { padding: .9rem 0 .9rem 1rem; border-left: 4px dashed var(--doubt); }
-.tray li + li { margin-top: 1rem; }
-.tray .context { margin: 0; font-family: var(--font); letter-spacing: var(--letters); word-spacing: var(--words); }
-.tray strong { text-decoration: underline dashed 2px var(--doubt); text-underline-offset: .25em; }
-.tray .words { margin-top: .6rem; }
-.check { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin-top: 1rem; }
-.check input { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--accent); }
-#changes-hint { margin: -.25rem 0 .5rem; }
+#card::backdrop { background: rgb(26 8 68 / .09) }
+#card .dialog-top { flex-wrap: nowrap; padding-block: .9rem .7rem }
+#card-title { display: flex; flex-wrap: nowrap; gap: .55rem; font-size: 1.26rem }
+#card-title::before { content: '✓' / ''; display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; font-size: 1.12rem; border-radius: 50%; color: var(--correct-bg); background: var(--correct) }
+#card[data-question=true] #card-title::before { content: '?' / ''; color: var(--doubt-bg); background: var(--doubt) }
+#card[data-question=true] { border-color: var(--doubt); box-shadow: 6px 7px var(--tray-shadow) }
+#save { border-top: 2px solid var(--line); padding-top: .75rem }
+#dismiss { width: 44px; height: 44px; min-height: 44px; padding: 0; flex: none }
+#options { margin-block: .9rem; gap: .7rem }
+#save { line-height: 1.5; text-align: left; width: 100%; justify-content: start; font-size: 1rem; border-radius: 0 }
+[data-theme=contraste] .mark { font-weight: 700 }
+[data-font=opendyslexic] .mark { line-height: 1.65 }
+@media(max-width:500px) {
+  [data-font=opendyslexic] #card-title { font-size: 1rem }
+  [data-font=opendyslexic] #card-title::before { display:none }
+}

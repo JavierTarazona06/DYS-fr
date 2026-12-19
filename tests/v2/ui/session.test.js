@@ -127,6 +127,18 @@ test("a doubt changes nothing until somebody chooses", () => {
   assert.deepEqual(session.counts(), { corrected: 0, open: 0 });
 });
 
+test("another text starts from nothing: no correction, no decision, no late answer", () => {
+  const { session, item } = corrected("Je sui la", [edit("Je sui la", "sui", "suis")]);
+  session.decide(item("sui"), null);
+  const late = session.begin();
+  const seen = [];
+  session.subscribe((what) => seen.push([what, session.shown]));
+  session.clear();
+  assert.deepEqual([session.shown, session.phase, session.stale, session.resultText(), session.counts()], [null, "idle", false, "", { corrected: 0, open: 0 }]);
+  assert.deepEqual(seen, [["result", null]]);
+  assert.equal(session.receive(answer(late, [])), false);
+});
+
 test("nothing to correct in an empty text", () => {
   const session = createSession();
   session.setText("  \n");

@@ -11,13 +11,13 @@ after(() => page?.close());
 
 test("opens empty, with a guide and the caret in the editor", async () => {
   assert.equal(await page.js("document.getElementById('editor').value"), "");
-  assert.match(await page.js("document.getElementById('editor').placeholder"), /sans penser aux fautes/);
+  assert.match(await page.js("document.getElementById('editor').placeholder"), /Prends ton temps/);
   assert.equal(await page.focused(), "editor");
-  assert.ok(await page.js("document.getElementById('copy').disabled"));
+  assert.deepEqual(await page.js("['copy', 'listen', 'correct'].map((id) => document.getElementById(id).disabled)"), [true, true, true]);
 });
 
 test("says from the start that the text stays on the computer, and still shows « Corriger »", async () => {
-  assert.equal(await page.text("#privacy"), "Votre texte reste sur votre ordinateur.");
+  assert.equal(await page.text("#privacy"), "Ton texte reste sur ton ordinateur.");
   const visible = (id) => page.js(`(({ top, bottom, height }) => height > 0 && top >= 0 && bottom <= innerHeight)(document.getElementById("${id}").getBoundingClientRect())`);
   assert.ok(await visible("privacy"));
   assert.ok(await visible("correct"));
@@ -25,7 +25,7 @@ test("says from the start that the text stays on the computer, and still shows �
 
 test("asking for a correction of nothing explains what to do", async () => {
   await page.press("Control+Enter");
-  assert.match(await page.text("#status"), /Écrivez ou collez/);
+  assert.match(await page.text("#status"), /Écris ou colle/);
 });
 
 test("Ctrl+Enter corrects, the improved sentence arrives alone and the focus does not move", async () => {
@@ -43,6 +43,7 @@ test("copy gives the corrected text", async () => {
   await page.until("window.copied");
   assert.equal(await page.js("window.copied"), "👋 Je suis content. Il fait beau.");
   assert.match(await page.text("#status"), /copié/);
+  assert.equal(await page.text("#copy"), "Copié !");
 });
 
 test("writing afterwards keeps the correction on screen and warns when copying", async () => {
@@ -50,7 +51,7 @@ test("writing afterwards keeps the correction on screen and warns when copying",
   assert.match(await page.text("#status"), /a changé/);
   assert.match(await page.text("#result"), /Il fait beau/);
   await page.js("document.getElementById('copy').click()");
-  await page.until("document.getElementById('status').innerText.includes('sans vos derniers changements')");
+  await page.until("document.getElementById('status').innerText.includes('sans tes derniers changements')");
 });
 
 test("Ctrl+Z still undoes what was written", async () => {
@@ -64,6 +65,25 @@ test("a file dropped on the window does not replace the page", async () => {
     return ["editor", "result"].map((id) => !document.getElementById(id).dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data })));
   })()`);
   assert.deepEqual(stopped, [true, true]);
+});
+
+test("« Nouveau texte » empties the page, and the text can still come back", async () => {
+  const before = await page.js("document.getElementById('editor').value");
+  await page.js("document.getElementById('example').click()");
+  assert.deepEqual([await page.js("document.getElementById('editor').value"), await page.text("#result"), await page.focused()], ["", "Ton texte corrigé apparaîtra ici.", "editor"]);
+  assert.deepEqual([await page.text("#example"), await page.text("#count"), await page.js("document.getElementById('copy').disabled")], ["Essayer un exemple", "0 mot", true]);
+  assert.equal(await page.text("#status button"), "Reprendre mon texte");
+  await page.js("document.querySelector('#status button').click()");
+  assert.deepEqual([await page.js("document.getElementById('editor').value"), await page.text("#status")], [before, ""]);
+});
+
+test("the example is written and corrected with one click, and leaves nothing to come back to", async () => {
+  await page.js("document.getElementById('editor').value = ''; document.getElementById('editor').dispatchEvent(new Event('input', { bubbles: true }))");
+  await page.js("document.getElementById('example').click()");
+  assert.match(await page.js("document.getElementById('editor').value"), /^Cette nuit, mon chat/);
+  await page.until("document.getElementById('result').innerText.startsWith('Cette nuit')");
+  await page.js("document.getElementById('example').click()");
+  assert.equal(await page.js("document.querySelector('#status button')"), null);
 });
 
 test("nothing scrolls sideways in a narrow window", async () => {

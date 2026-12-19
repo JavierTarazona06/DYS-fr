@@ -1,67 +1,102 @@
-/* Themes, fonts and the settings panel. tests/v2/ui/comfort.test.js measures the contrast of every theme:
-   WCAG 2.2 AA in all of them, AAA for the text of "contraste". */
-[data-theme="creme"] {
-  --paper: #fbf5e6; --field: #fffdf6; --ink: #2a2318; --soft: #5f5340; --line: #8a7a5c;
-  --accent: #1f4e79; --on-accent: #ffffff; --focus: #1f4e79; --change: #1b6e4b; --doubt: #96450c; color-scheme: light;
+/* Reading preferences and word choices */
+dialog {
+  color: var(--ink); background: var(--paper); max-width: 100%; padding: 0;
+  overscroll-behavior: contain; overflow: auto; overflow-wrap: anywhere;
 }
-[data-theme="clair"] {
-  --paper: #f3f5f8; --field: #ffffff; --ink: #20242a; --soft: #505862; --line: #78808a;
-  --accent: #1f4e79; --on-accent: #ffffff; --focus: #1f4e79; --change: #1b6e4b; --doubt: #96450c; color-scheme: light;
-}
-[data-theme="sombre"] {
-  --paper: #1b1e23; --field: #24282f; --ink: #e9e4d8; --soft: #bab4a6; --line: #868e9b;
-  --accent: #a3c9ef; --on-accent: #14202c; --focus: #ffd479; --change: #74d1a3; --doubt: #f3a964; color-scheme: dark;
-}
-[data-theme="contraste"] {
-  --paper: #000000; --field: #000000; --ink: #ffffff; --soft: #e8e8e8; --line: #ffffff;
-  --accent: #ffe14d; --on-accent: #000000; --focus: #6fe3ff; --change: #5cf2a5; --doubt: #ffb457; color-scheme: dark;
-}
-
-/* The three reading fonts travel with DYS-fr (ui/fonts/README.md). Never `local()`: a copy installed in
-   Windows may be another version. Without `swap`, the text does not jump from Verdana to its own font. */
-@font-face { font-family: "DYS Lexend"; font-weight: 400; src: url("../fonts/lexend/Lexend-Regular.woff2") format("woff2"); }
-@font-face { font-family: "DYS Lexend"; font-weight: 700; src: url("../fonts/lexend/Lexend-Bold.woff2") format("woff2"); }
-@font-face { font-family: "DYS Atkinson"; font-weight: 400; src: url("../fonts/atkinson/AtkinsonHyperlegible-Regular.woff2") format("woff2"); }
-@font-face { font-family: "DYS Atkinson"; font-weight: 700; src: url("../fonts/atkinson/AtkinsonHyperlegible-Bold.woff2") format("woff2"); }
-@font-face { font-family: "DYS OpenDyslexic"; font-weight: 400; src: url("../fonts/opendyslexic/OpenDyslexic-Regular.woff2") format("woff2"); }
-@font-face { font-family: "DYS OpenDyslexic"; font-weight: 700; src: url("../fonts/opendyslexic/OpenDyslexic-Bold.woff2") format("woff2"); }
-[data-font] { --font: Verdana, "Segoe UI", sans-serif; }
-[data-font="lexend"] { --font: "DYS Lexend", Verdana, "Segoe UI", sans-serif; }
-[data-font="atkinson"] { --font: "DYS Atkinson", Verdana, "Segoe UI", sans-serif; }
-[data-font="opendyslexic"] { --font: "DYS OpenDyslexic", Verdana, "Segoe UI", sans-serif; }
-
-/* Buttons and hints grow with the text, only less: 16 px at size 20, 24 px at size 40. */
-html { font-size: clamp(100%, calc(8px + var(--size) * .4), 150%); }
-/* With a long text, moving a slider lays out only the doubts in view: half the time per frame. */
-.tray li { content-visibility: auto; contain-intrinsic-size: auto 9rem; }
-
+html:has(dialog[open]) { overflow: hidden }
+dialog::backdrop { background: rgb(26 8 68 / .34) }
+.dialog-top { background: var(--paper); padding-block: 1rem; position: sticky; top: 0; z-index: 1; gap: .6rem }
 #comfort {
-  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(25rem, 100vw); height: 100dvh; max-height: none; overflow-y: auto;
-  padding: 0 1.3rem 1.5rem; border: 0; border-left: 2px solid var(--line); background: var(--paper); color: var(--ink);
-  box-shadow: 0 0 28px rgb(0 0 0 / .22); scroll-padding: 5rem 0 3.5rem;
+  position: fixed; inset: 0 0 0 auto; width: min(100%, 30rem); margin: 0;
+  height: 100dvh; max-height: 100dvh; border: 0; border-left: 3px solid var(--accent);
+  padding: 0 1.4rem 1.8rem; scroll-padding-block: 6rem 2rem;
 }
-#comfort .top { position: sticky; top: 0; z-index: 1; padding: .9rem 0 .5rem; background: var(--paper); }
-#comfort h2 { margin: 0; font-size: 1.25rem; }
-#comfort fieldset, #comfort section { min-width: 0; margin: 1.1rem 0 0; padding: 0; border: 0; }
-#comfort legend, #comfort h3 { margin: 0 0 .5rem; padding: 0; font-size: 1.05rem; font-weight: 700; }
-#comfort input { accent-color: var(--accent); }
-#comfort input:is([type="radio"], [type="checkbox"]) { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
-.pick { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.pick label {
-  display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: .4rem .8rem; cursor: pointer;
-  border: 2px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink); font-family: var(--font);
+#comfort .dialog-top { border-bottom: 2px solid var(--tint) }
+#comfort .dialog-top h2 { font-size: 1.45rem }
+#comfort #close { padding-inline: .85rem }
+fieldset, #dictionary { padding: 0; border: 0; margin: 1.2rem 0 0; min-width: 0 }
+legend, #dictionary h3 { font-weight: 700; font-size: 1.13rem; margin-bottom: .65rem; padding: 0 }
+.choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap: .65rem }
+.wide { grid-template-columns: 1fr }
+.choices label, .motion {
+  display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border: 2px solid var(--line); border-radius: 1rem;
+  background: var(--field); min-height: 54px; min-width: 0; line-height: 1.45;
 }
-.pick label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 700; }
-.pick.wide, #fonts .pick { grid-template-columns: 1fr; }       /* « OpenDyslexic » in its own letters does not fit in half */
-.pick.wide label { align-items: flex-start; }
-.pick small { display: block; font-size: 1rem; font-weight: 400; color: var(--soft); }
-#ai-get button, #ai-wait button { min-height: 48px; }
-#ai-wait { display: flex; align-items: center; gap: .8rem; }
-#ai-wait[hidden], #ai-on[hidden] { display: none; }
-#ai-wait progress { flex: 1; height: 1rem; accent-color: var(--accent); }
-#ai-note:empty { display: none; }
-.slide { display: grid; grid-template-columns: 1fr auto; margin-top: .5rem; }
-.slide input { grid-column: 1 / -1; width: 100%; height: 40px; margin: 0; cursor: pointer; }
-.slide output { color: var(--soft); }
-#words-list { margin: 0; padding: 0; list-style: none; }
-#words-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#themes .planet { width: 1.9rem; height: 1.9rem }
+#themes label { gap: .42rem }
+#fonts label { font: 1rem/1.5 var(--font); padding-inline: .55rem; gap: .42rem }
+#fonts label[data-font=opendyslexic] { font-size: .83rem }
+.choices small { display: block; color: var(--soft); font-size: .97rem; font-weight: 400; margin-block: .2rem }
+.choices label:has(:checked), .motion:has(:checked) {
+  background: var(--tint); font-weight: 700; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent)
+}
+.choices label:has(:focus-visible), .motion:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px }
+.choices input:focus-visible, .motion input:focus-visible { outline-offset: 1px }
+input { accent-color: var(--accent) }
+input:is([type=checkbox],[type=radio]) { flex: 0 0 auto; width: 1.26rem; height: 1.26rem; cursor: pointer; margin: 0 }
+#sample { padding: .6rem .9rem; border: none; background: var(--tint); border-radius: 1rem; margin-bottom: .85rem }
+.range { display: grid; align-items: start; grid-template-columns: minmax(0,1fr) auto; gap: 0 .45rem; margin-top: .4rem }
+output { color: var(--accent); font-weight: 700 }
+input[type=range] { width: 100%; height: 44px; margin: 0; grid-column: 1/-1; background: transparent }
+@media (forced-colors:none) {
+  input[type=range] { appearance: none }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 6px; background: linear-gradient(to right, var(--accent) var(--progress), var(--line) var(--progress))
+  }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--paper); box-shadow: 0 0 0 2px var(--accent)
+  }
+}
+.motion { margin-top: 1rem }
+.hint { margin: .65rem 0 }
+#words-list { padding: 0; list-style: none }
+#words-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem; padding-block: .4rem; border-bottom: 1px solid var(--line) }
+#comfort-status { margin-top: .7rem }
+#reset { width: 100%; margin-top: 1.15rem }
+@media(max-width:470px) {
+  #comfort { padding-inline: 1rem }
+  #comfort .dialog-top { gap: .35rem }
+  #comfort .dialog-top h2 { font-size: 1.15rem }
+  #comfort .dialog-top .icon { display: none }
+  #comfort #close { padding: .45rem .6rem }
+  #card { padding-inline: 1rem }
+}
+@media (max-height:430px) {
+  .dialog-top { position: static }
+  #card, #comfort { scroll-padding: 1rem }
+}
+[data-font=opendyslexic] .choices { grid-template-columns: 1fr }
+@media(forced-colors:none) {
+  input[type=radio] { appearance:none; border: 2px solid var(--soft); border-radius: 50%; display:grid; place-content:center }
+  input[type=radio]:checked { border-color: var(--accent) }
+  input[type=radio]:checked::before { content:''; width:.69rem; height:.69rem; background:var(--accent); border-radius:50% }
+}
+.motion small { display:block; font-size:.94rem; font-weight:400; margin-top:.24rem }
+/* Optional second pass. Its controls stay outside the writing area. */
+#ai {
+  background: var(--tint); border: 2px solid transparent; border-radius: 1.3rem;
+  margin-top: 1.25rem; padding: 1rem; scroll-margin-block: .7rem;
+}
+#ai-title { margin-bottom: .6rem; font-size: 1.13rem; gap: .55rem; flex-wrap: nowrap }
+#ai-title .icon { color: var(--accent) }
+#ai-get, #ai-on, #ai-wait { margin-top: .9rem }
+#ai-get .hint { margin-bottom: 0 }
+#ai-download { width: 100%; padding-inline: .62rem; color: var(--accent); border-color: var(--accent); box-shadow: 0 3px var(--accent) }
+.transfer { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem }
+#ai-progress { flex: 1 1 7rem; width: 100%; height: 1rem; background: var(--field); border-radius: 1rem; accent-color: var(--accent) }
+@media (forced-colors:none) {
+  #ai-progress { appearance: none; border: 2px solid var(--ink); overflow: hidden }
+  #ai-progress::-webkit-progress-bar { background: var(--field) }
+  #ai-progress::-webkit-progress-value { background: var(--accent) }
+}
+#ai-percent, #ai-note:not(:empty) { font-weight: 700; margin-top: .75rem }
+#ai-on label { background: var(--paper); align-items: flex-start; padding: .8rem }
+#ai-enabled { margin-top: .12em }
+[data-theme=contraste] #ai { border-color: var(--line) }
+[data-theme=contraste] #ai-download { box-shadow: none }
+@media (max-width: 430px) {
+  #ai { padding: .75rem }
+  #ai-download .icon { display:none }
+}
+@media (forced-colors:active) { #ai { border-color: CanvasText } }

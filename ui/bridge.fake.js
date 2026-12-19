@@ -47,7 +47,7 @@ function findEdits(text, table, source, [from, to] = [0, text.length]) {
 export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advanced = true, fail = false } = {}) {
   const listeners = new Set();
   const cancelled = new Set();
-  let settings = { ...DEFAULT_SETTINGS };
+  let settings = { ...DEFAULT_SETTINGS, ...globalThis.savedSettings };       // index.html?settings={…}
   let words = [];
   let download = null;
   const models = [{ id: "fake-1b", label: "Modèle de démonstration", size_bytes: 1_000_000, state: "absent", ram_ok: true }];
@@ -64,7 +64,7 @@ export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advance
     await wait(delayMs);
     if (cancelled.has(request_id)) return;
     if (fail) {
-      emit({ type: "error", code: "engine_unavailable", message: "Le correcteur ne répond pas. Votre texte n’a pas été modifié.", request_id, revision });
+      emit({ type: "error", code: "engine_unavailable", message: "Le correcteur ne répond pas. Ton texte n’a pas changé.", request_id, revision });
       result("base", "failed", { applied: [], doubtful: [] });
       return;
     }
@@ -101,17 +101,19 @@ export function createFakeBridge({ delayMs = 120, advancedDelayMs = 900, advance
     models_download: async (model_id) => {
       const model = models.find((m) => m.id === model_id);
       if (!model || download) return { accepted: false };
-      const job = (download = { cancelled: false });
+      const job = (download = { cancelled: false, received: 0 });
       model.state = "downloading";
       void (async () => {
         const total = model.size_bytes;
         for (let i = 1; i <= 10 && !job.cancelled; i++) {
           await wait(delayMs);
-          if (!job.cancelled) emit({ type: "download_progress", model_id, received: (total * i) / 10, total, state: "downloading" });
+          if (job.cancelled) break;
+          job.received = (total * i) / 10;
+          emit({ type: "download_progress", model_id, received: job.received, total, state: "downloading" });
         }
         model.state = job.cancelled ? "absent" : "ready";
         download = null;
-        emit({ type: "download_progress", model_id, received: job.cancelled ? 0 : total, total, state: job.cancelled ? "cancelled" : "done" });
+        emit({ type: "download_progress", model_id, received: job.cancelled ? job.received : total, total, state: job.cancelled ? "cancelled" : "done" });
       })();
       return { accepted: true };
     },
