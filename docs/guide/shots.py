@@ -76,7 +76,7 @@ def tour():
         js("[...document.querySelectorAll('.mark')].find((m) => !m.classList.contains('doubt')).click()")
         time.sleep(0.3)
         shot("carte", "#card")
-        js("document.getElementById('card').hidePopover(); document.getElementById('settings').click()")
+        js("document.getElementById('dismiss').click(); document.getElementById('settings').click()")
         time.sleep(0.4)
         shot("reglages")
     except Exception as error:

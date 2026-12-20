@@ -44,7 +44,7 @@ python -m http.server -d ui 8000             # the page alone, in a browser, wit
 | Everything in Python | `python -m pytest tests/v2 -q` |
 | Without its own Java, real windows or packaging | `python -m pytest tests/v2 -q -m "not slow"` |
 | JavaScript | `node --test` |
-| The page in a real Edge, with the keyboard | `node tests/v2/ui/keyboard.browser.mjs`, and also `ai`, `changes`, `comfort` and `editor` |
+| The page in a real Edge, with the keyboard | `node tests/v2/ui/keyboard.browser.mjs`, and also `ai`, `changes`, `comfort`, `editor` and `minou` |
 | The real window | `python tests/v2/app/window_tour.py` |
 | What has to pass before joining anything | `python tools/gate_fast.py` |
 

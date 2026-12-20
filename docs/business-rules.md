@@ -78,12 +78,12 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 | E2 | Size of the text | **Holds** | 14 to 40 px |
 | E3 | Space between lines | **Holds** | 1.2 to 3; also between letters and between words |
 | E4 | High contrast | **Holds** | One of four themes. The four meet WCAG AA, this one AAA for the text; the high contrast of Windows is respected |
-| E5 | Focus mode, without distractions | **Replaced** | There is one screen and nothing else on it |
-| E6 | Additions underlined, deletions struck through | **Holds** | Solid line for what changed, dotted line and «?» for doubts. «Montrer aussi mes mots d'origine» adds the original words, struck through |
-| E7 | The window says that no data leaves the computer | **Holds** | «Votre texte reste sur votre ordinateur.», always at the top |
+| E5 | Focus mode, without distractions | **Replaced** | There is one screen. «Calme» stops everything that moves on it, and so does the setting of Windows |
+| E6 | Additions underlined, deletions struck through | **Holds otherwise** | Solid line for what changed, dashed line and «?» for doubts. The original word is in the card of each change, with a button to keep it. A word that goes away stays in its place, struck through |
+| E7 | The window says that no data leaves the computer | **Holds** | «Ton texte reste sur ton ordinateur.», always at the top |
 | E8 | One screen: text, one button, result | **Holds** | `ui/index.html` |
 | E9 | Progress bar and speed profiles | **Replaced** | A page takes a second; a line of text says what is going on |
-| E10 | All the texts for the person in French, in one place | **Holds otherwise** | All in French. Each one is in the module that shows it, and the reasons in `core/reasons.py` |
+| E10 | All the texts for the person in French, in one place | **Holds otherwise** | All in French, speaking to «tu». Each one is in the module that shows it, and the reasons in `core/reasons.py` |
 
 ## F. Offline and private
 
@@ -144,9 +144,10 @@ Measured from source on a Ryzen 7 with 15.4 GB of RAM (`bench/results/e1/`). A m
 | K6 | Everything can be done with the keyboard | `tests/v2/ui/keyboard.browser.mjs`. With a screen reader it is **not tried yet** (TODO, V-3) |
 | K7 | The corrected text can be listened to | Only with French voices of Windows, which work offline (`ui/speech.js`) |
 | K8 | A cut in the power does not lose the settings | They are written apart and swapped at the end (`app/settings.py`) |
+| K9 | Minou, the cat of the page, stays as the person dressed it | Three settings more (`pet_glasses`, `pet_hat`, `pet_coat`), in `settings.json` and in the first paint of the window. «Remettre les réglages de départ» does not touch them |
 
 ## Summary
 
-Of the 71 rules, **40 hold** (7 of them in another way than they were written), 14 have been replaced, 8 only make sense with a model, 4 hold in part, 1 is missing (C2), 2 are measured and not met (H4 and H6), and 2 are not software.
+Of the 71 rules, **40 hold** (8 of them in another way than they were written), 14 have been replaced, 8 only make sense with a model, 4 hold in part, 1 is missing (C2), 2 are measured and not met (H4 and H6), and 2 are not software.
 
 The two gaps a client would notice are the model that was promised (D3) and the sentences that are not cut (C2, C10 and H6).

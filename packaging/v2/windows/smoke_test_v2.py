@@ -243,6 +243,7 @@ def free_port() -> int:
 
 STATUS = "document.getElementById('status').textContent"
 RESULT = "document.getElementById('result').textContent"
+REVIEW = "document.getElementById('review').textContent"
 
 
 def correct(page: Page, text: str) -> None:
@@ -316,14 +317,14 @@ def with_ai(exe: Path, env: dict[str, str], model: Path) -> dict[str, object]:
         assert page.js(box + ".checked") is False, "the AI was on without asking"
         off, began = memory(tree(app.pid)), time.perf_counter()
         page.js(box + ".click()")
-        wait_for(lambda: "llama-server.exe" in tree(app.pid).values() and page.js(note) == "", 60, "the AI did not start")
+        wait_for(lambda: "llama-server.exe" in tree(app.pid).values() and page.js(note).startswith("L’IA est prête"), 60, "the AI did not start")
         report["ai_ready_s"] = round(time.perf_counter() - began, 2)
-        page.js("document.getElementById('settings').click()")
+        page.js("document.getElementById('close').click()")
         began = time.perf_counter()
         correct(page, f"On ira a pié. Ma voisine et tré gentil avec nous. Mon code est {secret}.")
         wait_for(lambda: "très" in page.js(RESULT), 30, "no first correction")
         report["ai_first_result_s"] = round(time.perf_counter() - began, 2)
-        wait_for(lambda: page.js(STATUS).startswith("L’IA a fini"), 60, "the AI did not finish")
+        wait_for(lambda: page.js(REVIEW).startswith("L’IA a fini"), 60, "the AI did not finish")
         report["ai_done_s"] = round(time.perf_counter() - began, 2)
         said = page.js(RESULT)
         assert "à pied" in said and "gentille" in said and secret in said, f"the AI improved nothing: {said}"
