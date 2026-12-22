@@ -41,13 +41,20 @@ test("short of memory it is said, but not while the AI is already working", () =
 test("the bridge says when the AI starts and ends reading, even if it is cancelled", async () => {
   const bridge = createFakeBridge({ delayMs: 1, advancedDelayMs: 5 });
   const seen = [];
-  bridge.onEvent((event) => seen.push(event.type === "status" ? event.advanced : event.result.stage));
+  let wake = () => {};
+  bridge.onEvent((event) => {
+    seen.push(event.type === "status" ? event.advanced : event.result.stage);
+    wake();
+  });
+  const reach = async (done) => {                          // not a fixed time: a busy computer takes longer
+    while (!done()) await new Promise((resolve) => { wake = resolve; });
+  };
   await bridge.correct({ request_id: "a", revision: 1, text: "Il fait bau. Je sui là.", level: "equilibre" });
-  await new Promise((resolve) => setTimeout(resolve, 60));
-  assert.deepEqual(seen, ["ready", "base", "working", "advanced", "advanced", "ready"]);
+  await reach(() => seen.length > 1 && seen.at(-1) === "ready");
+  assert.deepEqual(seen.splice(0), ["ready", "base", "working", "advanced", "advanced", "ready"]);
   await bridge.correct({ request_id: "b", revision: 2, text: "Il fait bau.", level: "equilibre" });
-  await new Promise((resolve) => setTimeout(resolve, 3));
+  await reach(() => seen.at(-1) === "working");
   await bridge.cancel("b");
-  await new Promise((resolve) => setTimeout(resolve, 40));
-  assert.equal(seen.at(-1), "ready");
+  await reach(() => seen.at(-1) === "ready");
+  assert.deepEqual(seen, ["base", "working", "ready"]);
 });
