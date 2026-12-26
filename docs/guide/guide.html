@@ -4,78 +4,120 @@
 <meta charset="utf-8">
 <title>DYS-fr : le guide</title>
 <style>
-  @page { size: A4; margin: 16mm 17mm 15mm; }
+  /* The letters and the colours of the window (ui/styles/themes.css). */
+  @font-face { font-family: Lexend; font-weight: 400; src: url("../../ui/fonts/lexend/Lexend-Regular.woff2") format("woff2"); }
+  @font-face { font-family: Lexend; font-weight: 700; src: url("../../ui/fonts/lexend/Lexend-Bold.woff2") format("woff2"); }
+  @page { size: A4; margin: 14mm 17mm 13mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #20242a; font: 12pt/1.6 Verdana, "Segoe UI", sans-serif; letter-spacing: .02em; word-spacing: .08em; text-align: left; hyphens: none; }
-  h1 { margin: 0; font-size: 27pt; line-height: 1.2; color: #1f4e79; }
-  .lead { margin: 2mm 0 5mm; font-size: 14pt; }
-  section { margin: 0 0 6mm; }
-  section.page { break-before: page; }
-  h2 { display: flex; align-items: center; gap: 4mm; margin: 0 0 3mm; font-size: 18pt; line-height: 1.25; break-after: avoid; }
-  h2 b { flex: none; width: 11mm; height: 11mm; border-radius: 50%; background: #1f4e79; color: #fff; font-size: 16pt; line-height: 11mm; text-align: center; letter-spacing: 0; }
-  h3 { margin: 5mm 0 1mm; font-size: 13pt; break-after: avoid; }
+  body { margin: 0; color: #2e145c; font: 12.5pt/1.6 Lexend, Verdana, sans-serif; letter-spacing: .02em; word-spacing: .1em; text-align: left; hyphens: none; print-color-adjust: exact; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 0 7mm; padding: 6mm 7mm 0 8mm; border-radius: 6mm; background: #ffd54c; }
+  header img { width: 46mm; }
+  h1 { margin: 0; font-size: 27pt; line-height: 1.2; letter-spacing: 0; }
+  .lead { margin: 2mm 0 6mm; font-size: 13.5pt; }
+  section { margin: 0 0 7mm; }
+  .page { break-before: page; }
+  h2 { display: flex; align-items: center; gap: 4mm; margin: 0 0 3mm; font-size: 18pt; line-height: 1.25; letter-spacing: 0; break-after: avoid; }
+  h2 b { flex: none; width: 11mm; height: 11mm; border-radius: 50%; background: #5314b5; color: #fff; font-size: 16pt; line-height: 11mm; text-align: center; }
   p, ol, ul { margin: 0 0 3mm; }
   ol, ul { padding-left: 8mm; }
   li { margin-bottom: 1.5mm; }
+  li::marker { color: #5314b5; font-weight: 700; }
   figure { margin: 3mm 0 4mm; break-inside: avoid; }
-  img { display: block; width: 100%; border: 1px solid #8a7a5c; border-radius: 2mm; }
-  img.wide { width: 81%; }
-  img.half { width: 70%; }
-  img.narrow { width: 50%; }
-  .key { padding: 0 1.5mm; border: 1px solid #78808a; border-radius: 1mm; white-space: nowrap; }
-  .solid { text-decoration: underline 2.5px #1b6e4b; text-underline-offset: 1.2mm; }
-  .dashed { text-decoration: underline dashed 2.5px #96450c; text-underline-offset: 1.2mm; }
-  .note { padding: 3mm 5mm; border-left: 1.5mm solid #96450c; background: #fbf5e6; break-inside: avoid; }
-  strong { color: #1f4e79; }
+  img { display: block; width: 100%; }
+  .window { border: .4mm solid #887298; border-radius: 3mm; }
+  .beside { display: flex; align-items: flex-start; gap: 8mm; break-inside: avoid; }
+  .beside > div { flex: 1; }
+  .beside > .side { flex: none; width: 74mm; }
+  .beside > figure { flex: none; margin: 0; }
+  strong { color: #5314b5; }
+  .key { padding: 0 1.5mm; border: .3mm solid #887298; border-radius: 1mm; white-space: nowrap; }
+  .whole { white-space: nowrap; }
+  .mark { padding: .3mm 1mm; border-radius: 1mm; text-decoration: underline .6mm; text-underline-offset: 1.1mm; }
+  .corrected { color: #054b95; background: #dcf2ff; }
+  .doubt { color: #793800; background: #ffebbf; text-decoration-style: dashed; }
+  .note { padding: 3mm 5mm; border-left: 1.5mm solid #793800; border-radius: 0 3mm 3mm 0; background: #fff4d9; break-inside: avoid; }
 </style>
 </head>
 <body>
-<h1>DYS-fr&nbsp;: le guide</h1>
-<p class="lead">DYS-fr corrige les fautes de votre texte.<br>Il garde vos mots et vos idées.<br>Votre texte reste sur votre ordinateur&nbsp;: rien ne part sur Internet.</p>
+<header>
+  <div>
+    <h1>DYS-fr&nbsp;: le guide</h1>
+    <p class="lead">DYS-fr corrige les fautes de ton texte.<br>Il garde tes mots et tes idées.<br>Ton texte reste sur ton ordinateur.</p>
+  </div>
+  <img src="img/minou.svg" alt="">
+</header>
 
 <section>
   <h2><b>1</b>Installer</h2>
   <ol>
-    <li>Ouvrez le fichier <strong>DYS-fr-2.0.0-Setup.exe</strong>.</li>
-    <li>Cliquez sur <strong>Installer seulement pour moi</strong>.</li>
-    <li>Cliquez sur <strong>Suivant</strong> jusqu’au bouton <strong>Installer</strong>. Cliquez dessus.</li>
-    <li>Cliquez sur <strong>Terminer</strong>. DYS-fr s’ouvre.</li>
+    <li>Ouvre le fichier <strong>DYS-fr-2.0.0-Setup.exe</strong>.</li>
+    <li>Clique sur <strong>Installer seulement pour moi</strong>.</li>
+    <li>Clique sur <strong>Suivant</strong> jusqu’au bouton <strong>Installer</strong>. Clique dessus.</li>
+    <li>Clique sur <strong>Terminer</strong>. DYS-fr s’ouvre.</li>
   </ol>
-  <p>DYS-fr demande de supprimer une ancienne version&nbsp;? Cliquez sur <strong>Oui</strong>.</p>
-  <p>Les autres jours, ouvrez DYS-fr depuis le menu Démarrer de Windows.</p>
-  <p class="note"><b>Windows affiche «&nbsp;Windows a protégé votre ordinateur&nbsp;»&nbsp;?</b><br>Cliquez sur «&nbsp;Informations complémentaires&nbsp;», puis sur «&nbsp;Exécuter quand même&nbsp;».</p>
+  <p>On te propose de supprimer une ancienne version&nbsp;? Clique sur <strong>Oui</strong>.</p>
+  <p>Les autres jours, ouvre DYS-fr depuis le menu Démarrer de Windows.</p>
+  <p class="note"><b>Windows affiche «&nbsp;Windows a protégé votre ordinateur&nbsp;»&nbsp;?</b><br>Clique sur «&nbsp;Informations complémentaires&nbsp;», puis sur «&nbsp;Exécuter quand même&nbsp;».</p>
 </section>
 
 <section>
   <h2><b>2</b>Écrire</h2>
-  <p>Écrivez votre texte à gauche, sans penser aux fautes.<br>Vous pouvez aussi coller un texte&nbsp;: <span class="key">Ctrl</span> + <span class="key">V</span>.</p>
-  <figure><img class="wide" src="img/ecrire.png" alt="La fenêtre de DYS-fr. À gauche, un texte avec des fautes. Dessous, le bouton Corriger."></figure>
+  <div class="beside">
+    <div>
+      <p>Écris ton texte à gauche, sans penser aux fautes.</p>
+      <p>Tu peux aussi coller un texte&nbsp;: <span class="whole"><span class="key">Ctrl</span> + <span class="key">V</span>.</span></p>
+      <p>Tu veux d’abord essayer&nbsp;? Quand la page est vide, clique sur <strong>Essayer un exemple</strong>.</p>
+      <p>Pour recommencer, clique sur <strong>Nouveau texte</strong>.</p>
+    </div>
+    <figure><img class="window" style="width: 76mm" src="img/ecrire.png" alt="La partie gauche de DYS-fr&nbsp;: un texte avec des fautes et, dessous, le bouton Corriger."></figure>
+  </div>
 </section>
 
 <section class="page">
   <h2><b>3</b>Corriger</h2>
-  <p>Cliquez sur <strong>Corriger</strong>. Le texte corrigé arrive à droite.</p>
-  <figure><img class="wide" src="img/corriger.png" alt="Le texte corrigé, à droite. Les mots corrigés sont soulignés d’un trait plein. Les mots à vérifier sont soulignés en pointillés, avec un point d’interrogation."></figure>
+  <p>Clique sur <strong>Corriger</strong>. Le texte corrigé arrive à droite.</p>
+  <figure><img class="window" style="width: 134mm" src="img/corriger.png" alt="La fenêtre de DYS-fr, avec le chat Minou. À gauche, le texte avec des fautes. À droite, le texte corrigé. Les mots corrigés ont un trait plein. Le prénom Naëlle a des pointillés et un point d’interrogation."></figure>
   <ul>
-    <li><span class="solid">Trait plein</span>&nbsp;: DYS-fr a corrigé ce mot.</li>
-    <li><span class="dashed">Pointillés</span> <b style="color:#96450c">?</b>&nbsp;: DYS-fr n’est pas sûr. C’est vous qui choisissez.</li>
+    <li><span class="mark corrected">Trait plein</span>&nbsp;: DYS-fr a corrigé ce mot.</li>
+    <li><span class="mark doubt">Pointillés</span> avec un <b>?</b>&nbsp;: DYS-fr n’est pas sûr. C’est toi qui choisis.</li>
   </ul>
-  <p>Cliquez sur un mot souligné. Vous pouvez prendre un autre mot, ou garder le vôtre.</p>
-  <figure><img class="narrow" src="img/carte.png" alt="La carte d’un mot&nbsp;: le mot d’origine, le mot corrigé, une explication, et les boutons pour choisir."></figure>
-  <p>Un prénom est souligné&nbsp;? Cliquez dessus, puis sur «&nbsp;Ne plus jamais corriger&nbsp;». DYS-fr s’en souviendra.</p>
+</section>
+
+<section>
+  <h2><b>4</b>Choisir</h2>
+  <div class="beside">
+    <div>
+      <p>Clique sur un mot souligné. Sa fiche s’ouvre.</p>
+      <p>Tu peux prendre un autre mot, ou garder le tien.</p>
+      <p>C’est un prénom&nbsp;? Clique sur <strong>Ne plus jamais corriger</strong>. DYS-fr s’en souviendra.</p>
+    </div>
+    <figure><img style="width: 86mm; border-radius: 5mm" src="img/fiche.png" alt="La fiche du mot Naëlle&nbsp;: une explication, trois autres prénoms, le bouton Garder «&nbsp;Naëlle&nbsp;», et Ne plus jamais corriger «&nbsp;Naëlle&nbsp;»."></figure>
+  </div>
 </section>
 
 <section class="page">
-  <h2><b>4</b>Écouter et copier</h2>
-  <p>Cliquez sur <strong>Écouter</strong> pour entendre le texte corrigé.</p>
-  <p>Cliquez sur <strong>Copier</strong>. Allez dans votre mail ou votre document, puis collez&nbsp;: <span class="key">Ctrl</span> + <span class="key">V</span>.</p>
-  <p class="note"><b>Copiez votre texte avant de fermer DYS-fr.</b><br>DYS-fr ne garde aucun texte.</p>
+  <h2><b>5</b>Écouter et copier</h2>
+  <p>Clique sur <strong>Écouter</strong>. DYS-fr lit le texte corrigé à voix haute.<br>DYS-fr ne trouve pas toutes les fautes. Écouter t’aide à repérer celles qui restent.</p>
+  <p>Clique sur <strong>Copier</strong>. Va dans ton mail ou ton document, puis colle&nbsp;: <span class="whole"><span class="key">Ctrl</span> + <span class="key">V</span>.</span></p>
+  <p class="note"><b>Copie ton texte avant de fermer DYS-fr.</b><br>DYS-fr ne garde aucun texte.</p>
 </section>
 
 <section>
   <h2>Lire plus facilement</h2>
-  <p>Cliquez sur <strong>Réglages</strong>, en haut à droite. Vous pouvez changer les couleurs, la police, la taille du texte et les espaces. DYS-fr garde vos réglages.</p>
-  <figure><img class="half" src="img/reglages.png" alt="Les réglages&nbsp;: quatre thèmes de couleurs, quatre polices, la taille du texte et les espaces."></figure>
+  <div class="beside">
+    <div>
+      <p>Clique sur <strong>Réglages</strong>, en haut à droite. Tu peux changer&nbsp;:</p>
+      <ul>
+        <li>les couleurs&nbsp;;</li>
+        <li>la police&nbsp;;</li>
+        <li>la taille du texte&nbsp;;</li>
+        <li>les espaces.</li>
+      </ul>
+      <p>DYS-fr garde tes réglages.</p>
+      <p>Plus bas, tu trouves <strong>Mon dictionnaire</strong>&nbsp;: les mots que DYS-fr ne corrige plus. Tu peux les retirer.</p>
+    </div>
+    <figure><img class="window" style="width: 72mm" src="img/reglages.png" alt="Les réglages&nbsp;: quatre thèmes de couleurs, quatre polices, la taille du texte et les espaces."></figure>
+  </div>
 </section>
 
 <section>
@@ -83,14 +125,47 @@
   <ul>
     <li><span class="key">Ctrl</span> + <span class="key">Entrée</span>&nbsp;: corriger.</li>
     <li><span class="key">Tab</span>&nbsp;: aller au bouton suivant.</li>
-    <li>Flèches&nbsp;: passer d’un mot souligné à l’autre. <span class="key">Entrée</span>&nbsp;: l’ouvrir.</li>
-    <li><span class="key">Échap</span>&nbsp;: fermer une carte, ou arrêter la voix.</li>
+    <li>Flèches&nbsp;: passer d’un mot souligné à l’autre. <span class="key">Entrée</span>&nbsp;: ouvrir sa fiche.</li>
+    <li><span class="key">Échap</span>&nbsp;: fermer une fiche, ou arrêter la voix.</li>
   </ul>
+</section>
+
+<section class="page">
+  <h2>Habiller Minou</h2>
+  <div class="beside">
+    <div>
+      <p>Minou, c’est le chat de <span class="whole">DYS-fr.</span></p>
+      <p>Clique sur <strong>Mon Minou</strong>. Choisis ses lunettes, son chapeau et son pelage.</p>
+      <p>Clique ensuite sur <strong>Garder ce Minou</strong>.</p>
+      <p>Il te gêne quand il bouge&nbsp;? Clique sur <strong>Calme</strong>.</p>
+    </div>
+    <figure><img style="width: 102mm; border-radius: 3mm" src="img/minou.png" alt="Mon Minou&nbsp;: le chat avec un pelage roux, des lunettes carrées et un béret. À côté, les choix de lunettes, de chapeau et de pelage."></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Relire avec l’IA, si tu veux</h2>
+  <p>DYS-fr corrige déjà sans l’IA. Avec elle, il trouve plus de fautes.<br>Ton texte reste toujours sur ton ordinateur.</p>
+  <div class="beside">
+    <div>
+    <ol>
+      <li>Clique sur <strong>Réglages</strong> et descends jusqu’à «&nbsp;Relecture par l’IA&nbsp;».</li>
+      <li>Clique sur <strong>Télécharger l’IA</strong>. Il faut Internet, une seule fois. Le fichier est gros&nbsp;: tu peux arrêter et reprendre plus tard.</li>
+      <li>Ensuite, clique sur <strong>Corriger</strong> comme d’habitude. L’IA relit tes phrases après la première correction.</li>
+    </ol>
+    <p>Pour l’éteindre, décoche <strong>Relire avec l’IA</strong> dans les réglages.</p>
+    </div>
+    <div class="side">
+      <figure><img style="border-radius: 4mm" src="img/ia.png" alt="La partie Relecture par l’IA des réglages, avec le bouton Télécharger l’IA (2,8 Go)."></figure>
+      <p class="note">Il faut 3,5&nbsp;Go de place sur le disque et 2&nbsp;Go de mémoire libre. S’il en manque, DYS-fr te le dit.</p>
+    </div>
+  </div>
 </section>
 
 <section>
   <h2>Enlever DYS-fr</h2>
-  <p>Dans Windows, ouvrez Paramètres, puis Applications. Cherchez DYS-fr et cliquez sur Désinstaller.</p>
+  <p>Dans Windows, ouvre Paramètres, puis Applications. Cherche DYS-fr et clique sur Désinstaller.</p>
+  <p>On te demande s’il faut aussi supprimer tes données&nbsp;? Clique sur <strong>Oui</strong> pour enlever aussi tes réglages, ton dictionnaire et l’IA.</p>
 </section>
 </body>
 </html>

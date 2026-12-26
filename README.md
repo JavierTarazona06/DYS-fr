@@ -8,13 +8,14 @@ It fixes the form (spelling, accents, agreements, words cut or joined in the wro
 
 ## For the person who writes
 
-[**Guide DYS-fr.pdf**](docs/guide/Guide%20DYS-fr.pdf): install, write, correct and copy, in four steps and three pages, in French.
+[**Guide DYS-fr.pdf**](docs/guide/Guide%20DYS-fr.pdf): install, write, correct, choose and copy, in five steps and four pages, in French.
 
 - **Correct**: the corrected text appears next to the original. A solid line marks what was changed; a dotted line and a «?» mark what DYS-fr is not sure about.
 - **Choose**: clicking a marked word explains the change in one short sentence, and offers other words or keeping your own.
 - **Remember**: «Ne plus jamais corriger» keeps a word, such as a first name, in a personal dictionary.
 - **Listen** to the corrected text with a French voice of Windows, and **copy** it.
-- **Read comfortably**: four colour themes, one of them high contrast; size of the text; space between lines, letters and words. Everything works with the keyboard.
+- **Read comfortably**: four colour themes, one of them high contrast; three reading fonts and Verdana; size of the text; space between lines, letters and words. Everything works with the keyboard.
+- **Minou**, a cat, says in one sentence what to do next. Its glasses, hat and coat can be changed, and «Calme» stops it moving.
 
 It needs Windows 10 (1809 or later) or 11, 64 bits. It installs without an administrator, and nothing else has to be installed before.
 
