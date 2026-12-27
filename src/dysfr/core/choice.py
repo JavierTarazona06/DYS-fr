@@ -20,7 +20,7 @@ from .words import view_of
 #: Beyond this the engine is only listing words of the same length.
 LOOKED_AT = 12
 
-#: Fitted on 103 real misspellings and 247 synthetic ones. In the 24 realistic sentences of the plan, kept
+#: Fitted on 103 real misspellings and 247 synthetic ones. In the 24 sentences of `realista24`, kept
 #: apart, the first choice is right 32 times out of 34; in the order of LanguageTool, 22.
 _RANK = -0.88
 _SAME_SOUND, _LOOSE_SOUND, _CLOSE_SOUND = 1.09, 1.01, 0.82

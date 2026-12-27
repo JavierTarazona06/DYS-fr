@@ -1,4 +1,4 @@
-"""N3: overlaps, two rounds, levels, partial failures and the second stage."""
+"""Overlaps, two rounds, levels, partial failures and the second stage."""
 
 import random
 

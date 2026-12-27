@@ -1,4 +1,4 @@
-"""N3: sentences and passages."""
+"""Sentences and passages."""
 
 import random
 

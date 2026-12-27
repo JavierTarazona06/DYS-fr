@@ -17,7 +17,7 @@ def words(text: str) -> list[str]:
 
 
 def wrong_words(text: str, reference: str) -> int:
-    """Words and signs to touch to reach the reference: the «103» of the plan for `realista24`."""
+    """Words and signs to touch to reach the reference: 103 in the 24 sentences of `realista24`."""
     a, b = tokens(text), tokens(reference)
     previous = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
@@ -29,7 +29,9 @@ def wrong_words(text: str, reference: str) -> int:
 
 
 def added_and_removed(text: str, output: str) -> tuple[list[str], list[str]]:
-    """H3 for any word, not only names and figures. Joining, splitting or replacing words is neither.
+    """Rule H3 of docs/business-rules.md, for any word and not only names and figures.
+
+    Joining, splitting or replacing words counts as neither.
 
     «jai» → «j'ai» has the same letters. «est que» → «est-ce que» has not: it adds «ce».
     """

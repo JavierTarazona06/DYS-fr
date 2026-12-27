@@ -1,4 +1,4 @@
-"""Fast gate of `board.py land`: at most 45 s. All the checks run at the same time.
+"""Fast gate, for before joining a change: at most 45 s. All the checks run at the same time.
 
 - tests/v2 in Python, without the ones marked `slow`, and in JavaScript.
 - src/dysfr/core and contracts.py import only the standard library.

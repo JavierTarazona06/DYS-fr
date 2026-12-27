@@ -1,4 +1,4 @@
-"""Time and memory of the whole application, measured from outside, next to the goals of the plan (2.4).
+"""Time and memory of the whole application, measured from outside, next to the goals of docs/audit-2.0.md.
 
     python -m bench.perf                                the code of this folder, without a window
     python -m bench.perf --app <DYS-fr.exe> --window    a built or installed program
@@ -7,7 +7,7 @@
 
 The program is a real one, started with `--headless`: the time of a text goes from sending it to receiving
 its result. Memory is that of the program and all its children (Java included). Other work on the machine
-changes the numbers: take `board.py lock --name bench` first.
+changes the numbers: run nothing else heavy meanwhile.
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ smoke = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(smoke)
 
 MB = 2 ** 20
-#: name in the plan -> (where the value is, unit, limit to publish, objective)
+#: goal -> (where the value is, unit, limit to publish, objective)
 GOALS = {
     "Ventana lista para escribir": (("window", "ready_s"), "s", 3, 1.5),
     "1–2 frases en caliente, p95": (("latency", "frase", "p95_ms"), "ms", 1000, 400),

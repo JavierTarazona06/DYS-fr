@@ -1,8 +1,11 @@
 """Supervisor of the `llama-server` child process: the optional AI.
 
-It tries the graphics card (Vulkan) first and falls back to the processor. The model leaves the memory
-after some minutes without work and comes back with the next request. Anything that goes wrong is an
-`EngineError`, and the correction of the first stage stays as it was.
+DYS-fr runs it on the processor: `app/models.py` passes `gpu=False`, because that is what ADR-004 measured.
+With `gpu=True`, the default but only used in the tests, it tries the graphics card first and falls back to
+the processor.
+
+The model leaves the memory after some minutes without work and comes back with the next request. Anything
+that goes wrong is an `EngineError`, and the correction of the first stage stays as it was.
 """
 from __future__ import annotations
 

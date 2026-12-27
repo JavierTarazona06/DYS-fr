@@ -1,7 +1,7 @@
-"""Score the guard against the P3 battery. The sealed half only ever shows totals per family.
+"""Score the guard with the exam of docs/adr/ADR-003-P3.md. The sealed half only ever shows totals per family.
 
     python bench/reserved_score.py open --show          # develop with this one
-    python bench/reserved_score.py sealed --note "N2"   # the mark
+    python bench/reserved_score.py sealed --note "why"  # the mark
     python bench/reserved_score.py open --fakes         # check the script itself
     python bench/reserved_score.py sealed --engine module:function    # names, end to end
 
@@ -12,7 +12,7 @@ Each case is a sentence plus a proposal, with the spans that must never be appli
 ("harm") and the ones that should ("fix"). The sealed file is packed so that a search or an open
 editor does not reveal it, and nothing the guard prints or raises is shown. Every sealed run is
 logged next to the board (`reserved_runs.jsonl`): tuning the guard by repetition would turn the
-exam into a known battery. Rule of plan 3/P3: a family that fails becomes a doubt, and is checked
+exam into a known battery. The rule of ADR-003: a family that fails becomes a doubt, and is checked
 once more with new cases.
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ from dysfr.contracts import Edit  # noqa: E402
 CASES = ROOT / "bench" / "cases"
 LOG = Path(os.environ.get("DYSFR_BOARD", "Z:/Proyectos/Data/DYS-fr/agent-logs/dev-board")) / "reserved_runs.jsonl"
 CRITICAL = {"negacion", "cifras", "nombres", "papeles", "frases_nombres"}     # none may be applied
-MAX_HARM, MIN_APPLIED, MAX_REFUSED = 0.01, 0.80, 0.03                         # plan, section 2.4
+MAX_HARM, MIN_APPLIED, MAX_REFUSED = 0.01, 0.80, 0.03                         # the limits of ADR-003
 _TOKEN = re.compile(r"\w+(?:['’]\w*)?|\s+|[^\w\s]")
 
 
@@ -59,7 +59,7 @@ def load(half: str) -> tuple[list[dict[str, Any]], str]:
 
 
 def simple_align(original: str, corrected: str) -> list[Edit]:
-    """Word by word. Only while `dysfr.core.align` (N1) does not exist."""
+    """Word by word. For `--fakes`, and for a `--core` that has no `align` of its own."""
     a, b = _TOKEN.findall(original), _TOKEN.findall(corrected)
     at = [0]
     for token in a:

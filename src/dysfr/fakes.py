@@ -1,4 +1,4 @@
-"""Stand-ins for every contract piece, so no track waits for another. Development and tests only."""
+"""Stand-ins for every contract piece, to work on one without the others. Development and tests only."""
 from __future__ import annotations
 
 import re

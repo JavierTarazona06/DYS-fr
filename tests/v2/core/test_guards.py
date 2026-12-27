@@ -1,4 +1,4 @@
-"""N2: what the guard applies, doubts and refuses, with the real dictionary entries of the known batteries."""
+"""What the guard applies, doubts and refuses, with the real dictionary entries of the known batteries."""
 
 import importlib.util
 import json
@@ -135,7 +135,7 @@ def test_protected_places_are_refused():
 
 
 def test_reasons_are_short_keys():
-    """N4 writes one sentence for each: they must be a closed list of simple names."""
+    """core/reasons.py has one sentence for each: they must be a closed list of simple names."""
     reasons = {v.reason for text, corrected in batteries.every_pair() for v in judged(text, corrected)[1]}
     assert reasons and all(r.replace("_", "").isalpha() and r.islower() for r in reasons), reasons
 

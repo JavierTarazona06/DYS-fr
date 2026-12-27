@@ -24,8 +24,8 @@ _COMMON = 11
 #: Looking alike is only a reason when the suggestion is not a rare word («khange» is not «khâgne»).
 _USUAL = 6
 
-#: Collapses "..." into ".", and a sentence left open on purpose comes back closed (TODO-10).
-#: Reads "mais" written "mes" as the verb "mets" (TODO-15).
+#: Collapses "..." into ".", and a sentence left open on purpose comes back closed (TODO-10 of 0.1).
+#: Reads "mais" written "mes" as the verb "mets" (TODO-15 of 0.1). Both are in docs/archive/TODO-0.1.md.
 _HARMFUL_RULES = {"DOUBLE_PUNCTUATION", "MAIS_MES"}
 #: Its advice is about facts: it changes the day of the week to match the date.
 _FACTS = {"SEMANTICS"}
@@ -92,7 +92,7 @@ def _is_correction(match: Match) -> bool:
 
 
 def _without_contradictions(text: str, spans: Sequence[tuple[int, int, Match]]) -> list[tuple[int, int, Match]]:
-    """LanguageTool judges each match alone: on «a change» it proposes both «à» and «changé» (TODO-15)."""
+    """LanguageTool judges each match alone: on «a change» it proposes both «à» and «changé» (TODO-15 of 0.1)."""
     participles = {start for start, _, m in spans if m["rule"]["id"] in _AVOIR_PARTICIPLE_RULES}
     participles |= {end - len(text[start:end].split()[-1]) for start, end, m in spans
                     if m["rule"]["id"] in _AVOIR_PARTICIPLE_RULES and text[start:end].split()}

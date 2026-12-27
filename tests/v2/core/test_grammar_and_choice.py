@@ -1,4 +1,4 @@
-"""N2: the grammar problems that count as evidence, and the order of the suggestions."""
+"""The grammar problems that count as evidence, and the order of the suggestions."""
 
 import pytest
 

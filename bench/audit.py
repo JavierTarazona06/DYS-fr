@@ -1,11 +1,11 @@
-"""Audit of the installer: size, times, processes, connections and what stays on the disk (E2).
+"""Audit of the installer: size, times, processes, connections and what stays on the disk.
 
     python -m bench.audit <DYS-fr-prueba-…-Setup.exe> [--out bench/results/e2/installed.json]
     python -m bench.audit --app <DYS-fr.exe>          only privacy, over a program already unpacked
 
 It installs a TEST build (another product than the user's DYS-fr), measures it and removes it. For privacy it
 writes a sentence with a word that exists nowhere else, corrects it, and then looks for that word in every
-file the program could have written. Take `board.py lock --name bench` first.
+file the program could have written. Run nothing else heavy meanwhile.
 
 What it cannot see: the page file of Windows, compressed files, and UDP.
 """

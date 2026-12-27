@@ -1,5 +1,5 @@
 // Mirror of src/dysfr/contracts.py for the window. Positions here are UTF-16 units:
-// the bridge has already converted them, so text.slice(start, end) just works.
+// Python has already converted them (result_to_wire), so text.slice(start, end) just works.
 
 /**
  * @typedef {Object} Edit

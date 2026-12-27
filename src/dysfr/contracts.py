@@ -1,10 +1,11 @@
 """Shared contract of DYS-fr 2. Standard library only.
 
-Frozen in wave 0: new fields are added as optional, with a default value, and the
+Python and the window both depend on it: a new field is optional, with a default value, and the
 fixtures in `contracts/fixtures/` must stay green. `ui/contracts.js` mirrors this file.
 
 Positions are Unicode codepoints everywhere in Python. The wire format (`result_to_wire`)
-uses UTF-16 units, which is how JavaScript indexes strings; only the bridge calls it.
+uses UTF-16 units, which is how JavaScript indexes strings; only `dysfr.app.service` calls it,
+when a result leaves for the window.
 
 Where the implementations live (`fakes.py` has a stand-in for each one):
     dysfr.core         render, align, judge_all, protected_spans; pipeline.CorePipeline
@@ -50,7 +51,7 @@ class Edit:
     source: str                     # "lt:<RULE_ID>" | "llm:<model>"
     confidence: float               # 0..1
     alternatives: tuple[str, ...] = ()
-    reason: str = ""                # key of the short French explanation (N4)
+    reason: str = ""                # key of its French sentence in dysfr.core.reasons
 
     @classmethod
     def make(cls, text: str, start: int, end: int, replacement: str, *, kind: str = "ortografia",
@@ -84,7 +85,7 @@ class Result:
 @dataclass(frozen=True)
 class Verdict:
     action: str                     # one of ACTIONS
-    reason: str = ""                # key of the reasons catalogue (N4)
+    reason: str = ""                # key of its French sentence in dysfr.core.reasons
 
 
 class EngineError(RuntimeError):
@@ -122,8 +123,8 @@ ProtectedSpans = Callable[[str], "list[tuple[int, int]]"]
 
 
 class Pipeline(Protocol):
-    """Proposers + judge + render, without threads or windows. The service in dysfr.app calls it
-    from a worker thread and checks for cancellation between calls."""
+    """Proposers + judge + render, without threads or windows. The service in dysfr.app calls `base`
+    from one thread and `advanced` from another, maybe at once, and checks for cancellation between calls."""
 
     def base(self, request_id: str, revision: int, text: str, level: str = "equilibre",
              dictionary: frozenset[str] = frozenset()) -> Result:

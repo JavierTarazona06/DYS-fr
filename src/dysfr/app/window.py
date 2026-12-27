@@ -1,4 +1,4 @@
-"""The real window: pywebview over WebView2, with what pilot P1 measured (docs/adr/ADR-001-P1.md)."""
+"""The real window: pywebview over WebView2. The reasons and the measurements are in docs/adr/ADR-001-P1.md."""
 from __future__ import annotations
 
 import json

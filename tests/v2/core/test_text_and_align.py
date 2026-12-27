@@ -1,4 +1,4 @@
-"""N1: tokens, sound, alignment, rendering and positions."""
+"""Tokens, sound, alignment, rendering and positions."""
 
 import random
 
