@@ -1,0 +1,300 @@
+{
+ "program": "dist/v2/DYS-fr of the code of e43d199, not installed",
+ "folder_mb": 224.8,
+ "setup_mb": 122.0,
+ "note": "openings_1 was taken while other programs were working; openings_2, with the computer quieter. The setup was not run",
+ "openings_1": {
+  "shown_s": 1.27,
+  "ready_s": 2.72,
+  "first_result_s": 12.34,
+  "each": [
+   {
+    "shown_s": 1.3,
+    "ready_s": 2.9,
+    "first_result_s": 13.0
+   },
+   {
+    "shown_s": 1.4,
+    "ready_s": 3.22,
+    "first_result_s": 15.0
+   },
+   {
+    "shown_s": 1.24,
+    "ready_s": 2.73,
+    "first_result_s": 12.7
+   },
+   {
+    "shown_s": 1.14,
+    "ready_s": 2.68,
+    "first_result_s": 11.75
+   },
+   {
+    "shown_s": 1.03,
+    "ready_s": 2.39,
+    "first_result_s": 10.13
+   },
+   {
+    "shown_s": 1.3,
+    "ready_s": 2.71,
+    "first_result_s": 11.97
+   }
+  ]
+ },
+ "openings_2": {
+  "shown_s": 1.19,
+  "ready_s": 2.79,
+  "first_result_s": 11.65,
+  "each": [
+   {
+    "shown_s": 1.19,
+    "ready_s": 2.89,
+    "first_result_s": 10.85
+   },
+   {
+    "shown_s": 1.19,
+    "ready_s": 2.71,
+    "first_result_s": 11.89
+   },
+   {
+    "shown_s": 1.35,
+    "ready_s": 3.06,
+    "first_result_s": 11.64
+   },
+   {
+    "shown_s": 1.19,
+    "ready_s": 2.74,
+    "first_result_s": 11.39
+   },
+   {
+    "shown_s": 1.19,
+    "ready_s": 2.76,
+    "first_result_s": 11.95
+   },
+   {
+    "shown_s": 1.24,
+    "ready_s": 2.83,
+    "first_result_s": 11.66
+   }
+  ]
+ },
+ "perf": {
+  "app": "installed",
+  "machine": {
+   "system": "Windows-10-10.0.26300-SP0",
+   "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+   "threads": 16,
+   "ram_gb": 15.4,
+   "free_ram_gb": 2.4
+  },
+  "start": {
+   "first_result_s": 8.28,
+   "status": "corrected"
+  },
+  "latency": {
+   "frase": {
+    "n": 60,
+    "words": 10,
+    "p50_ms": 96,
+    "p95_ms": 212,
+    "max_ms": 560,
+    "failed": 0
+   },
+   "parrafo": {
+    "n": 12,
+    "words": 114,
+    "p50_ms": 511,
+    "p95_ms": 879,
+    "max_ms": 879,
+    "failed": 0
+   },
+   "pagina": {
+    "n": 12,
+    "words": 345,
+    "p50_ms": 882,
+    "p95_ms": 1017,
+    "max_ms": 1017,
+    "failed": 0
+   }
+  },
+  "memory_mb": {
+   "peak_resident": 496,
+   "peak_private": 532,
+   "end_resident": 470,
+   "end_private": 497,
+   "end_by_process": [
+    [
+     "java.exe",
+     412,
+     455
+    ],
+    [
+     "DYS-fr.exe",
+     51,
+     41
+    ],
+    [
+     "conhost.exe",
+     7,
+     1
+    ]
+   ]
+  },
+  "processes_left": 0,
+  "goals": [
+   {
+    "goal": "Ventana lista para escribir",
+    "value": null,
+    "unit": "s",
+    "limit": 3,
+    "target": 1.5,
+    "ok": null,
+    "target_met": null
+   },
+   {
+    "goal": "1–2 frases en caliente, p95",
+    "value": 212,
+    "unit": "ms",
+    "limit": 1000,
+    "target": 400,
+    "ok": true,
+    "target_met": true
+   },
+   {
+    "goal": "Página de ~300 palabras, mediana",
+    "value": 882,
+    "unit": "ms",
+    "limit": 2000,
+    "target": 1000,
+    "ok": true,
+    "target_met": true
+   },
+   {
+    "goal": "De abrir a la primera corrección",
+    "value": 8.28,
+    "unit": "s",
+    "limit": 12,
+    "target": 6,
+    "ok": true,
+    "target_met": false
+   },
+   {
+    "goal": "Procesos vivos al cerrar",
+    "value": 0,
+    "unit": "",
+    "limit": 0,
+    "target": 0,
+    "ok": true,
+    "target_met": true
+   }
+  ]
+ },
+ "smoke": {
+  "first_result_s": 9.56,
+  "window_s": 1.35,
+  "ready_s": 3.98,
+  "window_first_result_s": 14.93,
+  "processes": 9
+ },
+ "smoke_with_ai": {
+  "first_result_s": 9.8,
+  "window_s": 3.31,
+  "ready_s": 5.23,
+  "window_first_result_s": 9.98,
+  "processes": 9,
+  "ai": {
+   "window_s": 1.19,
+   "ready_s": 2.77,
+   "ai_ready_s": 10.48,
+   "ai_first_result_s": 2.48,
+   "ai_done_s": 6.61,
+   "memory_off_GB": 0.72,
+   "memory_on_GB": 2.68,
+   "memory_off_again_GB": 0.96,
+   "processes": 9
+  }
+ },
+ "privacy": {
+  "webview2": "159.0.4402.78",
+  "windows": {
+   "first": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 304,
+    "slowest_s": 0.17
+   },
+   "again": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 295,
+    "slowest_s": 0.09
+   },
+   "killed": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.1,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 240,
+    "slowest_s": 0.1
+   },
+   "after": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 281,
+    "slowest_s": 0.09
+   },
+   "long": {
+    "processes": 9,
+    "oneauth": false,
+    "left": 0,
+    "gone_s": 0.0,
+    "outside": [],
+    "of_dead_programs": [],
+    "looks": 4082,
+    "slowest_s": 0.17
+   }
+  },
+  "headless": {
+   "status": "corrected",
+   "left": 0
+  },
+  "disk": {
+   "found": [],
+   "read": 1675,
+   "control": 2,
+   "not_read": {
+    "of_dysfr": [],
+    "of_other_programs": 0
+   }
+  },
+  "written": [
+   "DYS-fr/",
+   "DYS-fr/.0-0",
+   "DYS-fr/.bak",
+   "DYS-fr/.dat",
+   "DYS-fr/.db",
+   "DYS-fr/.db-journal",
+   "DYS-fr/.db-wal",
+   "DYS-fr/.json",
+   "DYS-fr/.ldb",
+   "DYS-fr/.log",
+   "DYS-fr/.old",
+   "DYS-fr/.pma",
+   "temp/.properties"
+  ],
+  "ok": true
+ }
+}

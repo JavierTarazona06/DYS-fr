@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## What this repo is
-DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` window over a Python core and a French-only LanguageTool, shipped as a per-user Windows installer. Version 0.1 (Streamlit, spaCy, Mistral) is the tag `v1-final`; any of its code still outside the layout below is being retired (task E3). Do not build on it.
+DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` window over a Python core and a French-only LanguageTool, with an optional local AI, shipped as a per-user Windows installer. Version 0.1 (Streamlit, spaCy, Mistral) is the tag `v1-final`; nothing of its code is left here. Its documents are in `docs/archive/`: history, not requirements.
 
 ## Commands
 - Run: `$env:PYTHONPATH="src"; python -m dysfr` (`--headless`: JSON lines on stdin and stdout)
@@ -10,6 +10,7 @@ DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` wind
 - Fast gate, under 45 s: `python tools/gate_fast.py`
 - Quality of the corrections: `python -m bench --pipeline dysfr.app.build:ready`
 - Everything else (set up, package, release): [docs/development.md](docs/development.md)
+- How a text travels, the threads, and where to change what: [docs/architecture.md](docs/architecture.md)
 
 ## Layout
 - `src/dysfr/contracts.py`: the types everything hangs from, mirrored in `ui/contracts.js`; canonical examples in `contracts/fixtures/`
@@ -17,8 +18,8 @@ DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` wind
 - `src/dysfr/engines/lt/`: LanguageTool as a `Proposer`, and the French lexicon. `engines/llm/` is the optional local AI (Gemma 4 E2B), off until the person downloads it and turns it on ([ADR-004](docs/adr/ADR-004-P4.md))
 - `src/dysfr/app/`: window, service, settings, bridge API; `build.py` puts the pieces together
 - `src/dysfr/platform/`: Windows only (job object, single instance)
-- `ui/`: HTML, CSS and ES modules. No dependencies, no bundler
-- `bench/`: corpus and measures; `packaging/v2/`: engine, program and installer
+- `ui/`: HTML, CSS and ES modules. No dependencies, no bundler, no image files: Minou is drawn by `ui/minou.js` ([ADR-005](docs/adr/ADR-005-page.md))
+- `bench/`: corpus and measures; `packaging/v2/`: engine, program and installer; `docs/guide/`: the French guide and privacy page, printed to PDF
 - `resources/`: downloaded assets. Never commit them
 
 ## Rules that matter
@@ -28,13 +29,13 @@ DYS-fr 2 is an offline French corrector for dyslexic writers: a `pywebview` wind
 - **The text of the person is never written**: not in logs, not in settings, not in an exception message that reaches a log.
 - **No network.** Only `127.0.0.1`, except the download of the AI model that the person starts (`app/models.py`). WebView2 is kept offline by `OFFLINE` in `app/window.py`; do not remove it.
 - `core/` and `contracts.py` import only the standard library. The gate checks it.
-- Python counts codepoints and JavaScript UTF-16 units. Only `ui/bridge.js` converts.
-- What the person reads is French, in short sentences without grammar terms. A new reason in the guard needs its sentence in `core/reasons.py`; a test fails otherwise.
+- Python counts codepoints and JavaScript UTF-16 units. `result_to_wire` in `contracts.py` converts, just before a result leaves for the window; nobody else does.
+- What the person reads is French, in short sentences that say «tu», without grammar terms. A new reason in the guard needs its sentence in `core/reasons.py`; a test fails otherwise.
 - Never start the `java` of the `PATH`: it leaves orphan processes. Use the real `java.exe` (`DYSFR_JAVA`).
 
 ## Environment
 - Python 3.11 or 3.12. `pyproject.toml` sets the import path for the tests: never `pip install -e` into a shared `.venv`.
-- `DYSFR_ASSETS` (default `resources/`), `DYSFR_JAVA`, `DYSFR_LT_URL` (borrow a running LanguageTool), `DYSFR_DATA` (settings folder), `DYSFR_LLAMA` (the `llama-server.exe` of the AI), `DYSFR_FAKE=1` (no engine), `DYSFR_DEBUG=1` (developer tools).
+- The `DYSFR_*` variables (which Java, a borrowed LanguageTool, no engine at all…) are in [docs/development.md](docs/development.md#run).
 - From source, settings go to `build/v2/data`, never to those of the installed program.
 - No linter, formatter, type checker or CI is configured. Don't introduce one as a side effect of another change.
 
