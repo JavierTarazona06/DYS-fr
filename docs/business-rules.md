@@ -117,7 +117,7 @@ Measured on the packaged program, on a Ryzen 7 with 15.4 GB of RAM ([audit](audi
 | H1 | 25–40 texts with mistakes | **Holds otherwise** | 30 to adjust and 30 that nobody adjusts with, in `bench/cases/`. The mistakes are simulated |
 | H2 | 20–30 typical sentences | **Holds otherwise** | 24 and 72, written by agents |
 | H3 | 0 additions | **Holds** | In every file of the bench, counting any word and not only names and figures |
-| H4 | At least 80 % fewer mistakes | **Partial** | Against the correct text. With the AI: 85 % in `dev` and `test`, 88 % in `realista24`, 81 % in `largos`, but 79 % in `realista`. Without it, as DYS-fr arrives: 71, 73, 78, 69 and 57 % |
+| H4 | At least 80 % fewer mistakes | **Partial** | Against the correct text. With the AI: 85 % in `dev` and `test`, 88 % in `realista24`, 81 % in `largos`, but 79 % in `realista`. Without it, as DYS-fr arrives: 72, 73, 78, 69 and 57 % |
 | H5 | Sentences of 30–35 words at most | **Replaced** | The length of the sentences does not change (C2) |
 | H6 | The text becomes more readable | **Not met** | Without C2 there is nothing to improve |
 | H7 | 6–8 people with dyslexia give it 4 out of 5 | **Not software** | Still to be done, and needed before calling 2.0 final |

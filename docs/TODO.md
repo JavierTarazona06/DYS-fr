@@ -31,7 +31,7 @@ All of them happened on 2026-12-29 with the real engine. C-2 to C-8 were also tr
 - **C-4. A town that is also a common word.** «bordeaux» and «paris» keep their small letter; only the AI offers the capital. «lyon» and «marseille» get their capital.
 - **C-5. «ou» → «où».** «La maison ou il habite» is corrected; «Le restaurant ou on mange» and «Tu habites ou ?» are only offered.
 - **C-6. «Je suis contant»** is neither corrected nor offered. «contant» exists, and the words that sound alike are only looked for when the one written does not.
-- **C-7. «Mon frer»** → «Mon fret»: a wrong word that exists, applied without asking, and the AI leaves it.
+- **C-7. «mé», for «mais»**, becomes «met»: a wrong word that exists, applied without asking.
 - **C-8. A synonym is offered.** In «Je suis très contant de te voir», «vraiment» for «très» (rule `TRES` of LanguageTool). It is never applied.
 - **C-9. «parsqu'il pleut»** is not corrected: the card offers «presqu'île».
 

@@ -46,6 +46,8 @@ _RULES = [
     )
 ]
 _E_ENDINGS = re.compile(r"(?<=.)(?:er|ez|ets|Ees|Ee|Es|et|est|es|ait|ais|aient|ai)$")
+#: «mer», «cher», «fers»: when the only vowel is the «e» of «-er», the «r» is heard.
+_HEARD_ER = re.compile(r"([^aeiouyE]+)er(s?)")
 _MUTE_AFTER_CONSONANT = re.compile(r"(?<=[^aeiouyE])(?:es|e|ent)$")
 _STRICT_TAIL = re.compile(r"(?<=.)(?:e|es|[stdxzp]+)$")
 _LOOSE_TAIL = re.compile(r"(?<=.)(?:ct|es|e|ent|[stdxzp]+)$")
@@ -68,7 +70,9 @@ def key(word: str, strict: bool = True) -> str:
     w = word.lower().replace("ç", "ß").replace("-", "").replace("'", "").replace("’", "")
     w = strip_accents(re.sub("[éèêë]", "E", w).replace("ã", "A"))
     w = "".join(c for c in w if c.isalpha())
-    if len(w) > 2 or w in {"ai", "es"}:
+    if heard := _HEARD_ER.fullmatch(w):                       # «frer» is «frère», not «fret»
+        w = heard[1] + "Er" + heard[2]
+    elif len(w) > 2 or w in {"ai", "es"}:
         w = _E_ENDINGS.sub("E", w)
     elif w == "et":
         w = "E"
