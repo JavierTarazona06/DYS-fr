@@ -27,7 +27,7 @@ The goals set before writing version 2, measured on the installed program, and w
 
 Not measured now:
 
-- **The installer of today has not been run.** Installing and uninstalling were measured with the previous one.
+- **The installer of today has not been run.** The last one that was, with the AI and the former page, installed in 14 s ([ADR-004](adr/ADR-004-P4.md)).
 - **The full audit of privacy ran with the AI off.** With it on, only the connections, the processes and the sign-in of Edge were checked, in one window.
 - **The download of the AI**, 2.8 GB from its button, has not been done from start to end.
 - **The sealed exam** was not repeated. Its figures belong to the guard of `2f5f5ae`, which has changed by one rule since (`b64e517`).
