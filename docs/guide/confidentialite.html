@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>DYS-fr : la confidentialité</title>
+<style>
+  /* The look of guide.html, tighter: everything on one page. */
+  @font-face { font-family: Lexend; font-weight: 400; src: url("../../ui/fonts/lexend/Lexend-Regular.woff2") format("woff2"); }
+  @font-face { font-family: Lexend; font-weight: 700; src: url("../../ui/fonts/lexend/Lexend-Bold.woff2") format("woff2"); }
+  @page { size: A4; margin: 11mm 15mm 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #2e145c; font: 11pt/1.42 Lexend, Verdana, sans-serif; letter-spacing: .01em; word-spacing: .06em; text-align: left; hyphens: none; print-color-adjust: exact; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 0 4mm; padding: 3mm 7mm 0 8mm; border-radius: 6mm; background: #ffd54c; }
+  header img { width: 25mm; }
+  h1 { margin: 0; font-size: 22pt; line-height: 1.2; letter-spacing: 0; }
+  .lead { margin: 1mm 0 3mm; font-size: 12.5pt; }
+  section { margin: 0 0 4mm; }
+  h2 { margin: 0 0 1.5mm; font-size: 14.5pt; line-height: 1.25; letter-spacing: 0; break-after: avoid; }
+  p, ul { margin: 0 0 1.5mm; }
+  ul { padding-left: 6mm; }
+  li { margin-bottom: .5mm; }
+  li::marker { color: #5314b5; }
+  strong { color: #5314b5; }
+  .whole { white-space: nowrap; }
+  .note { margin: 0; padding: 2.5mm 5mm; border-left: 1.5mm solid #793800; border-radius: 0 3mm 3mm 0; background: #fff4d9; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>DYS-fr&nbsp;: la confidentialité</h1>
+    <p class="lead">Ton texte reste sur ton ordinateur.<br>Quand tu fermes DYS-fr, il disparaît.</p>
+  </div>
+  <img src="img/minou.svg" alt="">
+</header>
+
+<section>
+  <h2>Ton texte</h2>
+  <p>DYS-fr n’enregistre jamais ton texte et ne l’envoie à personne.<br><strong>Écouter</strong> utilise une voix de Windows qui marche sans Internet.</p>
+  <p><strong>Copier</strong> met ton texte dans le presse-papiers de Windows, pour que tu puisses le coller. Il y reste après la fermeture de DYS-fr, jusqu’à ce que tu copies autre chose. Lors de notre essai, Windows ne l’a pas gardé dans son historique <span class="whole">(Windows + V).</span></p>
+</section>
+
+<section>
+  <h2>Ce que DYS-fr garde</h2>
+  <p>Ces fichiers restent sur ton ordinateur, dans le dossier <span class="whole">%LOCALAPPDATA%\DYS-fr&nbsp;:</span></p>
+  <ul>
+    <li>tes réglages, avec les lunettes, le chapeau et le pelage de Minou&nbsp;;</li>
+    <li>ton dictionnaire&nbsp;: les mots que tu as demandé de ne plus corriger&nbsp;;</li>
+    <li>l’IA, si tu l’as téléchargée&nbsp;;</li>
+    <li>des fichiers techniques, sans ton texte.</li>
+  </ul>
+  <p>Un autre fichier technique, sans ton texte, est dans le dossier temporaire de Windows. La désinstallation ne l’enlève pas.</p>
+</section>
+
+<section>
+  <h2>Quand DYS-fr utilise Internet</h2>
+  <p>Seulement si tu cliques sur <strong>Télécharger l’IA</strong>. DYS-fr demande alors un fichier au site huggingface.co. Il n’envoie ni ton nom, ni ton texte. Le site voit l’adresse Internet de ton ordinateur (adresse IP), comme pour tout téléchargement, et le nom du programme. Ensuite, l’IA marche sans Internet.</p>
+  <p>Il n’y a pas de compte, pas de publicité, et DYS-fr n’envoie pas de statistiques.</p>
+  <p>À l’installation, s’il manque WebView2, un composant de Windows, l’installateur le demande à Microsoft.</p>
+</section>
+
+<section>
+  <h2>Tout effacer</h2>
+  <ul>
+    <li><b>Un mot du dictionnaire&nbsp;:</b> dans <strong>Réglages</strong>, sous <strong>Mon dictionnaire</strong>, clique sur <strong>Retirer</strong>.</li>
+    <li><b>Tes réglages, ton dictionnaire et l’IA&nbsp;:</b> désinstalle DYS-fr. On te demande s’il faut aussi supprimer tes données. Clique sur <strong>Oui</strong>. Avec <strong>Non</strong>, tout cela reste.</li>
+    <li><b>DYS-fr est installé pour tous les utilisateurs&nbsp;?</b> La question n’est pas posée et tes données restent. Pour les effacer, tape <span class="whole">%LOCALAPPDATA%</span> dans la barre d’adresse de l’Explorateur de fichiers, puis supprime le dossier <span class="whole">DYS-fr.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Comment nous l’avons vérifié</h2>
+  <p class="note">Le 28 décembre 2026, nous avons corrigé une phrase avec un mot inventé dans cinq fenêtres de DYS-fr, sans l’IA. Nous avons compté 0&nbsp;connexion vers un autre ordinateur. Le mot était dans 0&nbsp;fichier sur 1&nbsp;675.<br>Nous n’avons pas regardé le fichier d’échange de Windows, les fichiers compressés ni les connexions UDP. WebView2 se met à jour tout seul&nbsp;: il faut refaire cet essai à chaque version.</p>
+</section>
+</body>
+</html>
