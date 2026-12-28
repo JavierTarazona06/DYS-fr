@@ -245,6 +245,7 @@ __marimo__/
 # Others
 *.pdf
 !docs/guide/*.pdf
+!docs/Conception French Version Client/Bilan*.pdf
 *.xlsx
 LanguageTool-6.7/
 .venv

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>DYS-fr 2 : bilan par rapport à la proposition</title>
+<style>
+  /* The look of docs/guide/guide.html, tighter: a report of two pages. */
+  @font-face { font-family: Lexend; font-weight: 400; src: url("../../ui/fonts/lexend/Lexend-Regular.woff2") format("woff2"); }
+  @font-face { font-family: Lexend; font-weight: 700; src: url("../../ui/fonts/lexend/Lexend-Bold.woff2") format("woff2"); }
+  @page { size: A4; margin: 11mm 14mm 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #2e145c; font: 11pt/1.39 Lexend, Verdana, sans-serif; text-align: left; hyphens: none; print-color-adjust: exact; }
+  header { margin: 0 0 3mm; padding: 3mm 6mm; border-radius: 5mm; background: #ffd54c; }
+  h1 { margin: 0; font-size: 21pt; line-height: 1.2; }
+  header p { margin: 1mm 0 0; }
+  section { margin: 0 0 4mm; }
+  h2 { margin: 0 0 1.5mm; font-size: 14.5pt; line-height: 1.25; break-after: avoid; }
+  p, ul, ol { margin: 0 0 1.5mm; }
+  ul, ol { padding-left: 6mm; }
+  li { margin-bottom: .8mm; break-inside: avoid; }
+  li::marker { color: #5314b5; }
+  table { width: 100%; margin: 0 0 2mm; border-collapse: collapse; }
+  caption { margin: 0 0 1mm; text-align: left; }
+  th, td { padding: .8mm 2mm; border-bottom: .3mm solid #887298; text-align: left; vertical-align: top; }
+  thead { display: table-header-group; }
+  thead th { background: #ece2ff; }
+  tr { break-inside: avoid; }
+  .promises th:first-child { width: 47mm; }
+  .promises td:nth-child(2) { width: 25mm; font-weight: 700; }
+  .results tbody th { white-space: nowrap; }
+  .note { margin: 0 0 3mm; padding: 1.5mm 5mm; border-left: 1.5mm solid #793800; border-radius: 0 3mm 3mm 0; background: #fff4d9; }
+  .whole { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DYS-fr 2&nbsp;: bilan</h1>
+  <p>Ce que la proposition promettait et ce que fait la version 2. 28 décembre 2026.</p>
+</header>
+<p class="note"><b>Version de travail, à relire par les auteurs.</b></p>
+
+<section>
+  <h2>En bref</h2>
+  <p>DYS-fr 2 corrige l’orthographe, les accents et les accords d’un texte français, sur l’ordinateur et sans Internet. Il n’ajoute aucun mot. Quand il n’est pas sûr, il demande à la personne de choisir.</p>
+  <p>Trois points de la proposition ne sont pas tenus. Le modèle d’IA n’est pas celui que nous avions annoncé. DYS-fr ne reformule pas les phrases. Le programme n’est pas encore signé. De plus, aucune personne dyslexique ne l’a encore essayé, et il n’y a pas encore d’installateur public.</p>
+</section>
+
+<section>
+  <h2>Ce qui était promis, ce qui existe</h2>
+  <table class="promises">
+    <thead><tr><th scope="col">Promesse</th><th scope="col">État</th><th scope="col">Dans la version 2</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Fonctionner hors ligne</th><td>Tenu</td><td>Le texte ne quitte pas l’ordinateur&nbsp;: 0&nbsp;connexion vers l’extérieur en cinq ouvertures, sans l’IA. Seule exception&nbsp;: le téléchargement de l’IA, lancé par la personne.</td></tr>
+      <tr><th scope="row">Ne rien inventer</th><td>Tenu</td><td>Dans nos essais, avec ou sans l’IA&nbsp;: 0&nbsp;mot ajouté et 0&nbsp;nom abîmé sur 62. Les chiffres et les dates sont protégés.</td></tr>
+      <tr><th scope="row">Empêcher la triche</th><td>Tenu</td><td>L’exemple «&nbsp;le .. de ..&nbsp;» reste incomplet.</td></tr>
+      <tr><th scope="row">Clarifier le texte</th><td>Non tenu</td><td>DYS-fr ne reformule pas et ne coupe pas les phrases trop longues.</td></tr>
+      <tr><th scope="row">Modes Léger et Intelligent</th><td>Tenu autrement</td><td>Deux niveaux, Fidèle et Équilibré, règlent la prudence. L’IA est une option à part.</td></tr>
+      <tr><th scope="row">Mistral 7B et Gemma&nbsp;3&nbsp;4B</th><td>Non tenu</td><td>Un seul modèle, et un autre&nbsp;: Gemma 4 E2B, facultatif. Voir plus bas.</td></tr>
+      <tr><th scope="row">Onglets Diff et Texte final</th><td>Tenu autrement</td><td>Les corrections sont soulignées dans le texte final. Un mot supprimé reste barré. Un clic donne la raison et permet de reprendre son mot.</td></tr>
+      <tr><th scope="row">Réglages de lecture</th><td>Tenu</td><td>Taille, interligne et contraste, plus quatre polices et l’espace entre les lettres et les mots.</td></tr>
+      <tr><th scope="row">Installateur avec tout inclus</th><td>Tenu, sauf l’IA</td><td>Un fichier de 122&nbsp;Mo, sans administrateur ni autre programme. L’IA se télécharge à part (2,8&nbsp;Go).</td></tr>
+      <tr><th scope="row">Installer et ouvrir en un clic</th><td>En partie</td><td>Un assistant en français, en quelques clics.</td></tr>
+      <tr><th scope="row">Une ou deux phrases en moins de 1&nbsp;s</th><td>Tenu</td><td>Sur 60 textes&nbsp;: 0,10&nbsp;s en médiane, 0,56&nbsp;s au pire. Mais après l’ouverture, il faut environ 12&nbsp;s avant la première correction (15&nbsp;s au pire).</td></tr>
+      <tr><th scope="row">Guide d’utilisation</th><td>Tenu</td><td>Un PDF de 4 pages, avec 6 images de la fenêtre.</td></tr>
+      <tr><th scope="row">Exécutable signé</th><td>Non tenu</td><td>Windows affiche un avertissement. Le guide l’explique.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Ce qui a changé, et pourquoi</h2>
+  <p><b>Le modèle d’IA.</b> Nous avons comparé plusieurs modèles sur les mêmes 72 phrases, qui contiennent 340 mots faux. Nous avons choisi Gemma 4 E2B. Il laisse moins de fautes que Gemma 3 4B, demande moins de mémoire, et sa licence est libre (Apache 2.0). Une version plus grosse, Gemma 4 E4B, ne laisse qu’un mot faux de moins et prend deux fois plus de temps.</p>
+  <table class="results">
+    <caption>Résultats sur ces 72 phrases, avec le processeur seul</caption>
+    <thead><tr><th scope="col">Correction</th><th scope="col">Mots faux restants</th><th scope="col">Mémoire de l’IA</th><th scope="col">Temps de l’IA par phrase (médiane)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Sans IA</th><td>146 sur 340</td><td>aucune</td><td>aucun</td></tr>
+      <tr><th scope="row">Avec Gemma 3 4B</th><td>78 sur 340</td><td>2,7&nbsp;Go</td><td>2,6&nbsp;s</td></tr>
+      <tr><th scope="row">Avec Gemma 4 E2B</th><td>70 sur 340</td><td>1,7&nbsp;Go</td><td>1,4&nbsp;s</td></tr>
+    </tbody>
+  </table>
+  <p>Mistral 7B n’a pas été mesuré dans ces essais. Notre documentation demandait pour lui 6&nbsp;Go de mémoire libre. La limite que nous avons fixée pour toute l’application est de 3,8&nbsp;Go, et DYS-fr en utilise 2,7 avec Gemma 4 E2B.</p>
+  <p><b>L’IA est facultative.</b> Elle est éteinte tant que la personne ne la télécharge pas. La première correction s’affiche sans elle. Si la mémoire manque, l’IA ne démarre pas, DYS-fr le dit, et la première correction reste.</p>
+  <p><b>DYS-fr demande quand il hésite.</b> Une correction incertaine est proposée, avec des pointillés et un «&nbsp;?&nbsp;», et le texte ne change pas sans l’accord de la personne. Sur 260 corrections nuisibles que nous connaissons, aucune n’est appliquée.</p>
+</section>
+
+<section>
+  <h2>Ce qui manque</h2>
+  <ul>
+    <li><b>Il reste des fautes.</b> Dans l’essai ci-dessus, environ un mot faux sur cinq reste avec l’IA, et deux sur cinq sans elle. DYS-fr peut aussi se tromper&nbsp;: <span class="whole">«&nbsp;Mon frer&nbsp;»</span> devient <span class="whole">«&nbsp;Mon fret&nbsp;».</span> Dans un essai à part, avec l’IA, il a modifié 2 phrases correctes sur 208.</li>
+    <li><b>Aucun essai avec des personnes dyslexiques.</b> Les fautes de nos phrases d’essai imitent les leurs, mais ces phrases n’ont pas été écrites par elles.</li>
+    <li><b>Aucun essai avec un lecteur d’écran, sur un ordinateur modeste ou sur un Windows neuf.</b> Tous les temps viennent d’un ordinateur rapide.</li>
+    <li><b>L’installateur actuel n’a pas encore été lancé.</b> Une version précédente a été installée et essayée.</li>
+    <li><b>WebView2 se met à jour tout seul.</b> Ce composant de Windows affiche la page de DYS-fr. L’absence de connexion est à vérifier de nouveau à chaque version.</li>
+    <li><b>Les phrases trop longues</b> ne sont ni coupées ni signalées.</li>
+    <li><b>Le programme n’est pas signé</b>, et la licence de DYS-fr n’est pas encore choisie.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>La suite</h2>
+  <ol>
+    <li>Faire essayer DYS-fr par 6 à 8 personnes dyslexiques.</li>
+    <li>L’essayer sur un ordinateur modeste, sur un Windows neuf et avec un lecteur d’écran.</li>
+    <li>Choisir la licence et décider de la signature.</li>
+    <li>Décider si DYS-fr doit signaler les phrases trop longues, sans les modifier.</li>
+    <li>Publier l’installateur.</li>
+  </ol>
+  <p>Bilan préparé par <b>Tarazona Javier</b> et <b>Chacón José</b>, ENSTA Paris.</p>
+</section>
+</body>
+</html>

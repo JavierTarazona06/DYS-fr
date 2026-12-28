@@ -1,4 +1,4 @@
-// Prints the guide and the privacy page with the Edge of this computer: node docs/guide/build.mjs
+// Prints the guide, the privacy page and the report for the client with the Edge of this computer: node docs/guide/build.mjs
 // The pictures of img/ are taken from the real window by shots.py, not here.
 import { execFile } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
@@ -7,9 +7,11 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
+const client = join(here, "../Conception French Version Client");
 const documents = [
   [join(here, "guide.html"), join(here, "Guide DYS-fr.pdf")],
   [join(here, "confidentialite.html"), join(here, "Confidentialité DYS-fr.pdf")],
+  [join(client, "bilan-2.0.html"), join(client, "Bilan DYS-fr 2.0.pdf")],
 ];
 const edge = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
 
