@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS } from "./contracts.js";
 import { at, disc, line, oval, path, spark, svg } from "./drawing.js";
 
 // The swatches only recolour Minou. They never enter the reading theme.
-const coats = {
+export const coats = {
   violet: { label:"Violet", base:"#2c0062", shade:"#210050", lit:"#4c149b", rim:"#ff7ad9", stripe:"#7024c7", ear:"#b65aff", bib:"#471189", brow:"#daa1ff" },
   blue:   { label:"Bleu",   base:"#102868", shade:"#111753", lit:"#2546ac", rim:"#79efff", stripe:"#376de0", ear:"#66afff", bib:"#223e8d", brow:"#a6eaff" },
   green:  { label:"Vert",   base:"#073b45", shade:"#092537", lit:"#075662", rim:"#80ffd2", stripe:"#088781", ear:"#22d2a9", bib:"#045259", brow:"#95ffe5" },
@@ -26,10 +26,10 @@ export function outfit(settings) {
   }));
 }
 
-function cloud(x, y, k, light, shade) {
+export function cloud(x, y, k, light, shade) {
   return at(x, y, k, line(shade, 12, "M28 17h94") + line(light, 19, "M0 10h96M22-1h43") + line(light, 7, "M113 9h17"));
 }
-function halos(x, y, r, colors) {
+export function halos(x, y, r, colors) {
   return colors.map((color,i) => disc(x, y, r * (1 - i * .65 / (colors.length - 1)), color)).join("");
 }
 function stars(x, y, k = 1) {
@@ -121,7 +121,7 @@ function gesture(mood, x) {
   if (mood === "listen") return at(111,-82,1, line("#07ccbe",7,"M-10-4v8M0-14v28M10-8V8"),12);
   return "";
 }
-function paw(x, y, base, shade, toe, angle = 0, k = 1) {
+export function paw(x, y, base, shade, toe, angle = 0, k = 1) {
   return at(x, y, k, path(shade,"M-24 0Q-24-20-2-20Q23-20 23 1V5Q22 17-2 17Q-24 17-24 0") +
     path(base, "M-24 0Q-24-20-2-20Q16-20 17-4Q18 11-2 11Q-24 11-24 0") +
     line(toe, 3, "M-10 4l-1 6M1 4v7"), angle);
@@ -155,7 +155,7 @@ export function minou(mood, ledge, look) {
     gesture(mood, 112);
 }
 
-function town(x, y, scale, far, near, light) {
+export function town(x, y, scale, far, near, light) {
   function house(left, top, w, shade) {
     return at(left,top,w/60,
       path(shade,"M0 0L8 0V-24H16V-11L30-22L67 4H60V140H0V4H-7Z") +

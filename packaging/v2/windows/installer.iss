@@ -41,7 +41,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+; The first page of screens.iss asks, instead of a box before the wizard.
+PrivilegesRequiredOverridesAllowed=commandline
 ; Minutes, not hours: 0.1 needed 8 h to save 13 % of the size.
 Compression=lzma2/fast
 SolidCompression=no
@@ -58,6 +59,31 @@ UsePreviousAppDir=yes
 [Languages]
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
+; The windows say «tu», like the application. The rest of these messages are the ones a person can come across.
+[Messages]
+DiskSpaceMBLabel=Espace nécessaire : [mb] Mo
+DiskSpaceGBLabel=Espace nécessaire : [gb] Go
+StatusExtractFiles=Copie des fichiers
+StatusCreateIcons=Création des raccourcis
+StatusCreateRegistryEntries=Dernières vérifications
+StatusSavingUninstall=Dernières vérifications
+StatusRunProgram=Dernières vérifications
+StatusRollback=Annulation des modifications
+SetupAppRunningError=%1 est ouvert.%n%nFerme %1, puis choisis OK pour continuer, ou Annuler pour quitter.
+UninstallAppRunningError=%1 est ouvert.%n%nFerme %1, puis choisis OK pour continuer, ou Annuler pour quitter.
+ExitSetupMessage=DYS-fr ne sera pas installé.%n%nQuitter l'installation ?
+ConfirmUninstall=Désinstaller %1 ?
+BrowseDialogLabel=Choisis un dossier, puis clique sur OK.
+InvalidPath=Écris un chemin complet, avec la lettre du disque. Par exemple :%n%nC:\Applications\DYS-fr
+InvalidDrive=Ce disque n'existe pas, ou il n'est pas accessible. Choisis un autre dossier.
+DiskSpaceWarning=Il faut au moins %1 Ko d'espace, mais ce disque n'a que %2 Ko libres.%n%nContinuer quand même ?
+DirExists=Ce dossier existe déjà :%n%n%1%n%nInstaller DYS-fr dedans quand même ?
+CannotContinue=L'installation ne peut pas continuer. Clique sur Annuler pour quitter.
+ApplicationsFound=Ces programmes utilisent des fichiers de DYS-fr. Il vaut mieux laisser l'installation les fermer.
+ApplicationsFound2=Ces programmes utilisent des fichiers de DYS-fr. Il vaut mieux laisser l'installation les fermer.
+CloseApplications=&Fermer ces programmes
+DontCloseApplications=&Ne pas les fermer
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
@@ -70,6 +96,9 @@ Source: "test-data-folder.txt"; DestDir: "{app}"; DestName: "data-folder.txt"; F
 #ifdef WebView2Setup
 Source: "{#WebView2Setup}"; Flags: dontcopy
 #endif
+; The windows: all of them for the installer, and in the folder only what the uninstaller shows.
+Source: "art\*"; Excludes: "*.mjs,*.py,*.md,*.txt"; Flags: dontcopy
+Source: "art\*"; Excludes: "*.mjs,*.py,*.md,parcel.png,folder.png,monitor.png,ready.png"; DestDir: "{app}\uninstall"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#Product}"; Filename: "{app}\DYS-fr.exe"; WorkingDir: "{app}"
@@ -81,6 +110,9 @@ Filename: "{app}\DYS-fr.exe"; Description: "{cm:LaunchProgram,{#Product}}"; Work
 ; There is no [InstallDelete] or [UninstallDelete] over {app}: the user may have chosen a shared
 ; folder. The uninstaller removes what its own log lists, and an upgrade what the old
 ; installed-files.txt lists. Nothing else.
+
+#include "look.iss"
+#include "screens.iss"
 
 [Code]
 const
@@ -114,9 +146,8 @@ begin
 #endif
   if WizardSilent() then
     Exit;
-  if MsgBox('Il manque un composant de Windows : « WebView2 ».' + #13#10 +
-            'Il est gratuit et fourni par Microsoft.' + #13#10 + #13#10 +
-            'Ouvrir la page pour l''installer ?', mbInformation, MB_YESNO) = IDYES then
+  if AskOrBox('Il manque un composant de Windows.', 'DYS-fr a besoin de « WebView2 ». Il est gratuit et fourni par Microsoft.',
+              'Ouvrir sa page', 'Plus tard') then
     ShellExecAsOriginalUser('open', WebView2Page, '', '', SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
@@ -141,18 +172,16 @@ begin
   Log('Version 0.1 found: ' + Old);
 #ifndef TestBuild
   if not WizardSilent() then
-    if MsgBox('Une ancienne version de DYS-fr est installée.' + #13#10 +
-              'Voulez-vous la supprimer ?' + #13#10 + #13#10 +
-              'Vos réglages et les modèles téléchargés sont conservés. ' +
-              'Windows peut demander l''accord d''un administrateur.',
-              mbConfirmation, MB_YESNO) = IDYES then
+    if AskOrBox('Supprimer l’ancienne version de DYS-fr ?',
+                'Tes réglages et les modèles téléchargés seront conservés. Windows peut demander l’accord d’un administrateur.',
+                'Supprimer', 'La garder') then
       { /KEEPDATA is an option of the 0.1 uninstaller. }
       if not ShellExec('runas', Old, '/SILENT /NORESTART /KEEPDATA', '', SW_SHOWNORMAL, ewWaitUntilTerminated, Code) then
         Log('Version 0.1 stays: the user or Windows refused');
   { Both cannot share a folder: each uninstaller would leave the other one broken. }
   if (OldUninstaller() <> '') and
      (CompareText(RemoveBackslash(ExpandConstant('{app}')), RemoveBackslash(ExtractFileDir(Old))) = 0) then
-    Result := 'L''ancienne version de DYS-fr occupe ce dossier. Supprimez-la, ou choisissez un autre dossier.';
+    Result := 'L''ancienne version de DYS-fr occupe ce dossier. Supprime-la, ou choisis un autre dossier.';
 #endif
 end;
 
@@ -196,28 +225,17 @@ end;
 
 { --- Uninstall: the user's data -------------------------------------------------------------- }
 
-function HasParameter(const Value: String): Boolean;
-var
-  I: Integer;
-begin
-  Result := False;
-  for I := 1 to ParamCount do
-    if CompareText(ParamStr(I), Value) = 0 then
-      Result := True;
-end;
-
 function WantsPurge(): Boolean;
 begin
   if HasParameter('/PURGEDATA') then
     Result := True
+  else if OwnWindows() then
+    Result := not KeepsData()
   else if HasParameter('/KEEPDATA') or UninstallSilent() then
     Result := False
   else
     { «Non» by default: a stray Enter must not destroy a download of several GB. }
-    Result := MsgBox('Supprimer aussi vos données ?' + #13#10 + #13#10 +
-                     '  - vos réglages et votre dictionnaire' + #13#10 +
-                     '  - les modèles d''IA téléchargés' + #13#10 + #13#10 +
-                     'Choisissez « Non » pour les garder.',
+    Result := MsgBox('Effacer aussi tes données ?' + #13#10 + #13#10 + 'Tu perdras ' + PersonalData + '.',
                      mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
 end;
 

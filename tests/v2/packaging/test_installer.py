@@ -12,18 +12,35 @@ spec = importlib.util.spec_from_file_location("dysfr_build", WINDOWS / "build.py
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
 SCRIPT = (WINDOWS / "installer.iss").read_text(encoding="utf-8")
+LOOK, SCREENS = ((WINDOWS / name).read_text(encoding="utf-8") for name in ("look.iss", "screens.iss"))
 CODE = re.sub(r"\{(?!#|app|tmp|localappdata)[^}]*\}|^;.*$", "", SCRIPT, flags=re.M)
 SETUP = build.DIST / f"DYS-fr-prueba-{build.version()}-Setup.exe"
 
 
 def test_no_administrator_is_needed():
-    assert "PrivilegesRequired=lowest" in SCRIPT and "PrivilegesRequiredOverridesAllowed=dialog" in SCRIPT
+    assert "PrivilegesRequired=lowest" in SCRIPT and "PrivilegesRequiredOverridesAllowed=commandline" in SCRIPT
 
 
 def test_the_application_folder_is_never_removed_whole():
     assert not re.search(r"^\[(Un)?[Ii]nstallDelete\]", CODE, re.M)
     for target in re.findall(r"DelTree\(([^,]+),", CODE):
         assert target.startswith("Data + '"), target
+
+
+def test_the_uninstaller_finds_its_pictures():
+    """They are read by name while the program removes itself: a missing one leaves the plain windows."""
+    art = {p.name for p in (WINDOWS / "art").iterdir()}
+    everywhere = {"city.png", "icons.png", "logo.png", "Lexend-Regular.ttf", "Lexend-Bold.ttf"}
+    removal = {f"{name}.png" for name in re.findall(r"(?:RemovalWindow\(\d, |BuildRemoval\(\w+, \d, )'(\w+)'", SCREENS)}
+    assert len(removal) == 4 and removal | everywhere <= art
+    line = next(l for l in SCRIPT.splitlines() if 'DestDir: "{app}\\uninstall"' in l)
+    left_out = set(re.search(r'Excludes: "([^"]+)"', line).group(1).split(","))
+    assert not left_out & (removal | everywhere)
+
+
+def test_the_windows_never_delete_nor_touch_the_registry():
+    for text in (LOOK, SCREENS):
+        assert not re.search(r"\b(DelTree|DeleteFile|RemoveDir|RegDelete\w+|RegWrite\w+|SaveString\w+)\(", text)
 
 
 def test_a_test_build_is_another_product():
