@@ -186,6 +186,7 @@ begin
     Bar.SetBounds(Px(Left_), Px(Cursor_ + 39.8), Px(Wide), Px(22.4));
     I := AddPiece(Bar, pkProgress, '');
     Pieces[I].Mine := False;
+    Borrow(Bar);
     Listen(Bar, True);
   end;
   Cursor_ := Cursor_ + 39.8 + 22.4 + 19.8;
@@ -475,48 +476,53 @@ var
 begin
   ID := WizardForm.CurPageID;
   Step := StepOf(ID, Steps);
-  with WizardForm do
-  begin
-    OuterNotebook.Visible := False;
-    DirEdit.Visible := False;
-    DirBrowseButton.Visible := False;
-    ProgressGauge.Visible := ID = wpInstalling;
-  end;
-  Clear(WizardForm);
-  OpenStage(WizardForm, WizardStage);
-  DrawCard(SceneOf(ID));
-  Dry := False;
-  DrawHeader('Installation', Step, Steps);
-  DrawFoot();
-  if ID = wpPreparing then
-    PreparingContent()
-  else
-  begin
-    Dry := True;
-    Cursor_ := 0;
-    WizardContent(ID);
-    Centre(Step, True);
+  Freeze(WizardForm);
+  try
+    with WizardForm do
+    begin
+      OuterNotebook.Visible := False;
+      DirEdit.Visible := False;
+      DirBrowseButton.Visible := False;
+      ProgressGauge.Visible := ID = wpInstalling;
+    end;
+    Clear(WizardForm);
+    OpenStage(WizardForm, WizardStage);
+    DrawCard(SceneOf(ID));
     Dry := False;
-    WizardContent(ID);
-  end;
-
-  Right := Left_ + Wide;
-  if WizardForm.NextButton.Visible then
-  begin
-    Text := 'Suivant';
-    Symbol := icRight;
-    if ID = wpReady then begin Text := 'Installer'; Symbol := icEnter; end;
-    if ID = wpFinished then begin Text := 'Terminer'; Symbol := icCheck; end;
-    Right := FootButton(WizardForm.NextButton, pkPrimary, Symbol, Text, Right, 500, False);
-  end;
-  if WizardForm.BackButton.Visible then
-    FootButton(WizardForm.BackButton, pkSecondary, icLeft, 'Retour', Right, 500, False);
-  if WizardForm.CancelButton.Visible then
-    if ID = wpInstalling then
-      FootButton(WizardForm.CancelButton, pkSecondary, icNone, 'Annuler', Right, 500, False)
+    DrawHeader('Installation', Step, Steps);
+    DrawFoot();
+    if ID = wpPreparing then
+      PreparingContent()
     else
-      CancelLink(WizardForm.CancelButton, 'Annuler', False);
-  CloseStage();
+    begin
+      Dry := True;
+      Cursor_ := 0;
+      WizardContent(ID);
+      Centre(Step, True);
+      Dry := False;
+      WizardContent(ID);
+    end;
+
+    Right := Left_ + Wide;
+    if WizardForm.NextButton.Visible then
+    begin
+      Text := 'Suivant';
+      Symbol := icRight;
+      if ID = wpReady then begin Text := 'Installer'; Symbol := icEnter; end;
+      if ID = wpFinished then begin Text := 'Terminer'; Symbol := icCheck; end;
+      Right := FootButton(WizardForm.NextButton, pkPrimary, Symbol, Text, Right, 500, False);
+    end;
+    if WizardForm.BackButton.Visible then
+      FootButton(WizardForm.BackButton, pkSecondary, icLeft, 'Retour', Right, 500, False);
+    if WizardForm.CancelButton.Visible then
+      if ID = wpInstalling then
+        FootButton(WizardForm.CancelButton, pkSecondary, icNone, 'Annuler', Right, 500, False)
+      else
+        CancelLink(WizardForm.CancelButton, 'Annuler', False);
+    CloseStage();
+  finally
+    Thaw();
+  end;
 end;
 
 { --- The events of the wizard ---------------------------------------------------------------- }

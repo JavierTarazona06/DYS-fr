@@ -46,7 +46,7 @@ They are the ones of the design, with Minou, drawn inside Inno Setup: nothing el
 - **The uninstaller starts itself again** with `/SILENT /WINDOWS`, because Inno Setup shows its own boxes in any other case. `/SILENT` and `/VERYSILENT` without `/WINDOWS` ask nothing and keep the data, unless `/PURGEDATA` says otherwise.
 - The boxes that Inno Setup shows by itself (choose a folder, not enough space, the folder already exists) are still the ones of Windows, with our words.
 
-Tried with Inno Setup 6.7.3.
+Tried with Inno Setup 6.7.3. To look for buttons that blink, record the screen itself: `PrintWindow` makes the window paint again and hides them.
 
 ## What the installer leaves alone
 

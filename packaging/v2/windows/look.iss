@@ -82,6 +82,7 @@ function DefSubclassProc(Wnd: HWND; Msg, W, L: Longint): Longint; external 'DefS
 function BeginPaint(Wnd: HWND; var Job: TPaintJob): Longint; external 'BeginPaint@user32.dll stdcall';
 function EndPaint(Wnd: HWND; var Job: TPaintJob): Boolean; external 'EndPaint@user32.dll stdcall';
 function InvalidateRect(Wnd: HWND; Area, Erase: Longint): Boolean; external 'InvalidateRect@user32.dll stdcall';
+function RedrawWindow(Wnd: HWND; Area, Region, Flags: Longint): Boolean; external 'RedrawWindow@user32.dll stdcall';
 function GetClientRect(Wnd: HWND; var Area: TBox): Boolean; external 'GetClientRect@user32.dll stdcall';
 function GetWindowRect(Wnd: HWND; var Area: TBox): Boolean; external 'GetWindowRect@user32.dll stdcall';
 function ShellExecuteEx(var Launch: TLaunch): Boolean; external 'ShellExecuteExW@shell32.dll stdcall';
@@ -167,6 +168,8 @@ var
   { What is being laid out now. }
   Host: TSetupForm;
   Stage: TBitmapImage;
+  Borrowed: array of HWND;                   { the controls of Inno Setup that we paint }
+  Frozen: HWND;                              { the window that waits for its new screen }
   Sheet, SheetBitmap, SheetOld: Longint;     { where Stage is drawn before showing it }
   Plus: Longint;                             { its GDI+ graphics }
   Dry: Boolean;                              { the first pass only measures }
@@ -505,19 +508,21 @@ begin
   end;
 end;
 
-{ State: 1 pressed, 4 disabled, $10 focus, $40 under the mouse, $200 the person uses the keyboard. }
-procedure DrawControl(DC: Longint; Piece: TPiece; W, H, State: Integer);
+procedure DrawControl(DC: Longint; Piece: TPiece; W, H: Integer);
 var
-  G: Longint;
+  G, State: Longint;
   M, X, Y, Text, Side: Integer;
   Down, Radius, BoxX, BoxY: Double;
   Colour, Fore: Integer;
-  Hot, Ringed, Checked: Boolean;
+  Pressed, Hot, Ringed, Checked: Boolean;
   Lines: TLines;
 begin
   M := Px(Halo);
-  Hot := (State and $40) <> 0;
-  Ringed := ((State and $10) <> 0) and ((State and $200) <> 0);
+  { BM_GETSTATE, and WM_QUERYUISTATE: the ring is only for the person who uses the keyboard. }
+  State := SendMessage(Piece.Control.Handle, $F2, 0, 0);
+  Pressed := (State and 4) <> 0;
+  Hot := (State and $200) <> 0;
+  Ringed := ((State and 8) <> 0) and ((SendMessage(Piece.Control.Handle, $129, 0, 0) and 1) = 0);
   Checked := SendMessage(Piece.Control.Handle, $F0, 0, 0) = 1;
   G := Open_(DC);
   Fill(G, 0, 0, W, H, 0, Solid(Piece.Back));
@@ -528,7 +533,7 @@ begin
       begin
         Radius := H / 2.0;
         Down := 0;
-        if (State and 1) = 0 then
+        if not Pressed then
           if Piece.Kind = pkPrimary then Down := 5 * Scale else Down := 3 * Scale;
         if Piece.Kind = pkPrimary then
         begin
@@ -669,17 +674,30 @@ begin
   G := Open_(DC);
   Fill(G, 0, 0, Area.Right, Area.Bottom, 0, Solid(Pieces[Index].Back));
   GdipDeleteGraphics(G);
-  if Pieces[Index].Kind = pkProgress then
-    DrawProgress(DC, Pieces[Index], Area.Right, Area.Bottom)
+  case Pieces[Index].Kind of
+    pkProgress: DrawProgress(DC, Pieces[Index], Area.Right, Area.Bottom);
+    pkText: DrawText(DC, Pieces[Index], Area.Right, Area.Bottom);
   else
-    DrawText(DC, Pieces[Index], Area.Right, Area.Bottom);
+    DrawControl(DC, Pieces[Index], Area.Right, Area.Bottom);
+  end;
   BitBlt(Target, 0, 0, Area.Right, Area.Bottom, DC, 0, 0, $CC0020);
   SelectObject(DC, Old);
   DeleteObject(Bitmap);
   DeleteDC(DC);
 end;
 
-{ Texts and progress bars paint here; the buttons ask their window, with WM_NOTIFY. }
+function IsBorrowed(Wnd: HWND): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to GetArrayLength(Borrowed) - 1 do
+    if Borrowed[I] = Wnd then
+      Result := True;
+end;
+
+{ Every control paints here, always: if Windows did it even once, its square button would stay until the mouse
+  goes over it. A button also paints outside WM_PAINT, when it changes, and then it asks its window (WM_NOTIFY). }
 function WindowProc(Wnd: HWND; Msg, W, L, ID, Data: Longint): Longint;
 var
   Job: TPaintJob;
@@ -692,15 +710,13 @@ begin
     if Draw.Code = -12 then
     begin
       Index := PieceOf(Draw.From);
-      if (Index >= 0) and (Pieces[Index].Kind <> pkText) then
+      if (Index >= 0) or IsBorrowed(Draw.From) then
       begin
         ReadCustomDraw(Draw, L, 48);
-        Result := 0;
-        if Draw.Stage = 1 then               { before that it asks about the background, which is not ours }
-        begin
-          DrawControl(Draw.DC, Pieces[Index], Draw.Area.Right, Draw.Area.Bottom, Draw.State);
-          Result := 4;
-        end;
+        { The first question is about the background: drawn there, Windows has painted nothing yet. }
+        if ((Draw.Stage = 1) or (Draw.Stage = 3)) and (Index >= 0) then
+          DrawPiece(Draw.From, Draw.DC, Index);
+        Result := 4;
         Exit;
       end;
     end;
@@ -714,20 +730,18 @@ begin
     end;
     if (Msg = $F) or (Msg = $318) then
     begin
-      Index := PieceOf(Wnd);
-      if Index >= 0 then
+      Index := PieceOf(Wnd);                 { -1: a button of Inno Setup, between two screens }
+      if Msg = $F then
       begin
-        if Msg = $F then
-        begin
-          BeginPaint(Wnd, Job);
+        BeginPaint(Wnd, Job);
+        if Index >= 0 then
           DrawPiece(Wnd, Job.DC, Index);
-          EndPaint(Wnd, Job);
-        end
-        else
-          DrawPiece(Wnd, W, Index);
-        Result := 0;
-        Exit;
-      end;
+        EndPaint(Wnd, Job);
+      end
+      else if Index >= 0 then
+        DrawPiece(Wnd, W, Index);
+      Result := 0;
+      Exit;
     end;
   end
   else if Msg = 2 then                       { this window ends, with all its controls }
@@ -764,6 +778,18 @@ begin
   Pieces[Result].Back := Paper;
 end;
 
+{ A button of Inno Setup that we paint. It stays painted by us until UnloadLook. }
+procedure Borrow(Control: TWinControl);
+var
+  N: Integer;
+begin
+  if IsBorrowed(Control.Handle) then
+    Exit;
+  N := GetArrayLength(Borrowed);
+  SetArrayLength(Borrowed, N + 1);
+  Borrowed[N] := Control.Handle;
+end;
+
 { Takes away the controls of the last screen. The ones of Inno Setup stay. }
 procedure Clear(Form: TSetupForm);
 var
@@ -777,9 +803,7 @@ begin
       Old := Pieces[I].Control;
       Pieces[I].Control := nil;
       if Pieces[I].Mine then
-        Old.Free
-      else
-        RemoveWindowSubclass(Old.Handle, Paint, 1);
+        Old.Free;
     end
     else
     begin
@@ -866,6 +890,9 @@ begin
   if Kind = pkPrimary then Pieces[I].Size := 173;
   if Kind = pkPlain then Pieces[I].Ink := Soft;
   if Kind = pkLink then Pieces[I].Ink := Accent;
+  if not Mine then Borrow(Control);
+  Listen(Control, True);
+  InvalidateRect(Control.Handle, 0, 0);
 end;
 
 function Choice(Symbol: Integer; Text, Help: String; Chosen: Boolean): TNewRadioButton;
@@ -955,6 +982,24 @@ begin
 end;
 
 { Begins a screen: the page, its card and Minou. Scene is a file of art/. }
+{ From here to Thaw nothing changes in the window: the new screen comes whole, at once. }
+procedure Freeze(Form: TSetupForm);
+begin
+  if not IsWindowVisible(Form.Handle) then
+    Exit;
+  Frozen := Form.Handle;
+  SendMessage(Frozen, $B, 0, 0);
+end;
+
+procedure Thaw();
+begin
+  if Frozen = 0 then
+    Exit;
+  SendMessage(Frozen, $B, 1, 0);
+  RedrawWindow(Frozen, 0, 0, $1 or $80 or $100);
+  Frozen := 0;
+end;
+
 procedure OpenStage(Form: TSetupForm; var Canvas_: TBitmapImage);
 var
   DC: Longint;
@@ -1106,6 +1151,9 @@ begin
   if PlusToken = 0 then
     Exit;
   { Nothing may call this script once it is gone. }
+  for I := 0 to GetArrayLength(Borrowed) - 1 do
+    RemoveWindowSubclass(Borrowed[I], Paint, 1);
+  SetArrayLength(Borrowed, 0);
   for I := 0 to GetArrayLength(Pieces) - 1 do
     if Pieces[I].Control <> nil then
       RemoveWindowSubclass(Pieces[I].Control.Handle, Paint, 1);
