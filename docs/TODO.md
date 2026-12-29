@@ -18,7 +18,7 @@ When something is finished, delete it here and update its row in [business-rules
 
 - **U-1. Sentences that are too long** (C2, C10, H6). Version 2 never cuts them. It could point them out without touching them.
 - **U-3. Tell the client what is not as promised.** The model (D3): Mistral, with Gemma 3 as a second choice, is now Gemma 4 E2B, optional. Rephrasing: version 2 only corrects. The signature (P-3). The report for the client says the three; this stays until the authors send it.
-- **U-4. «tu» or «vous».** The page and the guide say «tu»; the installer and the label of the text box («Votre texte») say «vous».
+- **U-4. «tu» or «vous».** Everything says «tu» except the label of the text box, «Votre texte».
 - **U-5. The original words, struck through in the text.** The option to show them is gone, as in the design of the author: each one is in the card of its word ([ADR-005](adr/ADR-005-page.md)). It can come back.
 
 ## Corrections

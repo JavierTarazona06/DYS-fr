@@ -82,7 +82,7 @@ Every correction is an `Edit` over the original text, and `judge_all` (`core/gua
 | E7 | The window says that no data leaves the computer | **Holds** | «Ton texte reste sur ton ordinateur.», always at the top |
 | E8 | One screen: text, one button, result | **Holds** | `ui/index.html` |
 | E9 | Progress bar and speed profiles | **Replaced** | A page takes about a second; a line of text says what is going on. Only the download of the AI has a bar |
-| E10 | All the texts for the person in French, in one place | **Holds otherwise** | All in French, with «tu», except one label and the installer (TODO, U-4). They are in the module that shows them, and the reasons in `core/reasons.py` |
+| E10 | All the texts for the person in French, in one place | **Holds otherwise** | All in French, with «tu», except one label (TODO, U-4). They are in the module that shows them, and the reasons in `core/reasons.py` |
 
 ## F. Offline and private
 

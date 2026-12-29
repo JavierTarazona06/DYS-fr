@@ -101,6 +101,7 @@ No text of the person is saved, neither what they write nor its correction. Ther
 | A call from the page to Python | `app/api.py`, `BRIDGE_CALLS` in `ui/contracts.js`, its stand-in in `ui/bridge.fake.js` | `tests/v2/contracts/contracts.test.js` checks the stand-in. Nothing compares the list with `Api` |
 | A field of `Edit` or `Result` | `contracts.py` and `ui/contracts.js`: optional, with a default value | `contracts/fixtures/`, from both languages |
 | The AI model, or what it is told | `GEMMA` in `app/models.py`, the instructions in `engines/llm/proposer.py`, how it starts in `engines/llm/server.py` | `tests/v2/app/test_models.py`, and the measurements of [ADR-004](adr/ADR-004-P4.md) again |
+| How the windows of the installer look, or what they say | `packaging/v2/windows/look.iss`, `packaging/v2/windows/screens.iss`, `packaging/v2/windows/art/` | `tests/v2/packaging/test_installer.py`, and by eye |
 | What the installer carries | `packaging/v2/windows/build.py`, `packaging/v2/windows/dysfr.spec`, `packaging/v2/windows/installer.iss` | `tests/v2/packaging/test_freeze.py`, `tests/v2/packaging/test_installer.py` |
 | What the engine contains | `packaging/v2/engine/build_engine.py` | `packaging/v2/engine/verify_engine.py`, `tests/v2/lt/test_slim.py` |
 | What may use the network | `OFFLINE` in `app/window.py`, `engines/llm/download.py` | `tests/v2/app/test_offline.py`, `packaging/v2/windows/smoke_test_v2.py` |
