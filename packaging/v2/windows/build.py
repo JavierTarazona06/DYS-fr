@@ -122,6 +122,8 @@ def freeze(engine: Path = BUILD / "engine") -> None:
         for path in BUNDLE.rglob("*"):          # the class archive of Java is read-only, and Windows does not delete it so
             path.chmod(0o666)
         shutil.rmtree(BUNDLE)
+    # PyInstaller would keep the last DYS-fr.exe: it does not look inside the icon nor the version file.
+    (BUILD / "pyinstaller" / "dysfr" / "EXE-00.toc").unlink(missing_ok=True)
     subprocess.run([sys.executable, "-m", "PyInstaller", str(HERE / "dysfr.spec"), "--noconfirm", "--log-level", "WARN",
                     "--distpath", str(DIST), "--workpath", str(BUILD / "pyinstaller")], check=True, cwd=ROOT)
     modules = bundled_modules(BUNDLE / "DYS-fr.exe")

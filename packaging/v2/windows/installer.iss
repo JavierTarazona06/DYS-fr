@@ -36,6 +36,8 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\DYS-fr.exe
 UninstallDisplayName={#Product}
 SetupIconFile=logo.ico
+; Explorer remembers the icon of a program: this makes it look again after an update.
+ChangesAssociations=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
